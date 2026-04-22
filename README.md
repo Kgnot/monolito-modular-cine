@@ -1,46 +1,60 @@
-Prueba!!!! prueba 2
-**Edit a file, create a new file, and clone from Bitbucket in under 2 minutes**
+# Cine Pacho Backend
 
-When you're done, you can delete the content in this README and update the file with details for others getting started with your repository.
+<p align="center">
+  <img src="utils/logo.png" alt="Cine Pacho" width="420" />
+</p>
 
-*We recommend that you open this README in another tab as you perform the tasks below. You can [watch our video](https://youtu.be/0ocf7u76WSo) for a full demo of all the steps in this tutorial. Open the video in a new tab to avoid leaving Bitbucket.*
+## Descripción
 
----
+Cine Pacho es una plataforma backend para la operación de una cadena de cine con presencia inicial en Bogotá, Cali y Medellín. El proyecto modela la venta de boletas, la reserva temporal de sillas, la facturación electrónica simulada, la gestión de snacks, el control de empleados y el manejo de puntos de fidelidad.
 
-## Edit a file
+Este repositorio nace como un **monolito modular**: una sola aplicación desplegable, pero organizada por módulos de negocio para mantener el código ordenado, escalable y fácil de mantener.
 
-You’ll start by editing this README file to learn how to edit a file in Bitbucket.
+## Alcance inicial
 
-1. Click **Source** on the left side.
-2. Click the README.md link from the list of files.
-3. Click the **Edit** button.
-4. Delete the following text: *Delete this line to make a change to the README from Bitbucket.*
-5. After making your change, click **Commit** and then **Commit** again in the dialog. The commit page will open and you’ll see the change you just made.
-6. Go back to the **Source** page.
+- Gestión de ciudades y multiplex.
+- Compra de boletas en canal físico y web.
+- Reserva de silla con expiración de 10 minutos.
+- Tipos de silla y precios variables.
+- Venta de snacks desde el flujo de empleados.
+- Sistema de puntos y redención.
+- Evaluación de películas, salas, sillas, snacks y atención.
+- Control básico de empleados, cargos, movimientos y cambios de rol.
+- Inventario, ventas, clientes y reportes de prueba.
 
----
+## División por módulos
 
-## Create a file
+La aplicación se organizará por dominios funcionales, por ejemplo:
 
-Next, you’ll add a new file to this repository.
+- `auth`: autenticación y permisos.
+- `users` y `customers`: usuarios del sistema y clientes finales.
+- `cinemas`: ciudades, multiplex, salas y sillas.
+- `movies`: películas, programación y evaluación.
+- `tickets`: boletas, reservas y facturación.
+- `snacks`: productos, ventas e inventario.
+- `employees`: cargos, roles, historial y movilidad.
+- `loyalty`: puntos, redención y vencimientos.
+- `reports`: reportes operativos y de prueba.
 
-1. Click the **New file** button at the top of the **Source** page.
-2. Give the file a filename of **contributors.txt**.
-3. Enter your name in the empty file space.
-4. Click **Commit** and then **Commit** again in the dialog.
-5. Go back to the **Source** page.
+## Monolito modular
 
-Before you move on, go ahead and explore the repository. You've already seen the **Source** page, but check out the **Commits**, **Branches**, and **Settings** pages.
+Un monolito modular concentra toda la lógica en un solo backend, pero separa el negocio en módulos independientes. Eso permite avanzar rápido al inicio, compartir infraestructura común y, al mismo tiempo, evitar que el proyecto crezca desordenado.
 
----
+## Cómo iniciar
 
-## Clone a repository
+```bash
+npm install
+npm run start:dev
+```
 
-Use these steps to clone from SourceTree, our client for using the repository command-line free. Cloning allows you to work on your files locally. If you don't yet have SourceTree, [download and install first](https://www.sourcetreeapp.com/). If you prefer to clone from the command line, see [Clone a repository](https://confluence.atlassian.com/x/4whODQ).
+La aplicación levanta por defecto en el puerto `3000`.
 
-1. You’ll see the clone button under the **Source** heading. Click that button.
-2. Now click **Check out in SourceTree**. You may need to create a SourceTree account or log in.
-3. When you see the **Clone New** dialog in SourceTree, update the destination path and name if you’d like to and then click **Clone**.
-4. Open the directory you just created to see your repository’s files.
+## Estructura base
 
-Now that you're more familiar with your Bitbucket repository, go ahead and add a new file locally. You can [push your change back to Bitbucket with SourceTree](https://confluence.atlassian.com/x/iqyBMg), or you can [add, commit,](https://confluence.atlassian.com/x/8QhODQ) and [push from the command line](https://confluence.atlassian.com/x/NQ0zDQ).
+- `src/`: código fuente de la aplicación NestJS.
+- `test/`: pruebas end-to-end.
+- `utils/logo.png`: logo del proyecto.
+
+## Estado actual
+
+El proyecto está en fase inicial. En esta primera etapa se está definiendo la base técnica, la organización por módulos y el alcance funcional del negocio.
