@@ -11,6 +11,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
             port: parseInt(process.env.DB_PORT_CENTRAL || "5432"),
             username: process.env.DB_USERNAME_CENTRAL,
             password: process.env.DB_PASSWORD_CENTRAL,
+            database: process.env.DB_NAME_CENTRAL,
         }),
         // Bogota connection configuration for TypeORM.
         TypeOrmModule.forRoot({
@@ -20,6 +21,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
             port: parseInt(process.env.DB_PORT_BOGOTA || "5432"),
             username: process.env.DB_USERNAME_BOGOTA,
             password: process.env.DB_PASSWORD_BOGOTA,
+            database: process.env.DB_NAME_BOGOTA,
         }),
         // Medellin connection configuration for TypeORM.
         TypeOrmModule.forRoot({
@@ -29,6 +31,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
             port: parseInt(process.env.DB_PORT_MEDELLIN || "5432"),
             username: process.env.DB_USERNAME_MEDELLIN,
             password: process.env.DB_PASSWORD_MEDELLIN,
+            database: process.env.DB_NAME_MEDELLIN,
         }),
         // Cali connection configuration for TypeORM.
         TypeOrmModule.forRoot({
@@ -38,6 +41,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
             port: parseInt(process.env.DB_PORT_CALI || "5432"),
             username: process.env.DB_USERNAME_CALI,
             password: process.env.DB_PASSWORD_CALI,
+            database: process.env.DB_NAME_CALI,
         }),
 
     ],
