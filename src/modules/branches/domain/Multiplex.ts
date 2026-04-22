@@ -28,7 +28,7 @@ export class Multiplex implements Aggregate {
 
     public static create(name: string): Multiplex {
         const multiplex = new Multiplex(MultiplexId.create(), name);
-
+        // modeling the event
         const event: MultiplexCreated = {
             eventId: crypto.randomUUID(),
             occurredOn: new Date(),
@@ -44,18 +44,18 @@ export class Multiplex implements Aggregate {
     }
 
     public addAuditorium(auditorium: Auditorium): Result<void> {
-
+        // assert if exist an auditorium with the same serial
         const exists = this.auditoriums.find(a => a.serial === auditorium.serial);
         if (exists) {
             return Result.error(new Error("Auditorium already exists"));
         }
 
         this.auditoriums.push(auditorium);
-
+        // record the event
         this.record({
             eventId: crypto.randomUUID(),
             occurredOn: new Date(),
-            eventType: "multiplex.auditorium.added",
+            eventType: MultiplexEventType.AUDITORIUM_ADDED,
             payload: {
                 multiplexId: this.id.value,
                 auditoriumId: auditorium.serial.toString(),
@@ -66,12 +66,13 @@ export class Multiplex implements Aggregate {
         return Result.ok(undefined);
     }
 
-    public addAuditoriumWithSeats(serial: number, layout: Record<string, number>): Result<void> {
-        const auditoriumResult = Auditorium.createWithLayout(serial, layout);
+    public addAuditoriumWithSeats(layout: Record<string, number>): Result<void> {
+        const serial = this.auditoriums.length + 1; // simple way to generate a serial for the auditorium
+        const auditoriumResult = Auditorium.createWithLayout(serial, layout); // create auditorium with the given layout
         if (auditoriumResult.isError()) {
             return Result.error(auditoriumResult.getError());
         }
-
+        // create event
         const event: AuditoriumAdded = {
             eventId: crypto.randomUUID(),
             occurredOn: new Date(),
@@ -89,14 +90,15 @@ export class Multiplex implements Aggregate {
 
     // To remove auditorium
     public removeAuditorium(serial: number): Result<void> {
-        const index = this.auditoriums.findIndex(a => a.serial === serial);
-        if (index === -1) {
+        // assert the auditorium exists
+        const index = serial - 1;
+        if (this.auditoriums.length <= index || index < 0) {
             return Result.error(new Error("Auditorium not found"));
         }
-
+        // remove the auditorium
         const auditorium = this.auditoriums[index];
         this.auditoriums.splice(index, 1);
-
+        // record the event
         const event: AuditoriumRemoved = {
             eventId: crypto.randomUUID(),
             occurredOn: new Date(),
@@ -112,22 +114,26 @@ export class Multiplex implements Aggregate {
     }
 
     public addSeatToAuditorium(auditoriumSerial: number, col: number, row: string): Result<void> {
-        const auditorium = this.auditoriums.find(a => a.serial === auditoriumSerial);
-        if (!auditorium) {
+        // assert the auditorium exists
+        const index = auditoriumSerial - 1;
+        if (this.auditoriums.length <= index || index < 0) {
             return Result.error<void>(new Error(`Auditorium with serial ${auditoriumSerial} not found in the multiplex.`));
         }
+        const auditorium = this.auditoriums[index];
         return auditorium.addSeat(col, row);
     }
 
 
     public setAuditoriumMaintenance(serial: number, active: boolean): Result<void> {
-        const auditorium = this.auditoriums.find(a => a.serial === serial);
-        if (!auditorium) {
-            return Result.error(new Error("Auditorium not found"));
+        // assert the auditorium exists
+        const index = serial - 1;
+        if (this.auditoriums.length <= index || index < 0) {
+            return Result.error(new Error(`Auditorium with serial ${serial} not found in the multiplex.`));
         }
+        const auditorium = this.auditoriums[index];
 
         auditorium.setMaintenance();
-
+        // record event
         const event: AuditoriumStatusChanged = {
             eventId: crypto.randomUUID(),
             occurredOn: new Date(),
