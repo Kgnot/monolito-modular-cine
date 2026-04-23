@@ -20,7 +20,6 @@ export class CreateMultiplexUseCase {
         const { branchId, name } = cmd;
         const branchIdVo = BranchId.hydrate(branchId);
         if (branchIdVo.isError()) {
-            this.logger.error(`Invalid branchId: ${branchId}`);
             return Result.error(branchIdVo.getError());
         }
         const multiplex = Multiplex.create(branchIdVo.getValue(), name);

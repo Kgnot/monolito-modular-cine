@@ -18,16 +18,19 @@ export class CreateBranchUseCase {
     async execute(cmd: CreateBranchCommand): Promise<Result<void>> {
         const { name, lat, lon } = cmd;
         const location = Location.create(lat, lon);
+        let address = "";
         if (location.isError()) {
             return Result.error(location.getError());
         }
-        // resolve the address using the geocoder service
-        const address = await this.geocoderService.resolveAddress(location.getValue());
-        if (address.isError()) {
-            return Result.error(address.getError());
+        // resolve the address using the geocoder service - no problem if it fails
+        const addressResult = await this.geocoderService.resolveAddress(location.getValue());
+        if (addressResult.isSuccess()) {
+            address = addressResult.getValue();
         }
+
+
         // create the branch entity
-        const branch = Branch.create(name, location.getValue(), address.getValue());
+        const branch = Branch.create(name, location.getValue(), address);
         if (branch.isError()) {
             return Result.error(branch.getError());
         }

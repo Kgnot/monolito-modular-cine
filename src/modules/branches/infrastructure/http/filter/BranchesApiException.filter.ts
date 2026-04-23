@@ -13,6 +13,7 @@ export class BranchesExceptionFilter implements ExceptionFilter {
 
         // know exceptions
         if (exception instanceof BranchException) {
+            this.logger.error('Branch exception', exception.message);
             return res.status(exception.statusCode).json(
                 createApiError(exception.code, exception.message, exception.statusCode)
             );
