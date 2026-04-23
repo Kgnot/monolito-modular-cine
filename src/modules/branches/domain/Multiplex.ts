@@ -124,7 +124,7 @@ export class Multiplex implements Aggregate {
     }
 
 
-    public setAuditoriumMaintenance(serial: number, active: boolean): Result<void> {
+    public setAuditoriumMaintenance(serial: number): Result<void> {
         // assert the auditorium exists
         const index = serial - 1;
         if (this.auditoriums.length <= index || index < 0) {
