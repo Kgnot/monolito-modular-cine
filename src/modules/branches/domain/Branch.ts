@@ -6,6 +6,7 @@ import { MultiplexId } from "./vo/MultiplexId";
 import { BranchCreated } from "./event";
 import { BranchRemoved } from "./event/BranchRemoved.event";
 import { BranchEventType } from "./event/types/BranchEvent.type";
+import { Result } from "@shared/utils/Result";
 
 export type BranchEvent =
     | BranchCreated
@@ -14,10 +15,10 @@ export type BranchEvent =
 // represent the branch of CinePacho, which can have multiple multiplexes
 export class Branch implements Aggregate {
 
-    private id: BranchId;
-    private name: string;
-    private address: string;
-    private location: Location;
+    public id: BranchId;
+    public name: string;
+    public address: string;
+    public location: Location;
     private multiplex: MultiplexId[];
     // 
     private _domainEvents: DomainEvent[]; // this will hold the domain events related to the branch
@@ -30,7 +31,7 @@ export class Branch implements Aggregate {
         this.multiplex = [];
         this._domainEvents = [];
     }
-    public static create(name: string, address: string, location: Location): Branch {
+    public static create(name: string, location: Location, address: string): Result<Branch> {
         const id = BranchId.create(); // create id for the branch
         const branch = new Branch(id, name, address, location);
         const event: BranchCreated = {
@@ -44,7 +45,12 @@ export class Branch implements Aggregate {
             }
         };
         branch.record(event);
-        return branch;
+        return Result.ok(branch);
+    }
+
+    // behavior
+    public addMultiplex(multiplexId: MultiplexId): void {
+        this.multiplex.push(multiplexId);
     }
 
     public remove(): BranchRemoved {

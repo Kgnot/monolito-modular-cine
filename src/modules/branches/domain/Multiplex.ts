@@ -11,6 +11,7 @@ import {
     AuditoriumRegistered,
     AuditoriumEventType
 } from "./event";
+import { BranchId } from "./vo/BranchId";
 
 export type MultiplexEvent =
     | MultiplexCreated
@@ -20,13 +21,15 @@ export type MultiplexEvent =
 export class Multiplex implements Aggregate {
 
     public readonly id: MultiplexId;
+    public readonly branchId: BranchId;
     public name: string;
     public capacity: number;
     private auditoriumIds: Set<string>;
     private _domainEvents: MultiplexEvent[];
 
-    private constructor(id: MultiplexId, name: string, capacity: number = 0) {
+    private constructor(id: MultiplexId, branchId: BranchId, name: string, capacity: number = 0) {
         this.id = id;
+        this.branchId = branchId;
         this.name = name;
         this.capacity = capacity;
         this.auditoriumIds = new Set();
@@ -35,8 +38,8 @@ export class Multiplex implements Aggregate {
 
     // Factory 
 
-    public static create(name: string, capacity: number = 0): Multiplex {
-        const multiplex = new Multiplex(MultiplexId.create(), name, capacity);
+    public static create(branchId: BranchId, name: string, capacity: number = 0): Multiplex {
+        const multiplex = new Multiplex(MultiplexId.create(), branchId, name, capacity);
 
         const event: MultiplexCreated = {
             eventId: crypto.randomUUID(),
@@ -46,6 +49,7 @@ export class Multiplex implements Aggregate {
                 multiplexId: multiplex.id.value,
                 name,
                 capacity,
+                branchId: multiplex.branchId.value,
             },
         };
         multiplex.record(event);
@@ -92,6 +96,7 @@ export class Multiplex implements Aggregate {
             payload: {
                 multiplexId: this.id.value,
                 auditoriumId: auditoriumId.value,
+                branchId: this.branchId.value,
             },
         };
         this.record(event);

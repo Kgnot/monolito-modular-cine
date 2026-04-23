@@ -2,12 +2,17 @@ import { Result } from "@shared/utils/Result";
 
 export class Location {
     private constructor(
-        public city: string,
-        public lon: string,
-        public lat: string
+        public readonly lat: number,
+        public readonly lon: number,
     ) { }
 
-    public static create(city: string, lon: string, lat: string): Result<Location> {
-        return Result.ok<Location>(new Location(city, lon, lat));
+    public static create(lat: number, lng: number): Result<Location> {
+        if (lat < -90 || lat > 90) return Result.error(new Error("Invalid latitude"));
+        if (lng < -180 || lng > 180) return Result.error(new Error("Invalid longitude"));
+        return Result.ok(new Location(lat, lng));
+    }
+
+    public toString(): string {
+        return `${this.lat},${this.lon}`;
     }
 }
