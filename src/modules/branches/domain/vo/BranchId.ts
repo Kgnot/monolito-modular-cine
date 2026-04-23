@@ -1,11 +1,12 @@
 import { Result } from "@shared/utils/Result";
+import { BranchIdException } from "../error/BranchException";
 
 export class BranchId {
     private constructor(public value: string) { }
 
     public static hydrate(value: string): Result<BranchId> {
-        if (!value) return Result.error(new Error("BranchId cannot be empty"));
-        if (value.length !== 36) return Result.error(new Error("BranchId must be a valid UUID"));
+        if (!value) return Result.error(new BranchIdException("BranchId cannot be empty"));
+        if (value.length !== 36) return Result.error(new BranchIdException("BranchId must be a valid UUID"));
         return Result.ok(new BranchId(value));
     }
 
