@@ -1,40 +1,63 @@
 import { Result } from "@shared/utils/Result";
 import { Seat } from "./Seat";
 import { AuditoriumState, AuditoriumStateMachine } from "./vo/AuditoriumState";
+import { AuditoriumId } from "./vo/AuditoriumId";
+import { Aggregate } from "./Aggregate";
+import { AuditoriumCreated } from "./event/AuditoriumCreated.event";
+import { AuditoriumStateChanged } from "./event";
+import { AuditoriumEventType } from "./event/types/AuditoriumEvent.type";
+import { AuditoriumRegistered } from "./event/AuditoriumRegistred.event";
+import { DomainEvent } from "@shared/domain/domain.event";
 
-export class Auditorium {
+export type AuditoriumEvent =
+    | AuditoriumCreated
+    | AuditoriumStateChanged
+    | AuditoriumRegistered;
+export class Auditorium implements Aggregate {
 
+    private _domainEvents: AuditoriumEvent[] = []; // this will hold the domain events related to the auditorium
     private constructor(
-        public serial: number,
+        public id: AuditoriumId,
+        public name: string,
         public capacity: number,
         public state: AuditoriumState,
         public seats: Seat[]
-    ) {
-    }
+    ) { }
 
-    public static create(serial: number, capacity: number): Auditorium {
-        return new Auditorium(serial, capacity, AuditoriumState.ACTIVE, []);
+    public static create(name: string, capacity: number): Auditorium {
+        const id = AuditoriumId.create();
+        const auditorium = new Auditorium(id, name, capacity, AuditoriumState.ACTIVE, []);
+        const event: AuditoriumCreated = {
+            eventId: crypto.randomUUID(),
+            occurredOn: new Date(),
+            eventType: AuditoriumEventType.CREATED,
+            payload: {
+                auditoriumId: id.value,
+                name,
+                capacity
+            },
+        };
+        auditorium.record(event);
+        return auditorium;
     }
 
     public static createWithLayout(
-        serial: number,
+        name: string,
         layout: Record<string, number>
     ): Result<Auditorium> {
-        const capacity = layout ? Object.values(layout).reduce((a, b) => a + b, 0) : 0;
-        const auditorium = this.create(serial, capacity);
+        const capacity = Object.values(layout).reduce((a, b) => a + b, 0);
+        const auditorium = Auditorium.create(name, capacity);
 
         for (const row in layout) {
-            const seatCount = layout[row];
-            for (let col = 1; col <= seatCount; col++) {
-                const addResult = auditorium.addSeat(col, row);
-                if (addResult.isError()) {
-                    return Result.error(addResult.getError());
-                }
+            for (let col = 1; col <= layout[row]; col++) {
+                const result = auditorium.addSeat(col, row);
+                if (result.isError()) return Result.error(result.getError());
             }
         }
+
         return Result.ok(auditorium);
     }
-
+    // behaviour
     public addSeat(col: number, row: string): Result<void> {
         if (this.capacity - this.seats.length <= 0) {
             return Result.error(new Error("Auditorium capacity reached"));
@@ -53,6 +76,7 @@ export class Auditorium {
         this.seats.push(seat);
         return Result.ok(undefined);
     }
+
     public setMaintenance(): Result<void> {
         return this.changeState(AuditoriumState.MAINTENANCE);
     }
@@ -74,9 +98,31 @@ export class Auditorium {
                 new Error(`Invalid state transition from ${this.state} to ${newState}`)
             );
         }
+        const previous = this.state;
         this.state = newState;
-
+        const event: AuditoriumStateChanged = {
+            eventId: crypto.randomUUID(),
+            occurredOn: new Date(),
+            eventType: AuditoriumEventType.STATE_CHANGED,
+            payload: {
+                auditoriumId: this.id.value,
+                previousState: previous,
+                newState,
+            },
+        };
+        this.record(event);
         return Result.ok(undefined);
+    }
+
+    // Agreggate: 
+    private record(event: AuditoriumEvent): void {
+        this._domainEvents.push(event);
+    }
+
+    pullDomainEvents(): DomainEvent[] {
+        const copy = [...this._domainEvents];
+        this._domainEvents = [];
+        return copy;
     }
 
 }
