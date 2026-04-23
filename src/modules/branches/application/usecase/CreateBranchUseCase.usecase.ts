@@ -23,7 +23,11 @@ export class CreateBranchUseCase {
         }
         // resolve the address using the geocoder service
         const address = await this.geocoderService.resolveAddress(location.getValue());
-        const branch = Branch.create(name, location.getValue(), address);
+        if (address.isError()) {
+            return Result.error(address.getError());
+        }
+        // create the branch entity
+        const branch = Branch.create(name, location.getValue(), address.getValue());
         if (branch.isError()) {
             return Result.error(branch.getError());
         }
