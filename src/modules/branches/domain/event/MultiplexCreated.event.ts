@@ -4,6 +4,7 @@ export interface MultiplexCreatedPayload {
     multiplexId: string;
     name: string;
     capacity: number;
+    branchId: string;
 }
 
 export type MultiplexCreated = DomainEvent<MultiplexCreatedPayload>;
