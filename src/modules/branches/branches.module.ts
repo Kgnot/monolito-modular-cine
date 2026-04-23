@@ -8,6 +8,7 @@ import { BranchRepositoryImpl } from "./infrastructure/persistence/repository/Br
 import { MultiplexController } from "./infrastructure/controller/multiplex.controller";
 import { BranchController } from "./infrastructure/controller/branch.controller";
 import { CreateBranchUseCase } from "./application/usecase/CreateBranchUseCase.usecase";
+import { OpenStreetGeocoderService } from "./infrastructure/geocoder/OpenStreetGeocoderService";
 
 @Module({
     imports: [SharedKernelModule.register("inmemory")],
@@ -22,6 +23,7 @@ import { CreateBranchUseCase } from "./application/usecase/CreateBranchUseCase.u
         {
             provide: GEOCODER_SERVICE,
             useClass: GoogleGeocoderService
+            // useClass: OpenStreetGeocoderService
         },
         {
             provide: "BranchRepository",

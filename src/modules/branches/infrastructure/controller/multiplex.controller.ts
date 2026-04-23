@@ -2,6 +2,7 @@ import { Body, Controller, Logger, Post, UseFilters } from "@nestjs/common";
 import { CreateMultiplexUseCase } from "../../application/usecase/CreateMultiplex.usecase";
 import { createApiResponse } from "@shared/infrastructure/http/api.helper";
 import { BranchesExceptionFilter } from "../http/filter/BranchesApiException.filter";
+import { InfrastructureExceptionFilter } from "../http/filter/infrastructure.filter";
 
 type CreateMultiplexBody = {
   branchId: string;
@@ -9,7 +10,9 @@ type CreateMultiplexBody = {
 };
 
 @Controller("multiplex")
-@UseFilters(BranchesExceptionFilter)
+@UseFilters(
+  BranchesExceptionFilter,
+  InfrastructureExceptionFilter)
 export class MultiplexController {
   private readonly logger = new Logger(MultiplexController.name);
 
