@@ -1,34 +1,43 @@
 import { Result } from "@shared/utils/Result";
 import { DomainEvent } from "@shared/domain/domain.event";
-import { MultiplexId } from "./vo/MultiplexId";
-import { Auditorium } from "./Auditorium";
 import { Aggregate } from "./Aggregate";
-import { AuditoriumAdded, AuditoriumRemoved, AuditoriumStatusChanged, MultiplexCreated, MultiplexEventType } from "./event";
+import { MultiplexId } from "./vo/MultiplexId";
+import { AuditoriumId } from "./vo/AuditoriumId";
+import {
+    MultiplexCreated,
+    AuditoriumAdded,
+    AuditoriumRemoved,
+    MultiplexEventType,
+    AuditoriumRegistered,
+    AuditoriumEventType
+} from "./event";
 
 export type MultiplexEvent =
     | MultiplexCreated
     | AuditoriumAdded
     | AuditoriumRemoved
-    | AuditoriumStatusChanged;
-
+    | AuditoriumRegistered;
 export class Multiplex implements Aggregate {
 
-    public id: MultiplexId;
+    public readonly id: MultiplexId;
     public name: string;
-    private auditoriums: Auditorium[];
-    //events
-    private _domainEvents: MultiplexEvent[]; // this will hold the domain events related to the branch
+    public capacity: number;
+    private auditoriumIds: Set<string>;
+    private _domainEvents: MultiplexEvent[];
 
-    private constructor(id: MultiplexId, name: string) {
+    private constructor(id: MultiplexId, name: string, capacity: number = 0) {
         this.id = id;
         this.name = name;
-        this.auditoriums = [];
+        this.capacity = capacity;
+        this.auditoriumIds = new Set();
         this._domainEvents = [];
     }
 
-    public static create(name: string): Multiplex {
-        const multiplex = new Multiplex(MultiplexId.create(), name);
-        // modeling the event
+    // Factory 
+
+    public static create(name: string, capacity: number = 0): Multiplex {
+        const multiplex = new Multiplex(MultiplexId.create(), name, capacity);
+
         const event: MultiplexCreated = {
             eventId: crypto.randomUUID(),
             occurredOn: new Date(),
@@ -36,6 +45,7 @@ export class Multiplex implements Aggregate {
             payload: {
                 multiplexId: multiplex.id.value,
                 name,
+                capacity,
             },
         };
         multiplex.record(event);
@@ -43,69 +53,45 @@ export class Multiplex implements Aggregate {
         return multiplex;
     }
 
-    public addAuditorium(auditorium: Auditorium): Result<void> {
-        // assert if exist an auditorium with the same serial
-        const exists = this.auditoriums.find(a => a.serial === auditorium.serial);
-        if (exists) {
-            return Result.error(new Error("Auditorium already exists"));
+    public registerAuditorium(auditoriumId: AuditoriumId): Result<void> {
+        if (this.auditoriumIds.size >= this.capacity) {
+            return Result.error(new Error("Multiplex capacity reached"));
         }
 
-        this.auditoriums.push(auditorium);
-        // record the event
-        this.record({
-            eventId: crypto.randomUUID(),
-            occurredOn: new Date(),
-            eventType: MultiplexEventType.AUDITORIUM_ADDED,
-            payload: {
-                multiplexId: this.id.value,
-                auditoriumId: auditorium.serial.toString(),
-                capacity: auditorium.capacity
-            }
-        });
-
-        return Result.ok(undefined);
-    }
-
-    public addAuditoriumWithSeats(layout: Record<string, number>): Result<void> {
-        const serial = this.auditoriums.length + 1; // simple way to generate a serial for the auditorium
-        const auditoriumResult = Auditorium.createWithLayout(serial, layout); // create auditorium with the given layout
-        if (auditoriumResult.isError()) {
-            return Result.error(auditoriumResult.getError());
+        if (this.auditoriumIds.has(auditoriumId.value)) {
+            return Result.error(new Error("Auditorium already registered in this multiplex"));
         }
-        // create event
-        const event: AuditoriumAdded = {
+
+        this.auditoriumIds.add(auditoriumId.value);
+
+        const event: AuditoriumRegistered = {
             eventId: crypto.randomUUID(),
             occurredOn: new Date(),
-            eventType: MultiplexEventType.AUDITORIUM_ADDED,
+            eventType: AuditoriumEventType.REGISTERED,
             payload: {
                 multiplexId: this.id.value,
-                auditoriumId: serial.toString(),
-                capacity: auditoriumResult.getValue().capacity,
+                auditoriumId: auditoriumId.value,
             },
         };
         this.record(event);
 
-        return this.addAuditorium(auditoriumResult.getValue());
+        return Result.ok(undefined);
     }
 
-    // To remove auditorium
-    public removeAuditorium(serial: number): Result<void> {
-        // assert the auditorium exists
-        const index = serial - 1;
-        if (this.auditoriums.length <= index || index < 0) {
-            return Result.error(new Error("Auditorium not found"));
+    public unregisterAuditorium(auditoriumId: AuditoriumId): Result<void> {
+        if (!this.auditoriumIds.has(auditoriumId.value)) {
+            return Result.error(new Error("Auditorium not found in this multiplex"));
         }
-        // remove the auditorium
-        const auditorium = this.auditoriums[index];
-        this.auditoriums.splice(index, 1);
-        // record the event
+
+        this.auditoriumIds.delete(auditoriumId.value);
+
         const event: AuditoriumRemoved = {
             eventId: crypto.randomUUID(),
             occurredOn: new Date(),
             eventType: MultiplexEventType.AUDITORIUM_REMOVED,
             payload: {
                 multiplexId: this.id.value,
-                auditoriumId: auditorium.serial.toString(),
+                auditoriumId: auditoriumId.value,
             },
         };
         this.record(event);
@@ -113,43 +99,16 @@ export class Multiplex implements Aggregate {
         return Result.ok(undefined);
     }
 
-    public addSeatToAuditorium(auditoriumSerial: number, col: number, row: string): Result<void> {
-        // assert the auditorium exists
-        const index = auditoriumSerial - 1;
-        if (this.auditoriums.length <= index || index < 0) {
-            return Result.error<void>(new Error(`Auditorium with serial ${auditoriumSerial} not found in the multiplex.`));
-        }
-        const auditorium = this.auditoriums[index];
-        return auditorium.addSeat(col, row);
+    public hasAuditorium(auditoriumId: AuditoriumId): boolean {
+        return this.auditoriumIds.has(auditoriumId.value);
     }
 
-
-    public setAuditoriumMaintenance(serial: number): Result<void> {
-        // assert the auditorium exists
-        const index = serial - 1;
-        if (this.auditoriums.length <= index || index < 0) {
-            return Result.error(new Error(`Auditorium with serial ${serial} not found in the multiplex.`));
-        }
-        const auditorium = this.auditoriums[index];
-
-        auditorium.setMaintenance();
-        // record event
-        const event: AuditoriumStatusChanged = {
-            eventId: crypto.randomUUID(),
-            occurredOn: new Date(),
-            eventType: MultiplexEventType.AUDITORIUM_STATUS_CHANGED,
-            payload: {
-                multiplexId: this.id.value,
-                auditoriumId: serial.toString(),
-                state: auditorium.state,
-            },
-        };
-        this.record(event);
-
-        return Result.ok(undefined);
+    public getAuditoriumIds(): string[] {
+        return [...this.auditoriumIds];
     }
 
-    // Aggregate
+    // ─── Aggregate ─────────────────────────────────────────────────────
+
     private record(event: MultiplexEvent): void {
         this._domainEvents.push(event);
     }
