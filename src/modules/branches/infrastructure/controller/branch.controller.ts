@@ -24,6 +24,14 @@ export class BranchController {
         if (result.isError()) {
             throw result.getError();
         }
+        // non-critical errors
+        if (result.getErrors().length > 0) {
+            this.logger.warn(`Branch created with some issues: ${result.getErrors().map(e => e.message).join(", ")}`);
+            return createApiResponse({
+                message: "Branch created successfully, but with some issues",
+                issues: result.getErrors().map(e => e.message)
+            });
+        }
         return createApiResponse(result);
     }
 
