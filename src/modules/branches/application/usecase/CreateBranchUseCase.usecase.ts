@@ -4,19 +4,22 @@ import { CreateBranchCommand } from "./command/CreateBranch.command";
 import { Branch } from "../../domain/Branch";
 import { Result } from "@shared/utils/Result";
 import type { EventBus } from "@shared/domain/EventBus";
-import type { BranchRepository } from "../port/in/BranchRepository";
 import { Location } from "../../domain/vo/Location";
+import { GEO_REPOSITORY_FACTORY_TOKEN, type GeoRepositoryFactory } from "../port/out/GeoRepositoryFactory";
 
 @Injectable()
 export class CreateBranchUseCase {
     constructor(
-        @Inject("BranchRepository") private readonly branchRepository: BranchRepository,
+        @Inject(GEO_REPOSITORY_FACTORY_TOKEN) private readonly geoFactory: GeoRepositoryFactory,
         @Inject(GEOCODER_SERVICE) private readonly geocoderService: GeocoderService,
         @Inject("EVENT_BUS") private eventBus: EventBus
     ) { }
 
     async execute(cmd: CreateBranchCommand): Promise<Result<void>> {
+        //create factory - sheap
+        const factory = this.geoFactory.forCity(cmd.city);
         const errors: Error[] = [];
+        //evaluate
         const { name, lat, lon } = cmd;
         const location = Location.create(lat, lon);
         let address = "";
@@ -38,8 +41,19 @@ export class CreateBranchUseCase {
             return Result.error(branchResult.getError());
         }
         const branch = branchResult.getValue();
+        // create repository: 
+        const branchRepository = factory.createBranchRepository();
         // save the branch to the repository
-        const repoResult = await this.branchRepository.save(branch);
+        // need recreate dto
+        const repoResult = await branchRepository.save({
+            id: branch.id.value,
+            name: branch.name,
+            city_id: cmd.city_id,
+            city_name: cmd.city,
+            address: branch.address,
+            is_active: true,
+            location: [branch.location.lon, branch.location.lat]
+        });
 
         if (repoResult.isError()) {
             branch.pullDomainEvents(); // clear the events since the branch was not saved

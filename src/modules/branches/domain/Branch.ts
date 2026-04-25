@@ -77,4 +77,24 @@ export class Branch implements Aggregate {
         return events;
     }
 
+    public static rehydrate(params: {
+        id: string;
+        name: string;
+        address: string;
+        location: Location;
+    }): Result<Branch> {
+        const idResult = BranchId.hydrate(params.id);
+        if (idResult.isError()) {
+            return Result.error(idResult.getError());
+        }
+
+        const branch = new Branch(
+            idResult.getValue(),
+            params.name,
+            params.address,
+            params.location
+        );
+
+        return Result.ok(branch);
+    }
 }

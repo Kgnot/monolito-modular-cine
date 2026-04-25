@@ -1,20 +1,61 @@
-import { BranchRepository } from "@/modules/branches/application/port/in/BranchRepository";
+import { BranchRepository } from "@/modules/branches/application/port/out/BranchRepository";
 import { Branch } from "@/modules/branches/domain/Branch";
+import { GeoDatasourceService } from "@database/geo-datasource.service";
 import { Result } from "@shared/utils/Result";
+import { BranchEntity } from "../entity/branches.entity";
+import { City } from "@database/region";
+import { BranchApplicationDto } from "@/modules/branches/application/dto/BranchApplication.dto";
+import { Location } from "@/modules/branches/domain/vo/Location";
+import { BaseRepositoryImpl } from "../BaseRepositoryImpl";
 
-export class BranchRepositoryImpl implements BranchRepository {
-    private branches: Map<string, Branch> = new Map();
+export class BranchRepositoryImpl extends BaseRepositoryImpl implements BranchRepository {
 
-    async save(branch: Branch): Promise<Result<void>> {
-        this.branches.set(branch.id.value, branch);
-        return Result.ok(undefined);
+    constructor(
+        private readonly geoDataSource: GeoDatasourceService,
+        private readonly city: City
+    ) {
+        super();
+    }
+
+
+    async save(branch: BranchApplicationDto): Promise<Result<void>> {
+        return this.tryCatch(async () => {
+            const repo = this.geoDataSource.getRepository(BranchEntity, this.city);
+            const entity = repo.create({
+                id: branch.id,
+                name: branch.name,
+                city_id: branch.city_id,
+                city_name: branch.city_name,
+                address: branch.address,
+                is_active: true,
+                location: branch.location,
+            });
+            await repo.save(entity);
+        });
     }
 
     async findById(id: string): Promise<Result<Branch>> {
-        const branch = this.branches.get(id);
-        if (!branch) {
-            return Result.error(new Error("Branch not found"));
-        }
-        return Result.ok(branch);
+        return this.tryCatch(async () => {
+            const repo = this.geoDataSource.getRepository(BranchEntity, this.city);
+            // find entity
+            const entity = await repo.findOne({ where: { id } });
+            if (!entity) throw new Error("Branch not found");
+            // location mapping, if error, probably the database has invalid states
+            const locationResult = Location.create(
+                entity.location.coordinates[1],
+                entity.location.coordinates[0]
+            );
+            if (locationResult.isError()) throw locationResult.getError();
+
+            const branchResult = Branch.rehydrate({
+                id: entity.id,
+                name: entity.name,
+                address: entity.address,
+                location: locationResult.getValue(),
+            });
+            if (branchResult.isError()) throw branchResult.getError();
+
+            return branchResult.getValue();
+        });
     }
 }

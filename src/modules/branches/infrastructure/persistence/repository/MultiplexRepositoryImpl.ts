@@ -1,36 +1,78 @@
 import { Injectable } from "@nestjs/common";
-import type { MultiplexRepository } from "@/modules/branches/application/port/in/MultiplexRepository";
-import { Multiplex } from "@/modules/branches/domain/Multiplex";
+import { GeoDatasourceService } from "@database/geo-datasource.service";
+import { City } from "@database/region";
 import { Result } from "@shared/utils/Result";
+import { BaseRepositoryImpl } from "../BaseRepositoryImpl";
+import { MultiplexRepository } from "@/modules/branches/application/port/out/MultiplexRepository";
+import { Multiplex } from "@/modules/branches/domain/Multiplex";
+import { MultiplexEntity } from "../entity/multiplexentity";
+import { BranchId } from "@/modules/branches/domain/vo/BranchId";
 
 @Injectable()
-export class MultiplexRepositoryImpl implements MultiplexRepository {
-  // In-memory store for quick local testing
-  private readonly store = new Map<string, Multiplex>();
-
-  async save(multiplex: Multiplex): Promise<Result<void>> {
-    this.store.set(multiplex.id.value, multiplex);
-    return Result.ok(undefined);
-  }
-
-  async findById(multiplexId: string): Promise<Result<Multiplex>> {
-    const multiplex = this.store.get(multiplexId);
-
-    if (!multiplex) {
-      return Result.error(new Error(`Multiplex with id ${multiplexId} not found`));
+export class MultiplexRepositoryImpl extends BaseRepositoryImpl implements MultiplexRepository {
+    constructor(
+        private readonly geoDataSource: GeoDatasourceService,
+        private readonly city: City
+    ) {
+        super();
     }
 
-    return Result.ok(multiplex);
-  }
+    async save(multiplex: Multiplex): Promise<Result<void>> {
+        return this.tryCatch(async () => {
+            const repo = this.geoDataSource.getRepository(MultiplexEntity, this.city);
 
-  async delete(multiplexId: string): Promise<Result<void>> {
-    const exists = this.store.has(multiplexId);
+            const entity = repo.create({
+                id: multiplex.id.value,
+                branch_id: multiplex.branchId.value,
+                name: multiplex.name,
+                capacity: multiplex.capacity,
+            });
 
-    if (!exists) {
-      return Result.error(new Error(`Multiplex with id ${multiplexId} not found`));
+            await repo.save(entity);
+        });
     }
 
-    this.store.delete(multiplexId);
-    return Result.ok(undefined);
-  }
+    async findById(multiplexId: string): Promise<Result<Multiplex>> {
+        return this.tryCatch(async () => {
+            const repo = this.geoDataSource.getRepository(MultiplexEntity, this.city);
+
+            const entity = await repo.findOne({
+                where: { id: multiplexId }
+            });
+
+            if (!entity) {
+                throw new Error(`Multiplex with id ${multiplexId} not found`);
+            }
+
+            const branchIdResult = BranchId.hydrate(entity.branch_id);
+            if (branchIdResult.isError()) {
+                throw branchIdResult.getError();
+            }
+
+            const multiplexResult = Multiplex.rehydrate({
+                id: entity.id,
+                branchId: branchIdResult.getValue().value,
+                name: entity.name,
+                capacity: entity.capacity ?? 0,
+            });
+
+            if (multiplexResult.isError()) {
+                throw multiplexResult.getError();
+            }
+
+            return multiplexResult.getValue();
+        });
+    }
+
+    async delete(multiplexId: string): Promise<Result<void>> {
+        return this.tryCatch(async () => {
+            const repo = this.geoDataSource.getRepository(MultiplexEntity, this.city);
+
+            const result = await repo.delete({ id: multiplexId });
+
+            if (!result.affected) {
+                throw new Error(`Multiplex with id ${multiplexId} not found`);
+            }
+        });
+    }
 }
