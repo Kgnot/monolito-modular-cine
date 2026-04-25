@@ -22,7 +22,7 @@ export class BranchController {
 
     @Post()
     async createBranch(@Body() body: CreateBranchBody) {
-        this.logger.debug(`Received request to create branch with name: ${body.name}, lat: ${body.lat}, lon: ${body.lon}`);
+        this.logger.debug('Received request to create branch', body);
         // here we can map our BranchBody with Command, no problem with this
         const result = await this.createBranchUseCase.execute(body);
         if (result.isError()) {
