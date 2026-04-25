@@ -3,11 +3,14 @@ import { CreateBranchUseCase } from "../../application/usecase/CreateBranchUseCa
 import { createApiResponse, createPaginatedResponse } from "@shared/infrastructure/http/api.helper";
 import { BranchesExceptionFilter } from "../http/filter/BranchesApiException.filter";
 import { InfrastructureExceptionFilter } from "../http/filter/infrastructure.filter";
+import { City } from "@database/region";
 
 type CreateBranchBody = {
     name: string;
     lat: number;
     lon: number;
+    city_id: number;
+    city: City;
 };
 @Controller("branches")
 @UseFilters(
@@ -20,6 +23,7 @@ export class BranchController {
     @Post()
     async createBranch(@Body() body: CreateBranchBody) {
         this.logger.debug(`Received request to create branch with name: ${body.name}, lat: ${body.lat}, lon: ${body.lon}`);
+        // here we can map our BranchBody with Command, no problem with this
         const result = await this.createBranchUseCase.execute(body);
         if (result.isError()) {
             throw result.getError();

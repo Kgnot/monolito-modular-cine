@@ -111,6 +111,28 @@ export class Multiplex implements Aggregate {
     public getAuditoriumIds(): string[] {
         return [...this.auditoriumIds];
     }
+    // rehydratate
+    public static rehydrate(params: {
+        id: string;
+        branchId: string;
+        name: string;
+        capacity?: number;
+    }): Result<Multiplex> {
+        const multiplexIdResult = MultiplexId.hydrate(params.id);
+        if (multiplexIdResult.isError()) return Result.error(multiplexIdResult.getError());
+
+        const branchIdResult = BranchId.hydrate(params.branchId);
+        if (branchIdResult.isError()) return Result.error(branchIdResult.getError());
+
+        const multiplex = new Multiplex(
+            multiplexIdResult.getValue(),
+            branchIdResult.getValue(),
+            params.name,
+            params.capacity ?? 0
+        );
+
+        return Result.ok(multiplex);
+    }
 
     // ─── Aggregate ─────────────────────────────────────────────────────
 

@@ -15,4 +15,5 @@ export class Location {
     public toString(): string {
         return `${this.lat},${this.lon}`;
     }
+    
 }
