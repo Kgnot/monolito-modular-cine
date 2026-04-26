@@ -6,6 +6,7 @@ import { SnackInventoryRepository } from "../interface/snack-inventory.repositor
 import { InventoryMovementRepository } from "../interface/inventory-movement.repository";
 import { InventoryMovementTypeRepository } from "../interface/inventory-movement-type.repository";
 
+
 export interface CityRepositoryFactory {
   snackOrder(): SnackOrderRepository;
   snackOrderItem(): SnackOrderItemRepository;
@@ -16,7 +17,7 @@ export interface CityRepositoryFactory {
 }
 
 export interface GeoRepositoryFactory {
-    forCity(city: City): CityRepositoryFactory;
+  forCity(city: City): CityRepositoryFactory;
 }
 
 export const GEO_REPOSITORY_FACTORY_TOKEN = Symbol('GeoRepositoryFactory');

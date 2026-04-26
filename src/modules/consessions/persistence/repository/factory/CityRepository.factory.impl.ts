@@ -1,5 +1,5 @@
 import { GeoDatasourceService } from "@database/geo-datasource.service";
-import { CityRepositoryFactory } from "./geo-city-repository.factory";
+import { CityRepositoryFactory} from "./geo-city-repository.factory";
 import { City } from "@database/region";
 import { Injectable } from "@nestjs/common";
 import { SnackOrderRepository } from "../interface/SnackOrder.repository";
@@ -14,20 +14,30 @@ import { InventoryMovementRepository } from "../interface/inventory-movement.rep
 import { InventoryMovementRepositoryImpl } from "../impl/inventory-movement.repository";
 import { InventoryMovementTypeRepository } from "../interface/inventory-movement-type.repository";
 import { InventoryMovementTypeRepositoryImpl } from "../impl/inventory-movement-type.repository";
-import { QueryRunner } from "typeorm";
+import type { QueryRunner } from "typeorm";
 
 @Injectable()
 export class CityRepositoryFactoryImpl implements CityRepositoryFactory {
 
-    // private queryRunner: QueryRunner;
 
     constructor(
         private readonly geoDataSource: GeoDatasourceService,
         private readonly city: City,
+        private queryRunner?: QueryRunner,
     ) { }
 
-    async init(){
-        // this.queryRunner = this.geoDataSource.createQueryRunner();
+    static async create(
+        geoDataSource: GeoDatasourceService,
+        city: City
+    ) {
+        const qr = await geoDataSource.createQueryRunner(city);
+        await qr.startTransaction();
+
+        return new CityRepositoryFactoryImpl(
+            geoDataSource,
+            city,
+            qr
+        );
     }
 
     snackOrder(): SnackOrderRepository {
