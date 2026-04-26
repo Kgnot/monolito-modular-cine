@@ -33,8 +33,6 @@ export class CreateBranchUseCase {
         } else {
             errors.push(addressResult.getError());
         }
-
-
         // create the branch entity
         const branchResult = Branch.create(name, location.getValue(), address);
         if (branchResult.isError()) {

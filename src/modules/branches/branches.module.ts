@@ -10,12 +10,7 @@ import { CreateBranchUseCase } from "./application/usecase/CreateBranchUseCase.u
 import { GEO_REPOSITORY_FACTORY_TOKEN } from "./application/port/out/GeoRepositoryFactory";
 import { GeoRepositoryFactoryImpl } from "./infrastructure/persistence/geo/GeoRepositoryFactoryImpl";
 import { DatabaseModule } from "@database/database.module";
-import { BranchEntity } from "./infrastructure/persistence/entity/branches.entity";
-import { MultiplexEntity } from "./infrastructure/persistence/entity/multiplexentity";
-import { AuditoriumEntity } from "./infrastructure/persistence/entity/auditorium.entity";
-import { AuditoriumStatusEntity } from "./infrastructure/persistence/entity/auditorium_status.entity";
-import { SeatTypeEntity } from "./infrastructure/persistence/entity/seat_type.entity";
-import { SeatEntity } from "./infrastructure/persistence/entity/seat.entity";
+import { AuditoriumEntity, AuditoriumStatusEntity, BranchEntity, MultiplexEntity, SeatEntity, SeatTypeEntity } from "./infrastructure/persistence/entity";
 
 @Module({
     imports: [
