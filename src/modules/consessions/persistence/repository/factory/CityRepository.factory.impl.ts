@@ -41,26 +41,26 @@ export class CityRepositoryFactoryImpl implements CityRepositoryFactory {
     }
 
     snackOrder(): SnackOrderRepository {
-        return new SnackOrderRepositoryImpl(this.geoDataSource, this.city);
+        return new SnackOrderRepositoryImpl(this.geoDataSource, this.city, this.queryRunner);
     }
 
     snackOrderItem(): SnackOrderItemRepository {
-        return new SnackOrderItemRepositoryImpl(this.geoDataSource, this.city);
+        return new SnackOrderItemRepositoryImpl(this.geoDataSource, this.city, this.queryRunner);
     }
 
     snack(): SnackRepository {
-        return new SnackRepositoryImpl(this.geoDataSource, this.city);
+        return new SnackRepositoryImpl(this.geoDataSource, this.city, this.queryRunner);
     }
 
     snackInventory(): SnackInventoryRepository {
-        return new SnackInventoryRepositoryImpl(this.geoDataSource, this.city);
+        return new SnackInventoryRepositoryImpl(this.geoDataSource, this.city, this.queryRunner);
     }
 
     inventoryMovement(): InventoryMovementRepository {
-        return new InventoryMovementRepositoryImpl(this.geoDataSource, this.city);
+        return new InventoryMovementRepositoryImpl(this.geoDataSource, this.city, this.queryRunner);
     }
 
     inventoryMovementType(): InventoryMovementTypeRepository {
-        return new InventoryMovementTypeRepositoryImpl(this.geoDataSource, this.city);
+        return new InventoryMovementTypeRepositoryImpl(this.geoDataSource, this.city, this.queryRunner);
     }
 }
