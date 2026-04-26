@@ -6,5 +6,5 @@ export interface BranchApplicationDto {
     city_name: string,
     address: string,
     is_active: boolean,
-    location: [number, number]
+    location: [number, number] // lon, lat
 }

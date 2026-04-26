@@ -27,8 +27,10 @@ export class BranchRepositoryImpl extends BaseRepositoryImpl implements BranchRe
                 city_id: branch.city_id,
                 city_name: branch.city_name,
                 address: branch.address,
-                is_active: true,
-                location: branch.location,
+                is_active: true, location: {
+                    type: "Point",
+                    coordinates: branch.location // [lon, lat]
+                }
             });
             await repo.save(entity);
         });
