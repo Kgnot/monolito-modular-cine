@@ -34,7 +34,7 @@ export class GeoDatasourceService implements OnModuleInit {
         }
     }
 
-    getRepository<T extends ObjectLiteral>(entity: EntityTarget<T>, city: City, queryRunner: QueryRunner): Repository<T> {
+    getRepository<T extends ObjectLiteral>(entity: EntityTarget<T>, city: City, queryRunner?: QueryRunner): Repository<T> {
         const ds = this.dataSources.get(city);
         if (!ds) throw new Error(`No DataSource configured for city: ${city}`);
         if (queryRunner) {
