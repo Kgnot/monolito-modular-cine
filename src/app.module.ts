@@ -3,12 +3,23 @@ import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from './database/database.module';
 import { ModulesModule } from './modules/modules.module';
 
+const appEnv = process.env.APP_ENV ?? 'local';
+// APP_ENV: local | testing | production
+
+const envByMode: Record<string, string[]> = {
+  local: ['.env.local.local', '.env.local', '.env'],
+  testing: ['.env.testing.local', '.env.testing', '.env'],
+  production: ['.env.production.local', '.env.production', '.env'],
+};
+
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: envByMode[appEnv] ?? ['.env'],
+    }),
     DatabaseModule,
-    ModulesModule // All modules are imported in ModulesModule
+    ModulesModule,
   ],
-  controllers: [], // each module will have its own controllers
 })
-export class AppModule { }
+export class AppModule {}
