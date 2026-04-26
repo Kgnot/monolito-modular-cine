@@ -3,6 +3,7 @@ import { DataSource, EntitySchema, EntityTarget, ObjectLiteral, Repository } fro
 import { City } from "./region";
 import { ConfigService } from "@nestjs/config";
 import { ENTITIES } from "./token/tokens";
+import { QueryRunner } from "typeorm/browser";
 
 
 type GeoEntity = Function | string | EntitySchema<any>;
@@ -38,5 +39,15 @@ export class GeoDatasourceService implements OnModuleInit {
         const ds = this.dataSources.get(city);
         if (!ds) throw new Error(`No DataSource configured for city: ${city}`);
         return ds.getRepository(entity);
+    }
+
+    // to transactionals coherence
+    async createQueryRunner(city: City): Promise<QueryRunner> {
+        const ds = this.dataSources.get(city);
+        if (!ds) throw new Error(`No DataSource for city: ${city}`);
+        // query runner
+        const qr = ds.createQueryRunner();
+        await qr.connect();
+        return qr;
     }
 }
