@@ -1,9 +1,8 @@
 import { Inject, Injectable, OnModuleInit } from "@nestjs/common";
-import { DataSource, EntitySchema, EntityTarget, ObjectLiteral, Repository } from "typeorm";
+import { DataSource, EntitySchema, EntityTarget, ObjectLiteral, QueryRunner, Repository } from "typeorm";
 import { City } from "./region";
 import { ConfigService } from "@nestjs/config";
 import { ENTITIES } from "./token/tokens";
-import { QueryRunner } from "typeorm/browser";
 
 
 type GeoEntity = Function | string | EntitySchema<any>;
@@ -35,9 +34,12 @@ export class GeoDatasourceService implements OnModuleInit {
         }
     }
 
-    getRepository<T extends ObjectLiteral>(entity: EntityTarget<T>, city: City): Repository<T> {
+    getRepository<T extends ObjectLiteral>(entity: EntityTarget<T>, city: City, queryRunner: QueryRunner): Repository<T> {
         const ds = this.dataSources.get(city);
         if (!ds) throw new Error(`No DataSource configured for city: ${city}`);
+        if (queryRunner) {
+            return queryRunner.manager.getRepository(entity);
+        }
         return ds.getRepository(entity);
     }
 
