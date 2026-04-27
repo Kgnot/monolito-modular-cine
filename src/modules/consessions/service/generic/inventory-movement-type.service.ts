@@ -3,6 +3,8 @@ import { City } from "@database/region";
 import { GEO_REPOSITORY_FACTORY_TOKEN } from "../../persistence/repository/factory/geo-city-repository.factory";
 import type { GeoRepositoryFactory } from "../../persistence/repository/factory/geo-city-repository.factory";
 
+// this one only can be used for read. 
+// save and update only admin can do it.
 @Injectable()
 export class InventoryMovementTypeService {
     constructor(

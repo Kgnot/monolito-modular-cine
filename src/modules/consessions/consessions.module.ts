@@ -16,6 +16,7 @@ import { InventoryMovementTypeService } from "./service/generic/inventory-moveme
 import { SnackOrderService } from "./service/generic/snack-order.service";
 import { SnackOrderItemService } from "./service/generic/snack-order-item.service";
 import { PlaceSnackOrderUseCase } from "./service/usecase/place-snack-order.usecase";
+import { SnackOrderStatusEntity } from "./persistence/entity/SnackOrderStatus.entity";
 
 @Module({
     imports: [
@@ -26,6 +27,7 @@ import { PlaceSnackOrderUseCase } from "./service/usecase/place-snack-order.usec
             SnackInventoryEntity,
             InventoryMovementEntity,
             InventoryMovementTypeEntity,
+            SnackOrderStatusEntity
         ]),
     ],
     controllers: [],
