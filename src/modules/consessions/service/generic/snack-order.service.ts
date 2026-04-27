@@ -4,6 +4,7 @@ import { GEO_REPOSITORY_FACTORY_TOKEN } from "../../persistence/repository/facto
 import type { GeoRepositoryFactory } from "../../persistence/repository/factory/geo-city-repository.factory";
 import { SnackOrderEntity } from "../../persistence/entity/SnackOrder.entity";
 
+// snacks orders only reached by ticketers
 @Injectable()
 export class SnackOrderService {
     constructor(

@@ -4,6 +4,7 @@ import { GEO_REPOSITORY_FACTORY_TOKEN } from "../../persistence/repository/facto
 import type { GeoRepositoryFactory } from "../../persistence/repository/factory/geo-city-repository.factory";
 import { InventoryMovementEntity } from "../../persistence/entity/InventoryMovement.entity";
 
+// to manage inventory movements, like when a snack is added to inventory, or removed from inventory, etc.
 @Injectable()
 export class InventoryMovementService {
     constructor(

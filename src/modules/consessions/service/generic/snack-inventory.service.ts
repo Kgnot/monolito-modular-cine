@@ -4,6 +4,7 @@ import { GEO_REPOSITORY_FACTORY_TOKEN } from "../../persistence/repository/facto
 import type { GeoRepositoryFactory } from "../../persistence/repository/factory/geo-city-repository.factory";
 import { SnackInventoryEntity } from "../../persistence/entity/SnackInventory.entity";
 
+// local inventory for each multiplex.
 @Injectable()
 export class SnackInventoryService {
     constructor(
