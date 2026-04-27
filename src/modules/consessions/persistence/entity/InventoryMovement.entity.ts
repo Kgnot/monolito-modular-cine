@@ -1,6 +1,13 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
-import { SnackInventoryEntity } from "./SnackInventory.entity";
-import { InventoryMovementTypeEntity } from "./InventoryMovementType.entity";
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
+import { SnackInventoryEntity } from './SnackInventory.entity';
+import { InventoryMovementTypeEntity } from './InventoryMovementType.entity';
 
 @Entity({ schema: 'concessions', name: 'inventory_movement' })
 export class InventoryMovementEntity {
