@@ -1,14 +1,10 @@
-import {
-    Entity,
-    PrimaryColumn,
-    Column,
-} from 'typeorm';
+import { Entity, PrimaryColumn, Column } from 'typeorm';
 
 @Entity({ schema: 'concessions', name: 'snack_order_status' })
 export class SnackOrderStatusEntity {
-    @PrimaryColumn({ type: 'smallint' })
-    id!: number;
+  @PrimaryColumn({ type: 'smallint' })
+  id!: number;
 
-    @Column({ type: 'varchar', length: 20, unique: true })
-    code!: string;
+  @Column({ type: 'varchar', length: 20, unique: true })
+  code!: string;
 }

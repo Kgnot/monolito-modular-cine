@@ -1,6 +1,7 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from "typeorm";
-import { SnackEntity } from "./Snack.entity";
-import { SnackOrderEntity } from "./SnackOrder.entity";
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
+import { SnackEntity } from './Snack.entity';
+import { SnackInventoryEntity } from './SnackInventory.entity';
+import { SnackOrderEntity } from './SnackOrder.entity';
 
 @Entity({ schema: 'concessions', name: 'snack_order_item' })
 export class SnackOrderItemEntity {
@@ -12,6 +13,9 @@ export class SnackOrderItemEntity {
 
   @Column('uuid')
   snack_id!: string;
+
+  @Column('uuid')
+  inventory_id!: string;
 
   @Column({ type: 'int', nullable: true })
   quantity!: number | null;
@@ -26,4 +30,8 @@ export class SnackOrderItemEntity {
   @ManyToOne(() => SnackEntity, { eager: false })
   @JoinColumn({ name: 'snack_id' })
   snack!: SnackEntity;
+
+  @ManyToOne(() => SnackInventoryEntity, { eager: false })
+  @JoinColumn({ name: 'inventory_id' })
+  inventory!: SnackInventoryEntity;
 }

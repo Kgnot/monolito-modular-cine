@@ -1,11 +1,10 @@
-import { City } from "@database/region";
-import { SnackOrderRepository } from "../interface/SnackOrder.repository";
-import { SnackOrderItemRepository } from "../interface/SnackOrderItem.repository";
-import { SnackRepository } from "../interface/Snack.repository";
-import { SnackInventoryRepository } from "../interface/snack-inventory.repository";
-import { InventoryMovementRepository } from "../interface/inventory-movement.repository";
-import { InventoryMovementTypeRepository } from "../interface/inventory-movement-type.repository";
-
+import { City } from '@database/region';
+import { SnackOrderRepository } from '../interface/SnackOrder.repository';
+import { SnackOrderItemRepository } from '../interface/SnackOrderItem.repository';
+import { SnackRepository } from '../interface/Snack.repository';
+import { SnackInventoryRepository } from '../interface/snack-inventory.repository';
+import { InventoryMovementRepository } from '../interface/inventory-movement.repository';
+import { InventoryMovementTypeRepository } from '../interface/inventory-movement-type.repository';
 
 export interface CityRepositoryFactory {
   snackOrder(): SnackOrderRepository;

@@ -1,18 +1,28 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
-import { SnackOrderStatusEntity } from "./SnackOrderStatus.entity";
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
+import { SnackOrderStatusEntity } from './SnackOrderStatus.entity';
 
 @Entity({ schema: 'concessions', name: 'snack_order' })
 export class SnackOrderEntity {
-    @PrimaryGeneratedColumn('uuid')
-    id!: string;
+  @PrimaryGeneratedColumn('uuid')
+  id!: string;
 
-    @Column({ type: 'smallint' })
-    status_id!: number;
+  @Column({ type: 'smallint' })
+  status_id!: number;
 
-    @CreateDateColumn({ type: 'timestamp', default: () => 'now()' })
-    created_at!: Date;
+  @Column({ type: 'uuid', nullable: false })
+  multiplex_id!: string;
 
-    @ManyToOne(() => SnackOrderStatusEntity, { eager: false })
-    @JoinColumn({ name: 'status_id' })
-    status!: SnackOrderStatusEntity;
+  @CreateDateColumn({ type: 'timestamp', default: () => 'now()' })
+  created_at!: Date;
+
+  @ManyToOne(() => SnackOrderStatusEntity, { eager: false })
+  @JoinColumn({ name: 'status_id' })
+  status!: SnackOrderStatusEntity;
 }
