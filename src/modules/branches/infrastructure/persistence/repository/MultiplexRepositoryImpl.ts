@@ -7,19 +7,21 @@ import { MultiplexRepository } from "@/modules/branches/application/port/out/Mul
 import { Multiplex } from "@/modules/branches/domain/Multiplex";
 import { MultiplexEntity } from "../entity/multiplexentity";
 import { BranchId } from "@/modules/branches/domain/vo/BranchId";
+import type { QueryRunner } from "typeorm";
 
 @Injectable()
 export class MultiplexRepositoryImpl extends BaseRepositoryImpl implements MultiplexRepository {
     constructor(
         private readonly geoDataSource: GeoDatasourceService,
-        private readonly city: City
+        private readonly city: City,
+        private readonly queryRunner?: QueryRunner
     ) {
         super();
     }
 
     async save(multiplex: Multiplex): Promise<Result<void>> {
         return this.tryCatch(async () => {
-            const repo = this.geoDataSource.getRepository(MultiplexEntity, this.city);
+            const repo = this.geoDataSource.getRepository(MultiplexEntity, this.city, this.queryRunner);
 
             const entity = repo.create({
                 id: multiplex.id.value,
@@ -34,7 +36,7 @@ export class MultiplexRepositoryImpl extends BaseRepositoryImpl implements Multi
 
     async findById(multiplexId: string): Promise<Result<Multiplex>> {
         return this.tryCatch(async () => {
-            const repo = this.geoDataSource.getRepository(MultiplexEntity, this.city);
+            const repo = this.geoDataSource.getRepository(MultiplexEntity, this.city, this.queryRunner);
 
             const entity = await repo.findOne({
                 where: { id: multiplexId }
@@ -66,7 +68,7 @@ export class MultiplexRepositoryImpl extends BaseRepositoryImpl implements Multi
 
     async delete(multiplexId: string): Promise<Result<void>> {
         return this.tryCatch(async () => {
-            const repo = this.geoDataSource.getRepository(MultiplexEntity, this.city);
+            const repo = this.geoDataSource.getRepository(MultiplexEntity, this.city, this.queryRunner);
 
             const result = await repo.delete({ id: multiplexId });
 

@@ -40,7 +40,7 @@ export class CreateBranchUseCase {
         }
         const branch = branchResult.getValue();
         // create repository: 
-        const branchRepository = factory.createBranchRepository();
+        const branchRepository = factory.branchRepository();
         // save the branch to the repository
         // need recreate dto
         const repoResult = await branchRepository.save({

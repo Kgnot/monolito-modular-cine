@@ -26,7 +26,7 @@ export class CreateMultiplexUseCase {
         }
         const multiplex = Multiplex.create(branchIdVo.getValue(), name);
         //create repository
-        const multiplexRepository = repositoryFactory.createMultiplexRepository();
+        const multiplexRepository = repositoryFactory.multiplexRepository();
         // save the multiplex
         await multiplexRepository.save(multiplex);
         this.logger.log(`Multiplex created with id: ${multiplex.id.value} and name: ${multiplex.name}`);
