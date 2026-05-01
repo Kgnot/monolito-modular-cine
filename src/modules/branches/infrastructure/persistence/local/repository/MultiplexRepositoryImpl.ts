@@ -71,19 +71,14 @@ export class MultiplexRepositoryImpl extends BaseRepositoryImpl implements Multi
         return this.tryCatch(async () => {
             const repo = this.geoDataSource.getRepository(MultiplexEntity, this.city, this.queryRunner);
 
-            let result;
-            try {
-                result = await repo.delete({ id: multiplexId });
-            } catch (err) {
-                if (err instanceof QueryFailedError && (err as any).driverError?.code === "23503") {
-                    throw new MultiplexDeleteRestrictedInfException(multiplexId);
-                }
-                throw err;
-            }
-
-            if (!result.affected || result.affected === 0) {
+            const entity = await repo.findOne({
+                where: { id: multiplexId },
+                relations: ["auditoriums", "auditoriums.seats"]
+            });
+            if (!entity) {
                 throw new MultiplexEntityNotFoundInfException(multiplexId);
             }
+            await repo.remove(entity); // use remove to cascade delete auditoriums and seats, if any
         });
     }
 
