@@ -37,6 +37,7 @@ export class AuditoriumController {
     async createAuditorium(@Body() body: CreateAuditoriumRequest) {
         this.logger.debug(`Creating auditorium in multiplex ${body.multiplexId}`);
         const result = await this.createAuditoriumUseCase.execute({ multiplexId: body.multiplexId, name: body.name, capacity: body.capacity, layout: body.layout, city: body.city } as any);
+        this.logger.debug('Result: ' + JSON.stringify(result));
         if (result.isError()) throw result.getError();
         return createApiResponse({ message: "Auditorium created" });
     }
