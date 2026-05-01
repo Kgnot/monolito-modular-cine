@@ -8,7 +8,6 @@ import { City } from "@database/region";
 type CreateMultiplexBody = {
   branchId: string;
   name: string;
-  branch_id: string;
   city: City;
 };
 
