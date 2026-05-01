@@ -1,9 +1,11 @@
-import { Body, Controller, Delete, Get, Logger, Param, Patch, Query, UseFilters } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Logger, Param, Patch, Query, Post, UseFilters } from "@nestjs/common";
 import { GetSeatsByAuditoriumUseCase } from "@/modules/branches/application/usecase/GetSeatsByAuditorium.usecase";
 import { UpdateAuditoriumStatusUseCase } from "@/modules/branches/application/usecase/UpdateAuditoriumStatus.usecase";
 import type { UpdateAuditoriumStatusRequest } from "./dto/request/UpdateAuditoriumStatus.request";
 import { DeleteSeatUseCase } from "@/modules/branches/application/usecase/DeleteSeat.usecase";
 import { DeleteAuditoriumUseCase } from "@/modules/branches/application/usecase/DeleteAuditorium.usecase";
+import { CreateSeatUseCase } from "@/modules/branches/application/usecase/CreateSeat.usecase";
+import type { CreateSeatRequest } from "./dto/request/CreateSeat.request";
 import { createApiResponse } from "@shared/infrastructure/http/api.helper";
 import { BranchesExceptionFilter } from "../http/filter/BranchesApiException.filter";
 import { InfrastructureExceptionFilter } from "../http/filter/infrastructure.filter";
@@ -18,6 +20,7 @@ export class AuditoriumController {
         private readonly updateStatusUseCase: UpdateAuditoriumStatusUseCase,
         private readonly deleteSeatUseCase: DeleteSeatUseCase,
         private readonly deleteAuditoriumUseCase: DeleteAuditoriumUseCase,
+        private readonly createSeatUseCase: CreateSeatUseCase,
     ) { }
 
     @Get(":auditoriumId/seats")
@@ -43,6 +46,14 @@ export class AuditoriumController {
         const result = await this.deleteSeatUseCase.execute({ auditoriumId, column: col, row, city });
         if (result.isError()) throw result.getError();
         return createApiResponse({ message: "Seat deleted" });
+    }
+
+    @Post(":auditoriumId/seats")
+    async createSeat(@Param("auditoriumId") auditoriumId: string, @Body() body: CreateSeatRequest) {
+        this.logger.debug(`Create seat ${body.column}${body.row} in auditorium ${auditoriumId}`);
+        const result = await this.createSeatUseCase.execute({ auditoriumId, column: body.column, row: body.row, type: body.type, city: body.city } as any);
+        if (result.isError()) throw result.getError();
+        return createApiResponse({ message: "Seat created" });
     }
 
     @Delete(":auditoriumId")

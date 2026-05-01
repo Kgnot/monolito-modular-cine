@@ -2,6 +2,8 @@ import { Body, Controller, Delete, Get, Logger, Param, Post, Query, UseFilters }
 import { CreateMultiplexUseCase } from "../../application/usecase/CreateMultiplex.usecase";
 import type { CreateMultiplexRequest } from "./dto/request/CreateMultiplex.request";
 import type { UpdateMultiplexCapacityRequest } from "./dto/request/UpdateMultiplexCapacity.request";
+import type { CreateAuditoriumRequest } from "./dto/request/CreateAuditorium.request";
+import { CreateAuditoriumUseCase } from "@/modules/branches/application/usecase/CreateAuditorium.usecase";
 import { createApiResponse } from "@shared/infrastructure/http/api.helper";
 import { BranchesExceptionFilter } from "../http/filter/BranchesApiException.filter";
 import { InfrastructureExceptionFilter } from "../http/filter/infrastructure.filter";
@@ -28,6 +30,8 @@ export class MultiplexController {
     private readonly getAuditoriumsUseCase: GetAuditoriumsByMultiplexUseCase,
     private readonly updateCapacityUseCase: UpdateMultiplexCapacityUseCase,
     private readonly deleteMultiplexUseCase: DeleteMultiplexUseCase
+    ,
+    private readonly createAuditoriumUseCase: CreateAuditoriumUseCase
   ) { }
 
   @Delete(':multiplexId')
@@ -55,6 +59,14 @@ export class MultiplexController {
     const result = await this.getAuditoriumsUseCase.execute({ multiplexId, city });
     if (result.isError()) throw result.getError();
     return createApiResponse(result.getValue());
+  }
+
+  @Post(":multiplexId/auditoriums")
+  async createAuditorium(@Param('multiplexId') multiplexId: string, @Body() body: CreateAuditoriumRequest) {
+    this.logger.debug(`Creating auditorium in multiplex ${multiplexId}`);
+    const result = await this.createAuditoriumUseCase.execute({ multiplexId, name: body.name, capacity: body.capacity, layout: body.layout, city: body.city } as any);
+    if (result.isError()) throw result.getError();
+    return createApiResponse({ message: 'Auditorium created' });
   }
 
   @Post(':multiplexId/capacity')

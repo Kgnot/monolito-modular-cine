@@ -12,6 +12,8 @@ import { GetAuditoriumsByMultiplexUseCase } from "./application/usecase/GetAudit
 import { GetAuditoriumsByBranchUseCase } from "./application/usecase/GetAuditoriumsByBranch.usecase";
 import { GetBranchesByCityUseCase } from "./application/usecase/GetBranchesByCity.usecase";
 import { GetMultiplexesByBranchUseCase } from "./application/usecase/GetMultiplexesByBranch.usecase";
+import { CreateAuditoriumUseCase } from "./application/usecase/CreateAuditorium.usecase";
+import { CreateSeatUseCase } from "./application/usecase/CreateSeat.usecase";
 import { UpdateMultiplexCapacityUseCase } from "./application/usecase/UpdateMultiplexCapacity.usecase";
 import { UpdateAuditoriumStatusUseCase } from "./application/usecase/UpdateAuditoriumStatus.usecase";
 import { DeleteSeatUseCase } from "./application/usecase/DeleteSeat.usecase";
@@ -47,6 +49,8 @@ import { TypeOrmUnitOfWork } from "./utils/unit-of-work";
         GetAuditoriumsByBranchUseCase,
         GetBranchesByCityUseCase,
         GetMultiplexesByBranchUseCase,
+        CreateAuditoriumUseCase,
+        CreateSeatUseCase,
         UpdateMultiplexCapacityUseCase,
         UpdateAuditoriumStatusUseCase,
         DeleteSeatUseCase,
