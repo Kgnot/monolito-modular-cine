@@ -31,7 +31,7 @@ export class AuditoriumEntity {
   @JoinColumn({ name: "multiplex_id" })
   multiplex!: MultiplexEntity;
 
-  @ManyToOne(() => AuditoriumEntity)
+  @ManyToOne(() => AuditoriumStatusEntity)
   @JoinColumn({ name: "status_id" })
   status!: AuditoriumStatusEntity;
 
