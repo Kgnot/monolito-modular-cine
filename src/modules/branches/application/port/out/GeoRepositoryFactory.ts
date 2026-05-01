@@ -1,12 +1,18 @@
 import { City } from "@database/region";
-import { BranchRepository } from "./BranchRepository";
-import { MultiplexRepository } from "./MultiplexRepository";
-import { AuditoriumRepository } from "./AuditoriumRepository";
+import { BranchRepository } from "./local/BranchRepository";
+import { MultiplexRepository } from "./local/MultiplexRepository";
+import { AuditoriumRepository } from "./local/AuditoriumRepository";
+import { SeatRepository } from "./local/SeatRepository";
+import { SeatTypeRepository } from "./local/SeatTypeRepository";
+import { AuditoriumStatusRepository } from "./local/AuditoriumStatusRepository";
 
 export interface CityRepositoryFactory {
     branchRepository(): BranchRepository;
     multiplexRepository(): MultiplexRepository;
     auditoriumRepository(): AuditoriumRepository;
+    seatRepository(): SeatRepository;
+    seatTypeRepository(): SeatTypeRepository;
+    auditoriumStatusRepository(): AuditoriumStatusRepository;
     // createSeatRepository(): SeatRepository;
     // ...
 }

@@ -5,12 +5,24 @@ import { GoogleGeocoderService } from "./infrastructure/geocoder/GoogleGeocoderS
 import { GEOCODER_SERVICE } from "./domain/service/GeocoderService";
 import { MultiplexController } from "./infrastructure/controller/multiplex.controller";
 import { BranchController } from "./infrastructure/controller/branch.controller";
+import { AuditoriumController } from "./infrastructure/controller/auditorium.controller";
 import { CreateBranchUseCase } from "./application/usecase/CreateBranchUseCase.usecase";
+import { GetSeatsByAuditoriumUseCase } from "./application/usecase/GetSeatsByAuditorium.usecase";
+import { GetAuditoriumsByMultiplexUseCase } from "./application/usecase/GetAuditoriumsByMultiplex.usecase";
+import { GetAuditoriumsByBranchUseCase } from "./application/usecase/GetAuditoriumsByBranch.usecase";
+import { GetBranchesByCityUseCase } from "./application/usecase/GetBranchesByCity.usecase";
+import { GetMultiplexesByBranchUseCase } from "./application/usecase/GetMultiplexesByBranch.usecase";
+import { UpdateMultiplexCapacityUseCase } from "./application/usecase/UpdateMultiplexCapacity.usecase";
+import { UpdateAuditoriumStatusUseCase } from "./application/usecase/UpdateAuditoriumStatus.usecase";
+import { DeleteSeatUseCase } from "./application/usecase/DeleteSeat.usecase";
+import { DeleteAuditoriumUseCase } from "./application/usecase/DeleteAuditorium.usecase";
+import { DeleteMultiplexUseCase } from "./application/usecase/DeleteMultiplex.usecase";
 // import { OpenStreetGeocoderService } from "./infrastructure/geocoder/OpenStreetGeocoderService";
 import { GEO_REPOSITORY_FACTORY_TOKEN } from "./application/port/out/GeoRepositoryFactory";
-import { GeoRepositoryFactoryImpl } from "./infrastructure/persistence/geo/GeoRepositoryFactoryImpl";
 import { DatabaseModule } from "@database/database.module";
-import { AuditoriumEntity, AuditoriumStatusEntity, BranchEntity, MultiplexEntity, SeatEntity, SeatTypeEntity } from "./infrastructure/persistence/entity";
+import { AuditoriumEntity, AuditoriumStatusEntity, BranchEntity, MultiplexEntity, SeatEntity, SeatTypeEntity } from "./infrastructure/persistence/local/entity";
+import { GeoRepositoryFactoryImpl } from "./infrastructure/persistence/local/geo/GeoRepositoryFactoryImpl";
+import { TypeOrmUnitOfWork } from "./utils/unit-of-work";
 
 @Module({
     imports: [
@@ -26,10 +38,22 @@ import { AuditoriumEntity, AuditoriumStatusEntity, BranchEntity, MultiplexEntity
             ]
         )
     ],
-    controllers: [MultiplexController, BranchController],
+    controllers: [MultiplexController, BranchController, AuditoriumController],
     providers: [
         CreateBranchUseCase,
         CreateMultiplexUseCase,
+        GetSeatsByAuditoriumUseCase,
+        GetAuditoriumsByMultiplexUseCase,
+        GetAuditoriumsByBranchUseCase,
+        GetBranchesByCityUseCase,
+        GetMultiplexesByBranchUseCase,
+        UpdateMultiplexCapacityUseCase,
+        UpdateAuditoriumStatusUseCase,
+        DeleteSeatUseCase,
+        DeleteAuditoriumUseCase,
+        DeleteMultiplexUseCase,
+        // unit of worl
+        TypeOrmUnitOfWork,
         {
             provide: GEOCODER_SERVICE,
             useClass: GoogleGeocoderService

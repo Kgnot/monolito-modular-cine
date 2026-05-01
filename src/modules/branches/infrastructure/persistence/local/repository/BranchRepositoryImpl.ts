@@ -1,4 +1,4 @@
-import { BranchRepository } from "@/modules/branches/application/port/out/BranchRepository";
+import { BranchRepository } from "@/modules/branches/application/port/out/local/BranchRepository";
 import { Branch } from "@/modules/branches/domain/Branch";
 import { GeoDatasourceService } from "@database/geo-datasource.service";
 import { Result } from "@shared/utils/Result";
@@ -6,7 +6,7 @@ import { BranchEntity } from "../entity/branches.entity";
 import { City } from "@database/region";
 import { BranchApplicationDto } from "@/modules/branches/application/dto/BranchApplication.dto";
 import { Location } from "@/modules/branches/domain/vo/Location";
-import { BaseRepositoryImpl } from "../BaseRepositoryImpl";
+import { BaseRepositoryImpl } from "../../BaseRepositoryImpl";
 import { QueryRunner } from "typeorm";
 
 export class BranchRepositoryImpl extends BaseRepositoryImpl implements BranchRepository {
@@ -60,6 +60,31 @@ export class BranchRepositoryImpl extends BaseRepositoryImpl implements BranchRe
             if (branchResult.isError()) throw branchResult.getError();
 
             return branchResult.getValue();
+        });
+    }
+
+    async findAll(): Promise<Result<Branch[]>> {
+        return this.tryCatch(async () => {
+            const repo = this.geoDataSource.getRepository(BranchEntity, this.city, this.queryRunner);
+            const entities = await repo.find({ where: { city_name: this.city } });
+            const branches: Branch[] = [];
+            for (const entity of entities) {
+                const locationResult = Location.create(
+                    entity.location.coordinates[1],
+                    entity.location.coordinates[0]
+                );
+                if (locationResult.isError()) throw locationResult.getError();
+
+                const branchResult = Branch.rehydrate({
+                    id: entity.id,
+                    name: entity.name,
+                    address: entity.address,
+                    location: locationResult.getValue(),
+                });
+                if (branchResult.isError()) throw branchResult.getError();
+                branches.push(branchResult.getValue());
+            }
+            return branches;
         });
     }
 }

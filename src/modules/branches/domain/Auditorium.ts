@@ -107,6 +107,12 @@ export class Auditorium implements Aggregate {
         return Result.ok(undefined);
     }
 
+    public getSeat(column: number, row: string): Result<Seat> {
+        const seat = this.seats.find(s => s.column === column && s.row === row);
+        if (!seat) return Result.error(new Error("Seat not found"));
+        return Result.ok(seat);
+    }
+
     public setMaintenance(): Result<void> {
         return this.changeState(AuditoriumState.MAINTENANCE);
     }

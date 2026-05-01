@@ -2,7 +2,7 @@ import { GeoDatasourceService } from "@database/geo-datasource.service";
 import { City } from "@database/region";
 import { Injectable } from "@nestjs/common";
 import { CityRepositoryFactory, GeoRepositoryFactory } from "../application/port/out/GeoRepositoryFactory";
-import { CityRepositoryFactoryImpl } from "../infrastructure/persistence/geo/CityRepositoryFactoryImpl";
+import { CityRepositoryFactoryImpl } from "../infrastructure/persistence/local/geo/CityRepositoryFactoryImpl";
 
 export interface UnitOfWork {
     execute<T>(

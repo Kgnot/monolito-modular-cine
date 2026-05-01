@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import type { MultiplexRepository } from "../port/out/MultiplexRepository";
+import type { MultiplexRepository } from "../port/out/local/MultiplexRepository";
 import type { EventBus } from "@shared/domain/EventBus";
 import { CreateMultiplexCommand } from "./command/CreateMultiplex.command";
 import { Multiplex } from "../../domain/Multiplex";

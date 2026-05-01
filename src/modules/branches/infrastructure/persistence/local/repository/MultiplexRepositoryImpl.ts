@@ -2,8 +2,8 @@ import { Injectable } from "@nestjs/common";
 import { GeoDatasourceService } from "@database/geo-datasource.service";
 import { City } from "@database/region";
 import { Result } from "@shared/utils/Result";
-import { BaseRepositoryImpl } from "../BaseRepositoryImpl";
-import { MultiplexRepository } from "@/modules/branches/application/port/out/MultiplexRepository";
+import { BaseRepositoryImpl } from "../../BaseRepositoryImpl";
+import { MultiplexRepository } from "@/modules/branches/application/port/out/local/MultiplexRepository";
 import { Multiplex } from "@/modules/branches/domain/Multiplex";
 import { MultiplexEntity } from "../entity/multiplexentity";
 import { BranchId } from "@/modules/branches/domain/vo/BranchId";
@@ -75,6 +75,25 @@ export class MultiplexRepositoryImpl extends BaseRepositoryImpl implements Multi
             if (!result.affected) {
                 throw new Error(`Multiplex with id ${multiplexId} not found`);
             }
+        });
+    }
+
+    async findByBranch(branchId: string): Promise<Result<Multiplex[]>> {
+        return this.tryCatch(async () => {
+            const repo = this.geoDataSource.getRepository(MultiplexEntity, this.city, this.queryRunner);
+            const entities = await repo.find({ where: { branch_id: branchId } });
+            const multiplexes: Multiplex[] = [];
+            for (const entity of entities) {
+                const multiplexResult = Multiplex.rehydrate({
+                    id: entity.id,
+                    branchId: entity.branch_id,
+                    name: entity.name,
+                    capacity: entity.capacity ?? 0,
+                });
+                if (multiplexResult.isError()) throw multiplexResult.getError();
+                multiplexes.push(multiplexResult.getValue());
+            }
+            return multiplexes;
         });
     }
 }
