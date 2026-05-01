@@ -15,7 +15,6 @@ export class CreateAuditoriumUseCase {
 
     async execute(cmd: CreateAuditoriumCommand): Promise<Result<void>> {
         try {
-            this.logger.log(`Creating auditorium in multiplex ${cmd.multiplexId}`);
             await this.unitOfWork.execute(cmd.city, async (factory) => {
                 const auditoriumRepo = factory.auditoriumRepository();
                 const seatRepo = factory.seatRepository();
@@ -26,24 +25,30 @@ export class CreateAuditoriumUseCase {
                 } else {
                     auditoriumResult = Auditorium.create(cmd.name, cmd.capacity ?? 0);
                 }
-                if (auditoriumResult.isError()) return Result.error(auditoriumResult.getError());
+
+                if (auditoriumResult.isError()) {
+                    throw auditoriumResult.getError();
+                }
+
                 const auditorium = auditoriumResult.getValue();
-
                 const saveResult = await auditoriumRepo.save(auditorium);
-                if (saveResult.isError()) return Result.error(saveResult.getError());
 
-                // persist seats if any
+                if (saveResult.isError()) {
+                    throw saveResult.getError();
+                }
+
                 for (const seat of auditorium['seats'] as any[]) {
                     const res = await seatRepo.save(seat, auditorium.id.value);
-                    if (res.isError()) return Result.error(res.getError());
+                    if (res.isError()) throw res.getError();
                 }
 
                 const events = auditorium.pullDomainEvents();
                 await this.eventBus.publish(events);
-                this.logger.log(`Created auditorium ${auditorium.id.value} and published ${events.length} events`);
-                return Result.ok(undefined);
+                this.logger.log(`Created auditorium ${auditorium.id.value}`);
             });
+
             return Result.ok(undefined);
+
         } catch (err) {
             this.logger.error(`Error creating auditorium: ${err}`);
             return Result.error(err as Error);
