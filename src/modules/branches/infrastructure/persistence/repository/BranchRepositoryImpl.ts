@@ -7,12 +7,14 @@ import { City } from "@database/region";
 import { BranchApplicationDto } from "@/modules/branches/application/dto/BranchApplication.dto";
 import { Location } from "@/modules/branches/domain/vo/Location";
 import { BaseRepositoryImpl } from "../BaseRepositoryImpl";
+import { QueryRunner } from "typeorm";
 
 export class BranchRepositoryImpl extends BaseRepositoryImpl implements BranchRepository {
 
     constructor(
         private readonly geoDataSource: GeoDatasourceService,
-        private readonly city: City
+        private readonly city: City,
+        private readonly queryRunner?: QueryRunner
     ) {
         super();
     }
@@ -20,7 +22,7 @@ export class BranchRepositoryImpl extends BaseRepositoryImpl implements BranchRe
 
     async save(branch: BranchApplicationDto): Promise<Result<void>> {
         return this.tryCatch(async () => {
-            const repo = this.geoDataSource.getRepository(BranchEntity, this.city);
+            const repo = this.geoDataSource.getRepository(BranchEntity, this.city, this.queryRunner);
             const entity = repo.create({
                 id: branch.id,
                 name: branch.name,
@@ -38,7 +40,7 @@ export class BranchRepositoryImpl extends BaseRepositoryImpl implements BranchRe
 
     async findById(id: string): Promise<Result<Branch>> {
         return this.tryCatch(async () => {
-            const repo = this.geoDataSource.getRepository(BranchEntity, this.city);
+            const repo = this.geoDataSource.getRepository(BranchEntity, this.city, this.queryRunner);
             // find entity
             const entity = await repo.findOne({ where: { id } });
             if (!entity) throw new Error("Branch not found");

@@ -1,11 +1,12 @@
 import { City } from "@database/region";
 import { BranchRepository } from "./BranchRepository";
 import { MultiplexRepository } from "./MultiplexRepository";
+import { AuditoriumRepository } from "./AuditoriumRepository";
 
 export interface CityRepositoryFactory {
-    createBranchRepository(): BranchRepository;
-    createMultiplexRepository(): MultiplexRepository;
-    // createAuditoriumRepository(): AuditoriumRepository;
+    branchRepository(): BranchRepository;
+    multiplexRepository(): MultiplexRepository;
+    auditoriumRepository(): AuditoriumRepository;
     // createSeatRepository(): SeatRepository;
     // ...
 }
