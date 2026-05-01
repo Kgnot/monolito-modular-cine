@@ -7,4 +7,5 @@ export interface MultiplexRepository {
     findById(multiplexId: string): Promise<Result<Multiplex>>;
     delete(multiplexId: string): Promise<Result<void>>;
     findByBranch(branchId: string): Promise<Result<Multiplex[]>>;
+    findAll(): Promise<Result<Multiplex[]>>;
 }

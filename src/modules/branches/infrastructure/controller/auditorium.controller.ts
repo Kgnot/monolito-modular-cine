@@ -1,35 +1,29 @@
 import { Body, Controller, Delete, Get, Logger, Param, Patch, Query, Post, UseFilters } from "@nestjs/common";
+import { CreateAuditoriumUseCase } from "@/modules/branches/application/usecase/CreateAuditorium.usecase";
+import type { CreateAuditoriumRequest } from "./dto/request/CreateAuditorium.request";
 import { GetSeatsByAuditoriumUseCase } from "@/modules/branches/application/usecase/GetSeatsByAuditorium.usecase";
 import { UpdateAuditoriumStatusUseCase } from "@/modules/branches/application/usecase/UpdateAuditoriumStatus.usecase";
 import type { UpdateAuditoriumStatusRequest } from "./dto/request/UpdateAuditoriumStatus.request";
-import { DeleteSeatUseCase } from "@/modules/branches/application/usecase/DeleteSeat.usecase";
 import { DeleteAuditoriumUseCase } from "@/modules/branches/application/usecase/DeleteAuditorium.usecase";
-import { CreateSeatUseCase } from "@/modules/branches/application/usecase/CreateSeat.usecase";
-import type { CreateSeatRequest } from "./dto/request/CreateSeat.request";
 import { createApiResponse } from "@shared/infrastructure/http/api.helper";
 import { BranchesExceptionFilter } from "../http/filter/BranchesApiException.filter";
 import { InfrastructureExceptionFilter } from "../http/filter/infrastructure.filter";
 import { City } from "@database/region";
+import { GetAuditoriumsByMultiplexUseCase } from "@/modules/branches/application/usecase/GetAuditoriumsByMultiplex.usecase";
+import { GetAuditoriumsByBranchUseCase } from "@/modules/branches/application/usecase/GetAuditoriumsByBranch.usecase";
+import { createPaginatedResponse } from "@shared/infrastructure/http/api.helper";
 
 @Controller("auditoriums")
 @UseFilters(BranchesExceptionFilter, InfrastructureExceptionFilter)
 export class AuditoriumController {
     private readonly logger = new Logger(AuditoriumController.name);
     constructor(
-        private readonly getSeatsUseCase: GetSeatsByAuditoriumUseCase,
         private readonly updateStatusUseCase: UpdateAuditoriumStatusUseCase,
-        private readonly deleteSeatUseCase: DeleteSeatUseCase,
         private readonly deleteAuditoriumUseCase: DeleteAuditoriumUseCase,
-        private readonly createSeatUseCase: CreateSeatUseCase,
+        private readonly createAuditoriumUseCase: CreateAuditoriumUseCase,
+        private readonly getByMultiplexUseCase: GetAuditoriumsByMultiplexUseCase,
+        private readonly getByBranchUseCase: GetAuditoriumsByBranchUseCase,
     ) { }
-
-    @Get(":auditoriumId/seats")
-    async seats(@Param("auditoriumId") auditoriumId: string, @Query("city") city: City) {
-        this.logger.debug(`Listing seats for auditorium ${auditoriumId} in city ${city}`);
-        const result = await this.getSeatsUseCase.execute({ auditoriumId, city } as any);
-        if (result.isError()) throw result.getError();
-        return createApiResponse(result.getValue());
-    }
 
     @Patch(":auditoriumId/status")
     async updateStatus(@Param("auditoriumId") auditoriumId: string, @Body() body: UpdateAuditoriumStatusRequest) {
@@ -39,21 +33,32 @@ export class AuditoriumController {
         return createApiResponse({ message: "Auditorium status updated" });
     }
 
-    @Delete(":auditoriumId/seats/:column/:row")
-    async deleteSeat(@Param("auditoriumId") auditoriumId: string, @Param("column") column: string, @Param("row") row: string, @Query("city") city: City) {
-        const col = parseInt(column, 10);
-        this.logger.debug(`Delete seat ${col}${row} from auditorium ${auditoriumId}`);
-        const result = await this.deleteSeatUseCase.execute({ auditoriumId, column: col, row, city });
+    @Post("")
+    async createAuditorium(@Body() body: CreateAuditoriumRequest) {
+        this.logger.debug(`Creating auditorium in multiplex ${body.multiplexId}`);
+        const result = await this.createAuditoriumUseCase.execute({ multiplexId: body.multiplexId, name: body.name, capacity: body.capacity, layout: body.layout, city: body.city } as any);
         if (result.isError()) throw result.getError();
-        return createApiResponse({ message: "Seat deleted" });
+        return createApiResponse({ message: "Auditorium created" });
     }
 
-    @Post(":auditoriumId/seats")
-    async createSeat(@Param("auditoriumId") auditoriumId: string, @Body() body: CreateSeatRequest) {
-        this.logger.debug(`Create seat ${body.column}${body.row} in auditorium ${auditoriumId}`);
-        const result = await this.createSeatUseCase.execute({ auditoriumId, column: body.column, row: body.row, type: body.type, city: body.city } as any);
+    @Get("")
+    async list(@Query("multiplexId") multiplexId: string, @Query("branchId") branchId: string, @Query("city") city: City, @Query("page") page = '1', @Query("pageSize") pageSize = '20') {
+        const p = parseInt(page as any, 10) || 1;
+        const ps = parseInt(pageSize as any, 10) || 20;
+        this.logger.debug(`Listing auditoriums for multiplex ${multiplexId ?? branchId} page ${p}`);
+        let result;
+        if (multiplexId) {
+            result = await this.getByMultiplexUseCase.execute({ multiplexId, city } as any);
+        } else if (branchId) {
+            result = await this.getByBranchUseCase.execute({ branchId, city } as any);
+        } else {
+            throw new Error('multiplexId or branchId query parameter required');
+        }
         if (result.isError()) throw result.getError();
-        return createApiResponse({ message: "Seat created" });
+        const items = result.getValue();
+        const start = (p - 1) * ps;
+        const paged = items.slice(start, start + ps);
+        return createPaginatedResponse(paged, p, ps, items.length);
     }
 
     @Delete(":auditoriumId")

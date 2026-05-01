@@ -96,4 +96,23 @@ export class MultiplexRepositoryImpl extends BaseRepositoryImpl implements Multi
             return multiplexes;
         });
     }
+
+    async findAll(): Promise<Result<Multiplex[]>> {
+        return this.tryCatch(async () => {
+            const repo = this.geoDataSource.getRepository(MultiplexEntity, this.city, this.queryRunner);
+            const entities = await repo.find();
+            const multiplexes: Multiplex[] = [];
+            for (const entity of entities) {
+                const multiplexResult = Multiplex.rehydrate({
+                    id: entity.id,
+                    branchId: entity.branch_id,
+                    name: entity.name,
+                    capacity: entity.capacity ?? 0,
+                });
+                if (multiplexResult.isError()) throw multiplexResult.getError();
+                multiplexes.push(multiplexResult.getValue());
+            }
+            return multiplexes;
+        });
+    }
 }

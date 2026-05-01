@@ -1,23 +1,15 @@
-import { Body, Controller, Delete, Get, Logger, Param, Post, Query, UseFilters } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Logger, Param, Patch, Post, Query, UseFilters } from "@nestjs/common";
 import { CreateMultiplexUseCase } from "../../application/usecase/CreateMultiplex.usecase";
 import type { CreateMultiplexRequest } from "./dto/request/CreateMultiplex.request";
 import type { UpdateMultiplexCapacityRequest } from "./dto/request/UpdateMultiplexCapacity.request";
-import type { CreateAuditoriumRequest } from "./dto/request/CreateAuditorium.request";
-import { CreateAuditoriumUseCase } from "@/modules/branches/application/usecase/CreateAuditorium.usecase";
-import { createApiResponse } from "@shared/infrastructure/http/api.helper";
+import { createApiResponse, createPaginatedResponse } from "@shared/infrastructure/http/api.helper";
 import { BranchesExceptionFilter } from "../http/filter/BranchesApiException.filter";
 import { InfrastructureExceptionFilter } from "../http/filter/infrastructure.filter";
 import { City } from "@database/region";
-import { GetAuditoriumsByMultiplexUseCase } from "@/modules/branches/application/usecase/GetAuditoriumsByMultiplex.usecase";
 import { UpdateMultiplexCapacityUseCase } from "@/modules/branches/application/usecase/UpdateMultiplexCapacity.usecase";
 import { DeleteMultiplexUseCase } from "@/modules/branches/application/usecase/DeleteMultiplex.usecase";
-
-type CreateMultiplexBody = {
-  branchId: string;
-  name: string;
-  city: City;
-};
-
+import { GetMultiplexesByBranchUseCase } from "@/modules/branches/application/usecase/GetMultiplexesByBranch.usecase";
+import { GetMultiplexesByCityUseCase } from "@/modules/branches/application/usecase/GetMultiplexesByCity.usecase";
 @Controller("multiplex")
 @UseFilters(
   BranchesExceptionFilter,
@@ -27,11 +19,10 @@ export class MultiplexController {
 
   constructor(
     private readonly createMultiplexUseCase: CreateMultiplexUseCase,
-    private readonly getAuditoriumsUseCase: GetAuditoriumsByMultiplexUseCase,
     private readonly updateCapacityUseCase: UpdateMultiplexCapacityUseCase,
-    private readonly deleteMultiplexUseCase: DeleteMultiplexUseCase
-    ,
-    private readonly createAuditoriumUseCase: CreateAuditoriumUseCase
+    private readonly deleteMultiplexUseCase: DeleteMultiplexUseCase,
+    private readonly getByBranchUseCase: GetMultiplexesByBranchUseCase,
+    private readonly getByCityUseCase: GetMultiplexesByCityUseCase,
   ) { }
 
   @Delete(':multiplexId')
@@ -53,23 +44,28 @@ export class MultiplexController {
     return createApiResponse({ message: "Multiplex created" });
   }
 
-  @Get(":multiplexId/auditoriums")
-  async listAuditoriums(@Param("multiplexId") multiplexId: string, @Query("city") city: City) {
-    this.logger.debug(`Listing auditoriums for multiplex ${multiplexId}`);
-    const result = await this.getAuditoriumsUseCase.execute({ multiplexId, city });
+
+  @Get("")
+  async list(@Query('branchId') branchId: string, @Query('city') city: City, @Query('page') page = '1', @Query('pageSize') pageSize = '20') {
+    const p = parseInt(page as any, 10) || 1;
+    const ps = parseInt(pageSize as any, 10) || 20;
+    this.logger.debug(`Listing multiplexes for branch ${branchId ?? city} page ${p}`);
+    let result;
+    if (branchId) {
+      result = await this.getByBranchUseCase.execute({ branchId, city } as any);
+    } else if (city) {
+      result = await this.getByCityUseCase.execute({ city } as any);
+    } else {
+      throw new Error('branchId or city query parameter required');
+    }
     if (result.isError()) throw result.getError();
-    return createApiResponse(result.getValue());
+    const items = result.getValue();
+    const start = (p - 1) * ps;
+    const paged = items.slice(start, start + ps);
+    return createPaginatedResponse(paged, p, ps, items.length);
   }
 
-  @Post(":multiplexId/auditoriums")
-  async createAuditorium(@Param('multiplexId') multiplexId: string, @Body() body: CreateAuditoriumRequest) {
-    this.logger.debug(`Creating auditorium in multiplex ${multiplexId}`);
-    const result = await this.createAuditoriumUseCase.execute({ multiplexId, name: body.name, capacity: body.capacity, layout: body.layout, city: body.city } as any);
-    if (result.isError()) throw result.getError();
-    return createApiResponse({ message: 'Auditorium created' });
-  }
-
-  @Post(':multiplexId/capacity')
+  @Patch(':multiplexId/capacity')
   async updateCapacity(@Param('multiplexId') multiplexId: string, @Body() body: UpdateMultiplexCapacityRequest) {
     this.logger.debug(`Updating capacity for multiplex ${multiplexId} -> ${body.capacity}`);
     const result = await this.updateCapacityUseCase.execute({ multiplexId, capacity: body.capacity, city: body.city } as any);

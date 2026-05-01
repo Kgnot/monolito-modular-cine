@@ -6,12 +6,14 @@ import { GEOCODER_SERVICE } from "./domain/service/GeocoderService";
 import { MultiplexController } from "./infrastructure/controller/multiplex.controller";
 import { BranchController } from "./infrastructure/controller/branch.controller";
 import { AuditoriumController } from "./infrastructure/controller/auditorium.controller";
+import { SeatsController } from "./infrastructure/controller/seats.controller";
 import { CreateBranchUseCase } from "./application/usecase/CreateBranchUseCase.usecase";
 import { GetSeatsByAuditoriumUseCase } from "./application/usecase/GetSeatsByAuditorium.usecase";
 import { GetAuditoriumsByMultiplexUseCase } from "./application/usecase/GetAuditoriumsByMultiplex.usecase";
 import { GetAuditoriumsByBranchUseCase } from "./application/usecase/GetAuditoriumsByBranch.usecase";
 import { GetBranchesByCityUseCase } from "./application/usecase/GetBranchesByCity.usecase";
 import { GetMultiplexesByBranchUseCase } from "./application/usecase/GetMultiplexesByBranch.usecase";
+import { GetMultiplexesByCityUseCase } from "./application/usecase/GetMultiplexesByCity.usecase";
 import { CreateAuditoriumUseCase } from "./application/usecase/CreateAuditorium.usecase";
 import { CreateSeatUseCase } from "./application/usecase/CreateSeat.usecase";
 import { UpdateMultiplexCapacityUseCase } from "./application/usecase/UpdateMultiplexCapacity.usecase";
@@ -25,6 +27,7 @@ import { DatabaseModule } from "@database/database.module";
 import { AuditoriumEntity, AuditoriumStatusEntity, BranchEntity, MultiplexEntity, SeatEntity, SeatTypeEntity } from "./infrastructure/persistence/local/entity";
 import { GeoRepositoryFactoryImpl } from "./infrastructure/persistence/local/geo/GeoRepositoryFactoryImpl";
 import { TypeOrmUnitOfWork } from "./utils/unit-of-work";
+import { UpdateSeatTypeUseCase } from "./application/usecase/UpdateSeatTypeUseCase.usecase";
 
 @Module({
     imports: [
@@ -40,7 +43,7 @@ import { TypeOrmUnitOfWork } from "./utils/unit-of-work";
             ]
         )
     ],
-    controllers: [MultiplexController, BranchController, AuditoriumController],
+    controllers: [MultiplexController, BranchController, AuditoriumController, SeatsController],
     providers: [
         CreateBranchUseCase,
         CreateMultiplexUseCase,
@@ -49,6 +52,7 @@ import { TypeOrmUnitOfWork } from "./utils/unit-of-work";
         GetAuditoriumsByBranchUseCase,
         GetBranchesByCityUseCase,
         GetMultiplexesByBranchUseCase,
+        GetMultiplexesByCityUseCase,
         CreateAuditoriumUseCase,
         CreateSeatUseCase,
         UpdateMultiplexCapacityUseCase,
@@ -56,6 +60,7 @@ import { TypeOrmUnitOfWork } from "./utils/unit-of-work";
         DeleteSeatUseCase,
         DeleteAuditoriumUseCase,
         DeleteMultiplexUseCase,
+        UpdateSeatTypeUseCase,
         // unit of worl
         TypeOrmUnitOfWork,
         {
