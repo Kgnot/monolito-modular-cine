@@ -19,10 +19,7 @@ export class BranchController {
     private readonly logger = new Logger(BranchController.name);
     constructor(
         private readonly createBranchUseCase: CreateBranchUseCase,
-        private readonly getAuditoriumsByBranchUseCase: GetAuditoriumsByBranchUseCase,
         private readonly getBranchesByCityUseCase: GetBranchesByCityUseCase
-        ,
-        private readonly getMultiplexesByBranchUseCase: GetMultiplexesByBranchUseCase
     ) { }
 
     @Post()
@@ -42,13 +39,7 @@ export class BranchController {
         return createApiResponse(result);
     }
 
-    @Get(":branchId/auditoriums")
-    async auditoriums(@Param("branchId") branchId: string, @Query("city") city: City) {
-        this.logger.debug(`Listing auditoriums for branch ${branchId}`);
-        const result = await this.getAuditoriumsByBranchUseCase.execute({ branchId, city });
-        if (result.isError()) throw result.getError();
-        return createApiResponse(result.getValue());
-    }
+
 
     @Get()
     async listBranches(@Query("city") city: City) {
@@ -59,28 +50,4 @@ export class BranchController {
         return createApiResponse(toBranchResponses(branches));
     }
 
-    @Get(":branchId/multiplexes")
-    async multiplexes(@Param("branchId") branchId: string, @Query("city") city: City) {
-        this.logger.debug(`Listing multiplexes for branch ${branchId}`);
-        const result = await this.getMultiplexesByBranchUseCase.execute({ branchId, city } as any);
-        if (result.isError()) throw result.getError();
-        const multiplexes = result.getValue();
-        return createApiResponse(toMultiplexResponses(multiplexes));
-    }
-
-    // @Get()
-    // async listBranches(
-    //     @Query("page") page: number = 1,
-    //     @Query("pageSize") pageSize: number = 10
-    // ) {
-    //     // const result = await this.branchService.findAll((page - 1) * pageSize, pageSize);
-
-    //     // Respuesta con paginación offset/limit
-    //     return createPaginatedResponse(
-    //         result.data,
-    //         page,
-    //         pageSize,
-    //         result.totalCount
-    //     );
-    // }
 }
