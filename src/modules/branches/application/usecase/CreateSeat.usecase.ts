@@ -21,33 +21,32 @@ export class CreateSeatUseCase {
                 const seatRepo = factory.seatRepository();
 
                 const audResult = await auditoriumRepo.findById(cmd.auditoriumId);
-                if (audResult.isError()) return Result.error(audResult.getError());
-                const auditorium = audResult.getValue();
+                if (audResult.isError()) throw audResult.getError();
 
-                // add seat to aggregate
+                const auditorium = audResult.getValue();
+                this.logger.debug(`Auditorium found: ${auditorium.id.value} with capacity ${auditorium.capacity} and ${auditorium.seats.length} seats`);
+
                 const addRes = auditorium.addSeat(cmd.column, cmd.row);
-                if (addRes.isError()) return Result.error(addRes.getError());
+                if (addRes.isError()) throw addRes.getError();
 
                 const seatRes = auditorium.getSeat(cmd.column, cmd.row);
-                if (seatRes.isError()) return Result.error(seatRes.getError());
+                if (seatRes.isError()) throw seatRes.getError();
                 const seat = seatRes.getValue();
 
-                // if type provided, update seat type
                 if (cmd.type) {
                     const type = SeatType.rehydratate(cmd.type as any);
                     auditorium.updateSeatType(cmd.column, cmd.row, type);
                 }
 
                 const saveSeatRes = await seatRepo.save(seat, auditorium.id.value);
-                if (saveSeatRes.isError()) return Result.error(saveSeatRes.getError());
+                if (saveSeatRes.isError()) throw saveSeatRes.getError();
 
                 const saveAudRes = await auditoriumRepo.save(auditorium);
-                if (saveAudRes.isError()) return Result.error(saveAudRes.getError());
+                if (saveAudRes.isError()) throw saveAudRes.getError();
 
                 const events = auditorium.pullDomainEvents();
                 await this.eventBus.publish(events);
                 this.logger.log(`Seat created and published ${events.length} events`);
-                return Result.ok(undefined);
             });
             return Result.ok(undefined);
         } catch (err) {

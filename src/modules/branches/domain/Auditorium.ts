@@ -79,6 +79,10 @@ export class Auditorium implements Aggregate {
         if (this.capacity - this.seats.length <= 0) {
             return Result.error(new AuditoriumCapacityException("Auditorium capacity reached"));
         }
+        const searchPositionSeat = this.seats.find(s => s.column === col && s.row === row);
+        if (searchPositionSeat) {
+            return Result.error(new SeatAlreadyExistsException(col, row));
+        }
         const seatResult = Seat.create(col, row);
         if (seatResult.isError()) {
             return Result.error(seatResult.getError());
