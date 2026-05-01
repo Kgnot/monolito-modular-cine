@@ -5,6 +5,8 @@ import type { CreateBranchRequest } from "./dto/request/CreateBranch.request";
 import { GetBranchesByCityUseCase } from "@/modules/branches/application/usecase/GetBranchesByCity.usecase";
 import { createApiResponse, createPaginatedResponse } from "@shared/infrastructure/http/api.helper";
 import { toBranchResponses } from "./dto/mapper/branch.mapper";
+import { GetMultiplexesByBranchUseCase } from "@/modules/branches/application/usecase/GetMultiplexesByBranch.usecase";
+import { toMultiplexResponses } from "./dto/mapper/multiplex.mapper";
 import { BranchesExceptionFilter } from "../http/filter/BranchesApiException.filter";
 import { InfrastructureExceptionFilter } from "../http/filter/infrastructure.filter";
 import { City } from "@database/region";
@@ -19,6 +21,8 @@ export class BranchController {
         private readonly createBranchUseCase: CreateBranchUseCase,
         private readonly getAuditoriumsByBranchUseCase: GetAuditoriumsByBranchUseCase,
         private readonly getBranchesByCityUseCase: GetBranchesByCityUseCase
+        ,
+        private readonly getMultiplexesByBranchUseCase: GetMultiplexesByBranchUseCase
     ) { }
 
     @Post()
@@ -53,6 +57,15 @@ export class BranchController {
         if (result.isError()) throw result.getError();
         const branches = result.getValue();
         return createApiResponse(toBranchResponses(branches));
+    }
+
+    @Get(":branchId/multiplexes")
+    async multiplexes(@Param("branchId") branchId: string, @Query("city") city: City) {
+        this.logger.debug(`Listing multiplexes for branch ${branchId}`);
+        const result = await this.getMultiplexesByBranchUseCase.execute({ branchId, city } as any);
+        if (result.isError()) throw result.getError();
+        const multiplexes = result.getValue();
+        return createApiResponse(toMultiplexResponses(multiplexes));
     }
 
     // @Get()
