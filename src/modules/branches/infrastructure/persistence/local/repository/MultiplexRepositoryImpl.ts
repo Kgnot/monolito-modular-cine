@@ -7,7 +7,8 @@ import { MultiplexRepository } from "@/modules/branches/application/port/out/loc
 import { Multiplex } from "@/modules/branches/domain/Multiplex";
 import { MultiplexEntity } from "../entity/multiplexentity";
 import { BranchId } from "@/modules/branches/domain/vo/BranchId";
-import type { QueryRunner } from "typeorm";
+import { QueryFailedError, type QueryRunner } from "typeorm";
+import { MultiplexDeleteRestrictedInfException, MultiplexEntityNotFoundInfException } from "../../../error/MultiplexPersistence.error";
 
 @Injectable()
 export class MultiplexRepositoryImpl extends BaseRepositoryImpl implements MultiplexRepository {
@@ -43,7 +44,7 @@ export class MultiplexRepositoryImpl extends BaseRepositoryImpl implements Multi
             });
 
             if (!entity) {
-                throw new Error(`Multiplex with id ${multiplexId} not found`);
+                throw new MultiplexEntityNotFoundInfException(multiplexId);
             }
 
             const branchIdResult = BranchId.hydrate(entity.branch_id);
@@ -70,10 +71,18 @@ export class MultiplexRepositoryImpl extends BaseRepositoryImpl implements Multi
         return this.tryCatch(async () => {
             const repo = this.geoDataSource.getRepository(MultiplexEntity, this.city, this.queryRunner);
 
-            const result = await repo.delete({ id: multiplexId });
+            let result;
+            try {
+                result = await repo.delete({ id: multiplexId });
+            } catch (err) {
+                if (err instanceof QueryFailedError && (err as any).driverError?.code === "23503") {
+                    throw new MultiplexDeleteRestrictedInfException(multiplexId);
+                }
+                throw err;
+            }
 
-            if (!result.affected) {
-                throw new Error(`Multiplex with id ${multiplexId} not found`);
+            if (!result.affected || result.affected === 0) {
+                throw new MultiplexEntityNotFoundInfException(multiplexId);
             }
         });
     }

@@ -9,6 +9,8 @@ import { AuditoriumEventType } from "./event/types/AuditoriumEvent.type";
 import { AuditoriumRegistered } from "./event/AuditoriumRegistred.event";
 import { DomainEvent } from "@shared/domain/domain.event";
 import { SeatType } from "./vo/SeatType";
+import { AuditoriumCapacityException, AuditoriumStateException } from "./error/AuditoriumException";
+import { SeatAlreadyExistsException, SeatNotFoundException } from "./error/SeatException";
 
 export type AuditoriumEvent =
     | AuditoriumCreated
@@ -22,24 +24,26 @@ export class Auditorium implements Aggregate {
     private _domainEvents: AuditoriumEvent[] = []; // this will hold the domain events related to the auditorium
     private constructor(
         public id: AuditoriumId,
+        public multiplexId: string,
         public name: string,
         public capacity: number,
         public state: AuditoriumState,
         public seats: Seat[]
     ) { }
 
-    public static create(name: string, capacity: number): Result<Auditorium> {
+    public static create(name: string, multiplexId: string, capacity: number): Result<Auditorium> {
         const id = AuditoriumId.create();
-        if (capacity < 1 || capacity > Auditorium.MAX_COLUMN_CAPACITY_SEATS * Auditorium.MAX_ROW_CAPACITY_SEATS) {
-            return Result.error(new Error("Invalid auditorium capacity"));
+        if (capacity < 1 || capacity > (Auditorium.MAX_COLUMN_CAPACITY_SEATS * Auditorium.MAX_ROW_CAPACITY_SEATS)) {
+            return Result.error(new AuditoriumCapacityException("Invalid auditorium capacity"));
         }
-        const auditorium = new Auditorium(id, name, capacity, AuditoriumState.ACTIVE, []);
+        const auditorium = new Auditorium(id, multiplexId, name, capacity, AuditoriumState.ACTIVE, []);
         const event: AuditoriumCreated = {
             eventId: crypto.randomUUID(),
             occurredOn: new Date(),
             eventType: AuditoriumEventType.CREATED,
             payload: {
                 auditoriumId: id.value,
+                multiplexId,
                 name,
                 capacity
             },
@@ -50,11 +54,12 @@ export class Auditorium implements Aggregate {
 
     public static createWithLayout(
         name: string,
+        multiplexId: string,
         layout: Record<string, number>
     ): Result<Auditorium> {
         const capacity = Object.values(layout).reduce((a, b) => a + b, 0);
         //create auditorium
-        const auditoriumResult = Auditorium.create(name, capacity);
+        const auditoriumResult = Auditorium.create(name, multiplexId, capacity);
         if (auditoriumResult.isError()) {
             return Result.error(auditoriumResult.getError());
         }
@@ -72,7 +77,7 @@ export class Auditorium implements Aggregate {
     // behaviour
     public addSeat(col: number, row: string): Result<void> {
         if (this.capacity - this.seats.length <= 0) {
-            return Result.error(new Error("Auditorium capacity reached"));
+            return Result.error(new AuditoriumCapacityException("Auditorium capacity reached"));
         }
         const seatResult = Seat.create(col, row);
         if (seatResult.isError()) {
@@ -83,7 +88,7 @@ export class Auditorium implements Aggregate {
             s => s.column === seat.column && s.row === seat.row
         );
         if (exists) {
-            return Result.error(new Error("Seat already exists"));
+            return Result.error(new SeatAlreadyExistsException(col, row));
         }
         this.seats.push(seat);
         return Result.ok(undefined);
@@ -109,7 +114,7 @@ export class Auditorium implements Aggregate {
 
     public getSeat(column: number, row: string): Result<Seat> {
         const seat = this.seats.find(s => s.column === column && s.row === row);
-        if (!seat) return Result.error(new Error("Seat not found"));
+        if (!seat) return Result.error(new SeatNotFoundException(column, row));
         return Result.ok(seat);
     }
 
@@ -131,7 +136,7 @@ export class Auditorium implements Aggregate {
         // Validate state transition
         if (!AuditoriumStateMachine.canTransition(this.state, newState)) {
             return Result.error(
-                new Error(`Invalid state transition from ${this.state} to ${newState}`)
+                new AuditoriumStateException(`Invalid state transition from ${this.state} to ${newState}`)
             );
         }
         const previous = this.state;
@@ -164,6 +169,7 @@ export class Auditorium implements Aggregate {
     // rehydrate from persistence
     public static rehydrate(params: {
         id: string;
+        multiplexId: string;
         name: string;
         capacity: number;
         state: AuditoriumState;
@@ -178,7 +184,7 @@ export class Auditorium implements Aggregate {
                 seatsArr.push(seatResult.getValue());
             }
         }
-        const auditorium = new Auditorium(idObj, params.name, params.capacity, params.state, seatsArr);
+        const auditorium = new Auditorium(idObj, params.multiplexId, params.name, params.capacity, params.state, seatsArr);
         return Result.ok(auditorium);
     }
 

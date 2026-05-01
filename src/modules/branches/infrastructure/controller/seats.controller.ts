@@ -6,12 +6,14 @@ import type { CreateSeatRequest } from "./dto/request/CreateSeat.request";
 import type { UpdateSeatRequest } from "./dto/request/UpdateSeat.request";
 import { createApiResponse, createPaginatedResponse } from "@shared/infrastructure/http/api.helper";
 import { BranchesExceptionFilter } from "../http/filter/BranchesApiException.filter";
+import { SeatExceptionFilter } from "../http/filter/SeatException.filter";
+import { PersistenceExceptionFilter } from "../http/filter/PersistenceException.filter";
 import { InfrastructureExceptionFilter } from "../http/filter/infrastructure.filter";
 import { City } from "@database/region";
 import { UpdateSeatTypeUseCase } from "../../application/usecase/UpdateSeatTypeUseCase.usecase";
 
 @Controller("seats")
-@UseFilters(BranchesExceptionFilter, InfrastructureExceptionFilter)
+@UseFilters(BranchesExceptionFilter, SeatExceptionFilter, PersistenceExceptionFilter, InfrastructureExceptionFilter)
 export class SeatsController {
     private readonly logger = new Logger(SeatsController.name);
     constructor(

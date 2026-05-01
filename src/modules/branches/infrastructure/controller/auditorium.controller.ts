@@ -7,14 +7,19 @@ import type { UpdateAuditoriumStatusRequest } from "./dto/request/UpdateAuditori
 import { DeleteAuditoriumUseCase } from "@/modules/branches/application/usecase/DeleteAuditorium.usecase";
 import { createApiResponse } from "@shared/infrastructure/http/api.helper";
 import { BranchesExceptionFilter } from "../http/filter/BranchesApiException.filter";
+import { MultiplexExceptionFilter } from "../http/filter/MultiplexException.filter";
+import { AuditoriumExceptionFilter } from "../http/filter/AuditoriumException.filter";
+import { SeatExceptionFilter } from "../http/filter/SeatException.filter";
+import { PersistenceExceptionFilter } from "../http/filter/PersistenceException.filter";
 import { InfrastructureExceptionFilter } from "../http/filter/infrastructure.filter";
 import { City } from "@database/region";
 import { GetAuditoriumsByMultiplexUseCase } from "@/modules/branches/application/usecase/GetAuditoriumsByMultiplex.usecase";
 import { GetAuditoriumsByBranchUseCase } from "@/modules/branches/application/usecase/GetAuditoriumsByBranch.usecase";
 import { createPaginatedResponse } from "@shared/infrastructure/http/api.helper";
+import { MissingQueryParameterInfraException } from "../error/InfrastructurePersistence.error";
 
 @Controller("auditoriums")
-@UseFilters(BranchesExceptionFilter, InfrastructureExceptionFilter)
+@UseFilters(BranchesExceptionFilter, MultiplexExceptionFilter, AuditoriumExceptionFilter, SeatExceptionFilter, PersistenceExceptionFilter, InfrastructureExceptionFilter)
 export class AuditoriumController {
     private readonly logger = new Logger(AuditoriumController.name);
     constructor(
@@ -53,7 +58,7 @@ export class AuditoriumController {
         } else if (branchId) {
             result = await this.getByBranchUseCase.execute({ branchId, city } as any);
         } else {
-            throw new Error('multiplexId or branchId query parameter required');
+            throw new MissingQueryParameterInfraException("multiplexId or branchId");
         }
         if (result.isError()) throw result.getError();
         const items = result.getValue();

@@ -8,6 +8,7 @@ import { BranchApplicationDto } from "@/modules/branches/application/dto/BranchA
 import { Location } from "@/modules/branches/domain/vo/Location";
 import { BaseRepositoryImpl } from "../../BaseRepositoryImpl";
 import { QueryRunner } from "typeorm";
+import { BranchEntityNotFoundInfException } from "../../../error/BranchPersistence.error";
 
 export class BranchRepositoryImpl extends BaseRepositoryImpl implements BranchRepository {
 
@@ -43,7 +44,7 @@ export class BranchRepositoryImpl extends BaseRepositoryImpl implements BranchRe
             const repo = this.geoDataSource.getRepository(BranchEntity, this.city, this.queryRunner);
             // find entity
             const entity = await repo.findOne({ where: { id } });
-            if (!entity) throw new Error("Branch not found");
+            if (!entity) throw new BranchEntityNotFoundInfException(id);
             // location mapping, if error, probably the database has invalid states
             const locationResult = Location.create(
                 entity.location.coordinates[1],

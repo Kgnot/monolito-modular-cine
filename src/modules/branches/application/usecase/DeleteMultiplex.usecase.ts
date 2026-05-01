@@ -14,16 +14,13 @@ export class DeleteMultiplexUseCase {
 
     async execute(cmd: DeleteMultiplexCommand): Promise<Result<void>> {
         try {
-            this.logger.log(`Deleting multiplex ${cmd.multiplexId}`);
-            
             await this.unitOfWork.execute(cmd.city, async (factory) => {
                 const multiplexRepo = factory.multiplexRepository();
                 const res = await multiplexRepo.delete(cmd.multiplexId);
-                if (res.isError()) return Result.error(res.getError());
-                
+                if (res.isError()) throw res.getError(); // ← throw, no return
+
                 this.logger.log(`Multiplex deleted successfully`);
                 await this.eventBus.publish([]);
-                return Result.ok(undefined);
             });
             return Result.ok(undefined);
         } catch (err) {

@@ -8,6 +8,7 @@ import { SeatEntity } from "../entity/seat.entity";
 import { SeatTypeEntity } from "../entity/seat_type.entity";
 import { SeatType } from "@/modules/branches/domain/vo/SeatType";
 import type { QueryRunner } from "typeorm";
+import { SeatEntityNotFoundInfException, SeatTypeEntityNotFoundInfException } from "../../../error/SeatPersistence.error";
 
 export class SeatRepositoryImpl extends BaseRepositoryImpl implements SeatRepository {
     constructor(
@@ -22,7 +23,7 @@ export class SeatRepositoryImpl extends BaseRepositoryImpl implements SeatReposi
             const seatTypeRepo = this.geoDataSource.getRepository(SeatTypeEntity, this.city, this.queryRunner);
 
             const seatTypeEntity = await seatTypeRepo.findOne({ where: { name: seat.seatType.type } });
-            if (!seatTypeEntity) throw new Error(`Seat type ${seat.seatType.type} not found`);
+            if (!seatTypeEntity) throw new SeatTypeEntityNotFoundInfException(seat.seatType.type);
 
             const existing = await repo.findOne({ where: { auditorium_id: auditoriumId, number: seat.column, row: seat.row } });
             if (existing) {
@@ -69,7 +70,7 @@ export class SeatRepositoryImpl extends BaseRepositoryImpl implements SeatReposi
             const repo = this.geoDataSource.getRepository(SeatEntity, this.city, this.queryRunner);
             const result = await repo.delete({ auditorium_id: auditoriumId, number: column, row });
             if (!result.affected) {
-                throw new Error("Seat not found");
+                throw new SeatEntityNotFoundInfException(column, row, auditoriumId);
             }
         });
     }

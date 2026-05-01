@@ -12,6 +12,7 @@ import {
     AuditoriumEventType
 } from "./event";
 import { BranchId } from "./vo/BranchId";
+import { MultiplexCapacityException } from "./error/MultiplexException";
 
 export type MultiplexEvent =
     | MultiplexCreated
@@ -59,11 +60,11 @@ export class Multiplex implements Aggregate {
 
     public registerAuditorium(auditoriumId: AuditoriumId): Result<void> {
         if (this.auditoriumIds.size >= this.capacity) {
-            return Result.error(new Error("Multiplex capacity reached"));
+            return Result.error(new MultiplexCapacityException("Multiplex capacity reached"));
         }
 
         if (this.auditoriumIds.has(auditoriumId.value)) {
-            return Result.error(new Error("Auditorium already registered in this multiplex"));
+            return Result.error(new MultiplexCapacityException("Auditorium already registered in this multiplex"));
         }
 
         this.auditoriumIds.add(auditoriumId.value);
@@ -84,7 +85,7 @@ export class Multiplex implements Aggregate {
 
     public unregisterAuditorium(auditoriumId: AuditoriumId): Result<void> {
         if (!this.auditoriumIds.has(auditoriumId.value)) {
-            return Result.error(new Error("Auditorium not found in this multiplex"));
+            return Result.error(new MultiplexCapacityException("Auditorium not found in this multiplex"));
         }
 
         this.auditoriumIds.delete(auditoriumId.value);
