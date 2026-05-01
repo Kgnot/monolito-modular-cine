@@ -19,12 +19,12 @@ export class CreateMultiplexUseCase {
 
     async execute(cmd: CreateMultiplexCommand): Promise<Result<void>> {
         const repositoryFactory = this.geoFactory.forCity(cmd.city);
-        const { branchId, name } = cmd;
+        const { branchId, name, capacity } = cmd;
         const branchIdVo = BranchId.hydrate(branchId);
         if (branchIdVo.isError()) {
             return Result.error(branchIdVo.getError());
         }
-        const multiplex = Multiplex.create(branchIdVo.getValue(), name);
+        const multiplex = Multiplex.create(branchIdVo.getValue(), name, capacity);
         //create repository
         const multiplexRepository = repositoryFactory.multiplexRepository();
         // save the multiplex

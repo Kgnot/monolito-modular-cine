@@ -8,12 +8,20 @@ import { toBranchResponses } from "./dto/mapper/branch.mapper";
 import { GetMultiplexesByBranchUseCase } from "@/modules/branches/application/usecase/GetMultiplexesByBranch.usecase";
 import { toMultiplexResponses } from "./dto/mapper/multiplex.mapper";
 import { BranchesExceptionFilter } from "../http/filter/BranchesApiException.filter";
+import { MultiplexExceptionFilter } from "../http/filter/MultiplexException.filter";
+import { AuditoriumExceptionFilter } from "../http/filter/AuditoriumException.filter";
+import { SeatExceptionFilter } from "../http/filter/SeatException.filter";
+import { PersistenceExceptionFilter } from "../http/filter/PersistenceException.filter";
 import { InfrastructureExceptionFilter } from "../http/filter/infrastructure.filter";
 import { City } from "@database/region";
 
 @Controller("branches")
 @UseFilters(
     BranchesExceptionFilter,
+    MultiplexExceptionFilter,
+    AuditoriumExceptionFilter,
+    SeatExceptionFilter,
+    PersistenceExceptionFilter,
     InfrastructureExceptionFilter)
 export class BranchController {
     private readonly logger = new Logger(BranchController.name);

@@ -2,17 +2,29 @@ import { Body, Controller, Delete, Get, Logger, Param, Patch, Post, Query, UseFi
 import { CreateMultiplexUseCase } from "../../application/usecase/CreateMultiplex.usecase";
 import type { CreateMultiplexRequest } from "./dto/request/CreateMultiplex.request";
 import type { UpdateMultiplexCapacityRequest } from "./dto/request/UpdateMultiplexCapacity.request";
+import type { CreateAuditoriumRequest } from "./dto/request/CreateAuditorium.request";
+import { CreateAuditoriumUseCase } from "@/modules/branches/application/usecase/CreateAuditorium.usecase";
 import { createApiResponse, createPaginatedResponse } from "@shared/infrastructure/http/api.helper";
 import { BranchesExceptionFilter } from "../http/filter/BranchesApiException.filter";
+import { MultiplexExceptionFilter } from "../http/filter/MultiplexException.filter";
+import { AuditoriumExceptionFilter } from "../http/filter/AuditoriumException.filter";
+import { SeatExceptionFilter } from "../http/filter/SeatException.filter";
+import { PersistenceExceptionFilter } from "../http/filter/PersistenceException.filter";
 import { InfrastructureExceptionFilter } from "../http/filter/infrastructure.filter";
 import { City } from "@database/region";
 import { UpdateMultiplexCapacityUseCase } from "@/modules/branches/application/usecase/UpdateMultiplexCapacity.usecase";
 import { DeleteMultiplexUseCase } from "@/modules/branches/application/usecase/DeleteMultiplex.usecase";
 import { GetMultiplexesByBranchUseCase } from "@/modules/branches/application/usecase/GetMultiplexesByBranch.usecase";
 import { GetMultiplexesByCityUseCase } from "@/modules/branches/application/usecase/GetMultiplexesByCity.usecase";
+import { toMultiplexResponse } from "./dto/mapper/multiplex.mapper";
+import { MissingQueryParameterInfraException } from "../error/InfrastructurePersistence.error";
 @Controller("multiplex")
 @UseFilters(
   BranchesExceptionFilter,
+  MultiplexExceptionFilter,
+  AuditoriumExceptionFilter,
+  SeatExceptionFilter,
+  PersistenceExceptionFilter,
   InfrastructureExceptionFilter)
 export class MultiplexController {
   private readonly logger = new Logger(MultiplexController.name);
@@ -56,13 +68,15 @@ export class MultiplexController {
     } else if (city) {
       result = await this.getByCityUseCase.execute({ city } as any);
     } else {
-      throw new Error('branchId or city query parameter required');
+      throw new MissingQueryParameterInfraException("branchId or city");
     }
     if (result.isError()) throw result.getError();
     const items = result.getValue();
     const start = (p - 1) * ps;
+    // todo, posiblemente mejorar en repositorio con paginación a nivel de base de datos
     const paged = items.slice(start, start + ps);
-    return createPaginatedResponse(paged, p, ps, items.length);
+    const pagedResult = paged.map((m) => toMultiplexResponse(m));
+    return createPaginatedResponse(pagedResult, p, ps, items.length);
   }
 
   @Patch(':multiplexId/capacity')

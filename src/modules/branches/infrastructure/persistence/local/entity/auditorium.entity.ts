@@ -27,7 +27,7 @@ export class AuditoriumEntity {
   @Column({ type: "smallint" })
   status_id!: number;
 
-  @ManyToOne(() => MultiplexEntity, (m) => m.auditoriums)
+  @ManyToOne(() => MultiplexEntity, (m) => m.auditoriums, { onDelete: "CASCADE" })
   @JoinColumn({ name: "multiplex_id" })
   multiplex!: MultiplexEntity;
 
