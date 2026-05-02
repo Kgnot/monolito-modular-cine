@@ -28,7 +28,7 @@ export class InvoiceServiceImpl implements InvoiceService {
     return this.mapper.mapResultList(await repository.findBySaleId(saleId), (invoice) => this.mapper.toDto(InvoiceDto, invoice));
   }
 
-  async findByInvoiceNumber(city: City, invoiceNumber: string): Promise<Result<InvoiceDto>> {
+  async findByInvoiceNumber(city: City, invoiceNumber: number): Promise<Result<InvoiceDto>> {
     const repository = this.factory.forCity(city).invoiceRepository();
     return this.mapper.mapResult(await repository.findByInvoiceNumber(invoiceNumber), (invoice) => this.mapper.toDto(InvoiceDto, invoice));
   }

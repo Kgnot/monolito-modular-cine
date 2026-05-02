@@ -17,11 +17,11 @@ export class Invoice {
   @Column({ name: 'sale_id', type: 'uuid' })
   saleId!: string;
 
-  @Column({ name: 'invoice_number', type: 'varchar', length: 50, unique: true })
-  invoiceNumber!: string;
+  @Column({ name: 'invoice_number', type: 'int', generated: 'increment', unique: true })
+  invoiceNumber!: number;
 
-  @Column({ name: 'issued_at', type: 'timestamp', nullable: true })
-  issuedAt!: Date | null;
+  @Column({ name: 'issued_at', type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  issuedAt!: Date;
 
   @Column({ name: 'total', type: 'decimal', precision: 12, scale: 2, nullable: true })
   total!: number | null;

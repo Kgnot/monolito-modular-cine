@@ -44,11 +44,11 @@ export class InvoiceController extends BillingControllerBase {
 
   @Get('number/:invoiceNumber')
   @ApiOperation({ summary: 'Get invoice by invoice number' })
-  @ApiParam({ name: 'invoiceNumber' })
+  @ApiParam({ name: 'invoiceNumber', type: Number })
   @ApiQuery({ name: 'city', enum: City, description: 'City context' })
   @ApiOkResponse({ type: InvoiceResponse })
   async findByInvoiceNumber(@Param('invoiceNumber') invoiceNumber: string, @Query('city') city: City) {
-    const result = this.unwrap(await this.invoiceService.findByInvoiceNumber(city, invoiceNumber));
+    const result = this.unwrap(await this.invoiceService.findByInvoiceNumber(city, Number(invoiceNumber)));
     return createApiResponse({ ...this.toResponse(InvoiceResponse, result), city });
   }
 

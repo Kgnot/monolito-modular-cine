@@ -8,9 +8,6 @@ export class InvoiceRequest {
   @ApiProperty({ format: 'uuid' })
   saleId!: string;
 
-  @ApiProperty({ maxLength: 50 })
-  invoiceNumber!: string;
-
   @ApiProperty({ type: Number, nullable: true })
   total!: number | null;
 }
