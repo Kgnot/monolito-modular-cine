@@ -5,8 +5,8 @@ export class PaymentRequest {
   @ApiProperty({ enum: City })
   city!: City;
 
-  @ApiPropertyOptional({ format: 'uuid' })
-  id?: string;
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
 
   @ApiProperty({ format: 'uuid' })
   saleId!: string;
@@ -17,9 +17,9 @@ export class PaymentRequest {
   @ApiProperty({ type: Number })
   statusId!: number;
 
-  @ApiPropertyOptional({ type: Number, nullable: true })
-  amount?: number | null;
+  @ApiProperty({ type: Number, nullable: true })
+  amount!: number | null;
 
-  @ApiPropertyOptional({ type: String, format: 'date-time', nullable: true })
-  paidAt?: Date | null;
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  paidAt!: Date | null;
 }

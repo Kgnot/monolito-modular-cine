@@ -2,7 +2,8 @@ import { Module } from '@nestjs/common';
 import { DatabaseModule } from '@database/database.module';
 import { Invoice, InvoiceItem, InvoiceItemSnack, InvoiceItemTicket, InvoiceItemType, Payment, PaymentMethod, PaymentStatus, Sale } from './persistence/local/entity';
 import { GeoRepositoryFactoryImpl } from './persistence/factory';
-import { BillingMapper, InvoiceItemServiceImpl, InvoiceItemSnackServiceImpl, InvoiceItemTicketServiceImpl, InvoiceServiceImpl, PaymentMethodServiceImpl, PaymentServiceImpl, PaymentStatusServiceImpl, SaleServiceImpl } from './services/generic/impl';
+import { BillingMapper } from './services/generic/mapper';
+import { InvoiceItemServiceImpl, InvoiceItemSnackServiceImpl, InvoiceItemTicketServiceImpl, InvoiceServiceImpl, PaymentMethodServiceImpl, PaymentServiceImpl, PaymentStatusServiceImpl, SaleServiceImpl } from './services/generic/impl';
 import { InvoiceItemController, InvoiceItemSnackController, InvoiceItemTicketController, InvoiceController, PaymentController, PaymentMethodController, PaymentStatusController, SaleController } from './controller';
 import { GEO_REPOSITORY_FACTORY_TOKEN } from './billing.tokens';
 

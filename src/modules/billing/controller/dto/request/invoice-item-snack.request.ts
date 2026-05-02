@@ -11,6 +11,6 @@ export class InvoiceItemSnackRequest {
   @ApiProperty({ format: 'uuid' })
   snackOrderId!: string;
 
-  @ApiPropertyOptional({ maxLength: 150, nullable: true })
-  snackName?: string | null;
+  @ApiProperty({ maxLength: 150, nullable: true })
+  snackName!: string | null;
 }
