@@ -19,7 +19,7 @@ export class PaymentMethodController extends BillingControllerBase {
   @ApiOkResponse({ type: PaymentMethodResponse, isArray: true })
   async findAll(@Query('city') city: City) {
     const result = this.unwrap(await this.paymentMethodService.findAll(city));
-    return createApiResponse(this.toResponses(PaymentMethodResponse, result).map(r => ({...r, city})));
+    return createApiResponse(this.toResponses(PaymentMethodResponse, result).map(r => ({ ...r, city })));
   }
 
   @Get(':id')
@@ -29,7 +29,7 @@ export class PaymentMethodController extends BillingControllerBase {
   @ApiOkResponse({ type: PaymentMethodResponse })
   async findById(@Param('id') id: string, @Query('city') city: City) {
     const result = this.unwrap(await this.paymentMethodService.findById(city, Number(id)));
-    return createApiResponse({...this.toResponse(PaymentMethodResponse, result), city});
+    return createApiResponse({ ...this.toResponse(PaymentMethodResponse, result), city });
   }
 
   @Get('code/:code')
@@ -39,17 +39,21 @@ export class PaymentMethodController extends BillingControllerBase {
   @ApiOkResponse({ type: PaymentMethodResponse })
   async findByCode(@Param('code') code: string, @Query('city') city: City) {
     const result = this.unwrap(await this.paymentMethodService.findByCode(city, code));
-    return createApiResponse({...this.toResponse(PaymentMethodResponse, result), city});
+    return createApiResponse({ ...this.toResponse(PaymentMethodResponse, result), city });
   }
 
+  // shouldtn be here, only for external things, no for this medium
+  // TODO do an internal api to use it.
   @Post()
   @ApiOperation({ summary: 'Create or save payment method' })
   @ApiCreatedResponse({ type: PaymentMethodResponse })
   async save(@Body() body: PaymentMethodRequest) {
     const result = this.unwrap(await this.paymentMethodService.save(body.city, body));
-    return createApiResponse({...this.toResponse(PaymentMethodResponse, result), city: body.city});
+    return createApiResponse({ ...this.toResponse(PaymentMethodResponse, result), city: body.city });
   }
 
+  // shouldtn be here, only for external things, no for this medium
+  // TODO do an internal api to use it.
   @Delete(':id')
   @ApiOperation({ summary: 'Delete payment method by id' })
   @ApiQuery({ name: 'city', enum: City, description: 'City context' })

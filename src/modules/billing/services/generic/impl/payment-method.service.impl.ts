@@ -11,7 +11,7 @@ export class PaymentMethodServiceImpl implements PaymentMethodService {
   constructor(
     private readonly factory: GeoRepositoryFactoryImpl,
     private readonly mapper: BillingMapper,
-  ) {}
+  ) { }
 
   async findAll(city: City): Promise<Result<PaymentMethodDto[]>> {
     const repository = this.factory.forCity(city).paymentMethodRepository();
@@ -28,6 +28,8 @@ export class PaymentMethodServiceImpl implements PaymentMethodService {
     return this.mapper.mapResult(await repository.findByCode(code), (paymentMethod) => this.mapper.toDto(PaymentMethodDto, paymentMethod));
   }
 
+  // this one only use for exteranl things, no for this medium
+  // TODO do an internal api to use it.
   async save(city: City, paymentMethod: PaymentMethodDto): Promise<Result<PaymentMethodDto>> {
     const repository = this.factory.forCity(city).paymentMethodRepository();
     const entity = this.mapper.toEntity(PaymentMethod, paymentMethod);
