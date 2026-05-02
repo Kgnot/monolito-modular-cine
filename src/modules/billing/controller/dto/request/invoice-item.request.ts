@@ -5,8 +5,8 @@ export class InvoiceItemRequest {
   @ApiProperty({ enum: City })
   city!: City;
 
-  @ApiPropertyOptional({ format: 'uuid' })
-  id?: string;
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
 
   @ApiProperty({ format: 'uuid' })
   invoiceId!: string;
@@ -14,12 +14,12 @@ export class InvoiceItemRequest {
   @ApiProperty({ type: Number })
   typeId!: number;
 
-  @ApiPropertyOptional({ type: Number, nullable: true })
-  quantity?: number | null;
+  @ApiProperty({ type: Number, nullable: true })
+  quantity!: number | null;
 
-  @ApiPropertyOptional({ type: Number, nullable: true })
-  unitPrice?: number | null;
+  @ApiProperty({ type: Number, nullable: true })
+  unitPrice!: number | null;
 
-  @ApiPropertyOptional({ type: Number, nullable: true })
-  totalPrice?: number | null;
+  @ApiProperty({ type: Number, nullable: true })
+  totalPrice!: number | null;
 }

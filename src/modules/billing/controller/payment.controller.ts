@@ -72,10 +72,11 @@ export class PaymentController extends BillingControllerBase {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Delete payment by id' })
+  @ApiQuery({ name: 'city', enum: City, description: 'City context' })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiOkResponse({ description: 'Payment deleted' })
-  async deleteById(@Param('id') id: string) {
-    this.unwrap(await this.paymentService.deleteById(id));
+  async deleteById(@Query('city') city: City, @Param('id') id: string) {
+    this.unwrap(await this.paymentService.deleteById(city, id));
     return createApiResponse(true);
   }
 }

@@ -5,8 +5,8 @@ export class InvoiceRequest {
   @ApiProperty({ enum: City })
   city!: City;
 
-  @ApiPropertyOptional({ format: 'uuid' })
-  id?: string;
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
 
   @ApiProperty({ format: 'uuid' })
   saleId!: string;
@@ -14,9 +14,9 @@ export class InvoiceRequest {
   @ApiProperty({ maxLength: 50 })
   invoiceNumber!: string;
 
-  @ApiPropertyOptional({ type: String, format: 'date-time', nullable: true })
-  issuedAt?: Date | null;
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  issuedAt!: Date | null;
 
-  @ApiPropertyOptional({ type: Number, nullable: true })
-  total?: number | null;
+  @ApiProperty({ type: Number, nullable: true })
+  total!: number | null;
 }
