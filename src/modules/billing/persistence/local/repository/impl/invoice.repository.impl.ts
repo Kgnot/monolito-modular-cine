@@ -24,7 +24,7 @@ export class InvoiceRepositoryImpl extends LocalRepositoryBase implements Invoic
     return super.findManyEntities(Invoice, { saleId });
   }
 
-  findByInvoiceNumber(invoiceNumber: string) {
+  findByInvoiceNumber(invoiceNumber: number) {
     return super.findOneEntity(Invoice, { invoiceNumber });
   }
 

@@ -11,8 +11,8 @@ export class InvoiceResponse {
   @ApiProperty({ format: 'uuid' })
   saleId!: string;
 
-  @ApiProperty({ maxLength: 50 })
-  invoiceNumber!: string;
+  @ApiProperty({ type: Number })
+  invoiceNumber!: number;
 
   @ApiPropertyOptional({ type: String, format: 'date-time', nullable: true })
   issuedAt!: Date | null;
