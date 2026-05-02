@@ -119,7 +119,7 @@ export class Multiplex implements Aggregate {
         name: string;
         capacity?: number;
     }): Result<Multiplex> {
-        const multiplexIdResult = MultiplexId.hydrate(params.id);
+        const multiplexIdResult = MultiplexId.rehydrate(params.id);
         if (multiplexIdResult.isError()) return Result.error(multiplexIdResult.getError());
 
         const branchIdResult = BranchId.hydrate(params.branchId);

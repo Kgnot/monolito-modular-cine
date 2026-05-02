@@ -25,18 +25,18 @@ export class AuditoriumRepositoryImpl extends BaseRepositoryImpl implements Audi
             const statusRepo = this.geoDataSource.getRepository(AuditoriumStatusEntity, this.city, this.queryRunner);
 
             let entity = await repo.findOne({ where: { id: auditorium.id.value }, relations: ["status"] });
-            
+
             // If not found, create new entity
             if (!entity) {
                 entity = repo.create({
                     id: auditorium.id.value,
                     name: auditorium.name,
                     capacity: auditorium.capacity,
-                    multiplex_id: auditorium.multiplexId,
+                    multiplex_id: auditorium.multiplexId.value,
                 });
             } else {
                 // Update existing entity
-                entity.multiplex_id = auditorium.multiplexId;
+                entity.multiplex_id = auditorium.multiplexId.value;
                 entity.name = auditorium.name;
                 entity.capacity = auditorium.capacity;
             }
@@ -67,7 +67,7 @@ export class AuditoriumRepositoryImpl extends BaseRepositoryImpl implements Audi
                 id: entity.id,
                 name: entity.name,
                 capacity: entity.capacity ?? 0,
-                    multiplexId: entity.multiplex_id,
+                multiplexId: entity.multiplex_id,
                 state: (entity.status?.code ?? AuditoriumState.ACTIVE) as AuditoriumState,
                 seats,
             });
