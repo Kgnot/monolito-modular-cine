@@ -1,0 +1,2 @@
+export const TICKET_REPOSITORY = Symbol('TICKET_REPOSITORY');
+export const TICKET_QUERY_RUNNER = Symbol('TICKET_QUERY_RUNNER');

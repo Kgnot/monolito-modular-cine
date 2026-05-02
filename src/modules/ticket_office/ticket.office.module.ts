@@ -1,9 +1,32 @@
-import { Module } from "@nestjs/common";
+import { Module } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { DatabaseModule } from '@database/database.module';
+import { SharedKernelModule } from '@shared/infrastructure/shared-kernel.module';
+import { TicketController } from './controller/ticket.controller';
+import { TicketEntity } from './entity/ticket.entity';
+import { TicketErrorInterceptor } from './errors/ticket-error.interceptor';
+import { TICKET_REPOSITORY } from './repository/ticket-repository.token';
+import { TicketRepositoryImpl } from './repository/impl/ticket.repository.impl';
+import { TicketService } from './service/ticket.service';
 
 @Module({
-    imports: [],
-    controllers: [],
-    providers: [],
-    exports: []
+  imports: [
+    SharedKernelModule.register("inmemory"),
+    DatabaseModule.forFeature([TicketEntity]),
+  ],
+  controllers: [TicketController],
+  providers: [
+    {
+      provide: TICKET_REPOSITORY,
+      useClass: TicketRepositoryImpl,
+    },
+    TicketService,
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: TicketErrorInterceptor,
+    },
+  ],
+  exports: [],
 })
-export class TicketTOfficeModule { }
+export class TicketTOfficeModule {
+}
