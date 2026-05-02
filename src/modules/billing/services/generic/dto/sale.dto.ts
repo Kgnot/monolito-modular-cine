@@ -1,4 +1,4 @@
 export class SaleDto {
-  id!: string;
+  id?: string;
   customerId!: string;
 }

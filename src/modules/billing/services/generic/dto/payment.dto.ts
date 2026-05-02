@@ -1,5 +1,5 @@
 export class PaymentDto {
-  id!: string;
+  id?: string;
   saleId!: string;
   methodId!: number;
   statusId!: number;
