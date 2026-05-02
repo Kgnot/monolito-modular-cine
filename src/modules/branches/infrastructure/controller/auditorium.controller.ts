@@ -1,9 +1,9 @@
 import { Body, Controller, Delete, Get, Logger, Param, Patch, Query, Post, UseFilters } from "@nestjs/common";
 import { CreateAuditoriumUseCase } from "@/modules/branches/application/usecase/CreateAuditorium.usecase";
-import type { CreateAuditoriumRequest } from "./dto/request/CreateAuditorium.request";
+import { CreateAuditoriumRequest } from "./dto/request/CreateAuditorium.request";
 import { GetSeatsByAuditoriumUseCase } from "@/modules/branches/application/usecase/GetSeatsByAuditorium.usecase";
 import { UpdateAuditoriumStatusUseCase } from "@/modules/branches/application/usecase/UpdateAuditoriumStatus.usecase";
-import type { UpdateAuditoriumStatusRequest } from "./dto/request/UpdateAuditoriumStatus.request";
+import { UpdateAuditoriumStatusRequest } from "./dto/request/UpdateAuditoriumStatus.request";
 import { DeleteAuditoriumUseCase } from "@/modules/branches/application/usecase/DeleteAuditorium.usecase";
 import { createApiResponse } from "@shared/infrastructure/http/api.helper";
 import { BranchesExceptionFilter } from "../http/filter/BranchesApiException.filter";
@@ -18,8 +18,11 @@ import { GetAuditoriumsByBranchUseCase } from "@/modules/branches/application/us
 import { createPaginatedResponse } from "@shared/infrastructure/http/api.helper";
 import { MissingQueryParameterInfraException } from "../error/InfrastructurePersistence.error";
 import { toAuditoriumResponse } from "./dto/mapper/auditorium.mapper";
+import { ApiBody, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from "@nestjs/swagger";
+import { AuditoriumResponse } from "./dto/response/Auditoriums.response";
 
 @Controller("auditoriums")
+@ApiTags("Auditoriums")
 @UseFilters(BranchesExceptionFilter, MultiplexExceptionFilter, AuditoriumExceptionFilter, SeatExceptionFilter, PersistenceExceptionFilter, InfrastructureExceptionFilter)
 export class AuditoriumController {
     private readonly logger = new Logger(AuditoriumController.name);
@@ -32,6 +35,10 @@ export class AuditoriumController {
     ) { }
 
     @Patch(":auditoriumId/status")
+    @ApiOperation({ summary: "Update auditorium status" })
+    @ApiParam({ name: "auditoriumId", type: String })
+    @ApiBody({ type: UpdateAuditoriumStatusRequest })
+    @ApiOkResponse({ description: "Auditorium status updated" })
     async updateStatus(@Param("auditoriumId") auditoriumId: string, @Body() body: UpdateAuditoriumStatusRequest) {
         this.logger.debug(`Update status ${auditoriumId} -> ${body.newState}`);
         const result = await this.updateStatusUseCase.execute({ auditoriumId, newState: body.newState, city: body.city } as any);
@@ -40,6 +47,9 @@ export class AuditoriumController {
     }
 
     @Post("")
+    @ApiOperation({ summary: "Create auditorium" })
+    @ApiBody({ type: CreateAuditoriumRequest })
+    @ApiCreatedResponse({ description: "Auditorium created" })
     async createAuditorium(@Body() body: CreateAuditoriumRequest) {
         this.logger.debug(`Creating auditorium in multiplex ${body.multiplexId}`);
         const result = await this.createAuditoriumUseCase.execute({ multiplexId: body.multiplexId, name: body.name, capacity: body.capacity, layout: body.layout, city: body.city } as any);
@@ -49,6 +59,13 @@ export class AuditoriumController {
     }
 
     @Get("")
+    @ApiOperation({ summary: "List auditoriums by multiplex or branch" })
+    @ApiQuery({ name: "multiplexId", required: false, type: String })
+    @ApiQuery({ name: "branchId", required: false, type: String })
+    @ApiQuery({ name: "city", enum: City, required: true })
+    @ApiQuery({ name: "page", required: false, type: Number, example: 1 })
+    @ApiQuery({ name: "pageSize", required: false, type: Number, example: 20 })
+    @ApiOkResponse({ description: "Auditoriums list", type: AuditoriumResponse, isArray: true })
     async list(@Query("multiplexId") multiplexId: string, @Query("branchId") branchId: string, @Query("city") city: City, @Query("page") page = '1', @Query("pageSize") pageSize = '20') {
         const p = parseInt(page as any, 10) || 1;
         const ps = parseInt(pageSize as any, 10) || 20;
@@ -70,6 +87,10 @@ export class AuditoriumController {
     }
 
     @Delete(":auditoriumId")
+    @ApiOperation({ summary: "Delete auditorium" })
+    @ApiParam({ name: "auditoriumId", type: String })
+    @ApiQuery({ name: "city", enum: City, required: true })
+    @ApiOkResponse({ description: "Auditorium deleted" })
     async deleteAuditorium(@Param("auditoriumId") auditoriumId: string, @Query("city") city: City) {
         this.logger.debug(`Delete auditorium ${auditoriumId}`);
         const result = await this.deleteAuditoriumUseCase.execute({ auditoriumId, city });

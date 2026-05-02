@@ -2,8 +2,8 @@ import { Body, Controller, Delete, Get, Logger, Param, Post, Put, Query, UseFilt
 import { CreateSeatUseCase } from "@/modules/branches/application/usecase/CreateSeat.usecase";
 import { GetSeatsByAuditoriumUseCase } from "@/modules/branches/application/usecase/GetSeatsByAuditorium.usecase";
 import { DeleteSeatUseCase } from "@/modules/branches/application/usecase/DeleteSeat.usecase";
-import type { CreateSeatRequest } from "./dto/request/CreateSeat.request";
-import type { UpdateSeatRequest } from "./dto/request/UpdateSeat.request";
+import { CreateSeatRequest } from "./dto/request/CreateSeat.request";
+import { UpdateSeatRequest } from "./dto/request/UpdateSeat.request";
 import { createApiResponse, createPaginatedResponse } from "@shared/infrastructure/http/api.helper";
 import { BranchesExceptionFilter } from "../http/filter/BranchesApiException.filter";
 import { SeatExceptionFilter } from "../http/filter/SeatException.filter";
@@ -11,8 +11,10 @@ import { PersistenceExceptionFilter } from "../http/filter/PersistenceException.
 import { InfrastructureExceptionFilter } from "../http/filter/infrastructure.filter";
 import { City } from "@database/region";
 import { UpdateSeatTypeUseCase } from "../../application/usecase/UpdateSeatTypeUseCase.usecase";
+import { ApiBody, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from "@nestjs/swagger";
 
 @Controller("seats")
+@ApiTags("Seats")
 @UseFilters(BranchesExceptionFilter, SeatExceptionFilter, PersistenceExceptionFilter, InfrastructureExceptionFilter)
 export class SeatsController {
     private readonly logger = new Logger(SeatsController.name);
@@ -24,6 +26,9 @@ export class SeatsController {
     ) { }
 
     @Post("")
+    @ApiOperation({ summary: "Create seat" })
+    @ApiBody({ type: CreateSeatRequest })
+    @ApiCreatedResponse({ description: "Seat created" })
     async create(@Body() body: CreateSeatRequest) {
         this.logger.debug(`Create seat ${body.column}${body.row} in auditorium ${body.auditoriumId}`);
         const result = await this.createSeatUseCase.execute({ auditoriumId: body.auditoriumId, column: body.column, row: body.row, type: body.type, city: body.city } as any);
@@ -32,6 +37,12 @@ export class SeatsController {
     }
 
     @Get("")
+    @ApiOperation({ summary: "List seats by auditorium" })
+    @ApiQuery({ name: "auditoriumId", required: true, type: String })
+    @ApiQuery({ name: "city", enum: City, required: true })
+    @ApiQuery({ name: "page", required: false, type: Number, example: 1 })
+    @ApiQuery({ name: "pageSize", required: false, type: Number, example: 20 })
+    @ApiOkResponse({ description: "Seats list" })
     async list(@Query("auditoriumId") auditoriumId: string, @Query("city") city: City, @Query("page") page = '1', @Query("pageSize") pageSize = '20') {
         const p = parseInt(page as any, 10) || 1;
         const ps = parseInt(pageSize as any, 10) || 20;
@@ -45,6 +56,12 @@ export class SeatsController {
     }
 
     @Delete(":auditoriumId/seats/:column/:row")
+    @ApiOperation({ summary: "Delete seat" })
+    @ApiParam({ name: "auditoriumId", type: String })
+    @ApiParam({ name: "column", type: Number })
+    @ApiParam({ name: "row", type: String })
+    @ApiQuery({ name: "city", enum: City, required: true })
+    @ApiOkResponse({ description: "Seat deleted" })
     async delete(@Param("auditoriumId") auditoriumId: string, @Param("column") column: string, @Param("row") row: string, @Query("city") city: City) {
         const col = parseInt(column, 10);
         this.logger.debug(`Delete seat ${col}${row} from auditorium ${auditoriumId}`);
@@ -54,6 +71,12 @@ export class SeatsController {
     }
 
     @Put(":auditoriumId/seats/:column/:row")
+    @ApiOperation({ summary: "Update seat type" })
+    @ApiParam({ name: "auditoriumId", type: String })
+    @ApiParam({ name: "column", type: Number })
+    @ApiParam({ name: "row", type: String })
+    @ApiBody({ type: UpdateSeatRequest })
+    @ApiOkResponse({ description: "Seat type updated" })
     async updateType(@Param("auditoriumId") auditoriumId: string, @Param("column") column: string, @Param("row") row: string, @Body() body: UpdateSeatRequest) {
         const col = parseInt(column, 10);
         this.logger.debug(`Update seat ${col}${row} type to ${body.type} in auditorium ${auditoriumId}`);

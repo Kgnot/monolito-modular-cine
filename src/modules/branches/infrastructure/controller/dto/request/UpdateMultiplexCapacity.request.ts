@@ -1,6 +1,10 @@
 import { City } from "@database/region";
+import { ApiProperty } from "@nestjs/swagger";
 
-export interface UpdateMultiplexCapacityRequest {
-  capacity: number;
-  city: City;
+export class UpdateMultiplexCapacityRequest {
+  @ApiProperty({ example: 240 })
+  capacity!: number;
+
+  @ApiProperty({ enum: City, example: City.BOGOTA })
+  city!: City;
 }

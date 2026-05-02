@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Logger, Post, Query, UseFilters, Param } from "@nestjs/common";
 import { CreateBranchUseCase } from "../../application/usecase/CreateBranchUseCase.usecase";
 import { GetAuditoriumsByBranchUseCase } from "@/modules/branches/application/usecase/GetAuditoriumsByBranch.usecase";
-import type { CreateBranchRequest } from "./dto/request/CreateBranch.request";
+import { CreateBranchRequest } from "./dto/request/CreateBranch.request";
 import { GetBranchesByCityUseCase } from "@/modules/branches/application/usecase/GetBranchesByCity.usecase";
 import { createApiResponse, createPaginatedResponse } from "@shared/infrastructure/http/api.helper";
 import { toBranchResponses } from "./dto/mapper/branch.mapper";
@@ -14,8 +14,11 @@ import { SeatExceptionFilter } from "../http/filter/SeatException.filter";
 import { PersistenceExceptionFilter } from "../http/filter/PersistenceException.filter";
 import { InfrastructureExceptionFilter } from "../http/filter/infrastructure.filter";
 import { City } from "@database/region";
+import { ApiBody, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from "@nestjs/swagger";
+import { BranchResponse } from "./dto/response/Branch.response";
 
 @Controller("branches")
+@ApiTags("Branches")
 @UseFilters(
     BranchesExceptionFilter,
     MultiplexExceptionFilter,
@@ -31,6 +34,9 @@ export class BranchController {
     ) { }
 
     @Post()
+    @ApiOperation({ summary: "Create a branch" })
+    @ApiBody({ type: CreateBranchRequest })
+    @ApiCreatedResponse({ description: "Branch created" })
     async createBranch(@Body() body: CreateBranchRequest) {
         this.logger.debug('Received request to create branch', body);
         const result = await this.createBranchUseCase.execute(body as any);
@@ -50,6 +56,9 @@ export class BranchController {
 
 
     @Get()
+    @ApiOperation({ summary: "List branches by city" })
+    @ApiQuery({ name: "city", enum: City, required: true })
+    @ApiOkResponse({ description: "Branches list", type: BranchResponse, isArray: true })
     async listBranches(@Query("city") city: City) {
         this.logger.debug(`Listing branches for city ${city}`);
         const result = await this.getBranchesByCityUseCase.execute(city as any);
