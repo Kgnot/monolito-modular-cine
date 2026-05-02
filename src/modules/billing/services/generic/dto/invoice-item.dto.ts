@@ -1,5 +1,5 @@
 export class InvoiceItemDto {
-  id!: string;
+  id?: string;
   invoiceId!: string;
   typeId!: number;
   quantity!: number | null;
