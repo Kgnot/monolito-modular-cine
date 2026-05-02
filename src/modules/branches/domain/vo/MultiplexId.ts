@@ -10,7 +10,7 @@ export class MultiplexId {
     }
 
     // rehydratate method to just mapping from db
-    public static hydrate(value: string): Result<MultiplexId> {
+    public static rehydrate(value: string): Result<MultiplexId> {
         if (!value) return Result.error(new Error("MultiplexId cannot be empty"));
         if (value.length !== 36) return Result.error(new Error("MultiplexId must be a valid UUID"));
         return Result.ok(new MultiplexId(value));

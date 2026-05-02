@@ -17,6 +17,7 @@ import { GetAuditoriumsByMultiplexUseCase } from "@/modules/branches/application
 import { GetAuditoriumsByBranchUseCase } from "@/modules/branches/application/usecase/GetAuditoriumsByBranch.usecase";
 import { createPaginatedResponse } from "@shared/infrastructure/http/api.helper";
 import { MissingQueryParameterInfraException } from "../error/InfrastructurePersistence.error";
+import { toAuditoriumResponse } from "./dto/mapper/auditorium.mapper";
 
 @Controller("auditoriums")
 @UseFilters(BranchesExceptionFilter, MultiplexExceptionFilter, AuditoriumExceptionFilter, SeatExceptionFilter, PersistenceExceptionFilter, InfrastructureExceptionFilter)
@@ -64,7 +65,8 @@ export class AuditoriumController {
         const items = result.getValue();
         const start = (p - 1) * ps;
         const paged = items.slice(start, start + ps);
-        return createPaginatedResponse(paged, p, ps, items.length);
+        const resultPaged = paged.map(toAuditoriumResponse);
+        return createPaginatedResponse(resultPaged, p, ps, items.length);
     }
 
     @Delete(":auditoriumId")

@@ -11,6 +11,7 @@ import { DomainEvent } from "@shared/domain/domain.event";
 import { SeatType } from "./vo/SeatType";
 import { AuditoriumCapacityException, AuditoriumStateException } from "./error/AuditoriumException";
 import { SeatAlreadyExistsException, SeatNotFoundException } from "./error/SeatException";
+import { MultiplexId } from "./vo/MultiplexId";
 
 export type AuditoriumEvent =
     | AuditoriumCreated
@@ -24,7 +25,7 @@ export class Auditorium implements Aggregate {
     private _domainEvents: AuditoriumEvent[] = []; // this will hold the domain events related to the auditorium
     private constructor(
         public id: AuditoriumId,
-        public multiplexId: string,
+        public multiplexId: MultiplexId,
         public name: string,
         public capacity: number,
         public state: AuditoriumState,
@@ -36,14 +37,14 @@ export class Auditorium implements Aggregate {
         if (capacity < 1 || capacity > (Auditorium.MAX_COLUMN_CAPACITY_SEATS * Auditorium.MAX_ROW_CAPACITY_SEATS)) {
             return Result.error(new AuditoriumCapacityException("Invalid auditorium capacity"));
         }
-        const auditorium = new Auditorium(id, multiplexId, name, capacity, AuditoriumState.ACTIVE, []);
+        const auditorium = new Auditorium(id, MultiplexId.rehydrate(multiplexId).getValue(), name, capacity, AuditoriumState.ACTIVE, []);
         const event: AuditoriumCreated = {
             eventId: crypto.randomUUID(),
             occurredOn: new Date(),
             eventType: AuditoriumEventType.CREATED,
             payload: {
                 auditoriumId: id.value,
-                multiplexId,
+                multiplexId: multiplexId,
                 name,
                 capacity
             },
@@ -188,7 +189,8 @@ export class Auditorium implements Aggregate {
                 seatsArr.push(seatResult.getValue());
             }
         }
-        const auditorium = new Auditorium(idObj, params.multiplexId, params.name, params.capacity, params.state, seatsArr);
+        const multiplexId = MultiplexId.rehydrate(params.multiplexId).getValue();
+        const auditorium = new Auditorium(idObj, multiplexId, params.name, params.capacity, params.state, seatsArr);
         return Result.ok(auditorium);
     }
 
