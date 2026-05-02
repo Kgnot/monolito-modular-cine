@@ -1,6 +1,10 @@
 import { City } from "@database/region";
+import { ApiProperty } from "@nestjs/swagger";
 
-export interface UpdateSeatRequest {
-  type: string;
-  city: City;
+export class UpdateSeatRequest {
+  @ApiProperty({ example: "PREFERENCIAL" })
+  type!: string;
+
+  @ApiProperty({ enum: City, example: City.BOGOTA })
+  city!: City;
 }

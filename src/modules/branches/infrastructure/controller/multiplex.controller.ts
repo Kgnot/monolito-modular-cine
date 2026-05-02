@@ -1,8 +1,7 @@
 import { Body, Controller, Delete, Get, Logger, Param, Patch, Post, Query, UseFilters } from "@nestjs/common";
 import { CreateMultiplexUseCase } from "../../application/usecase/CreateMultiplex.usecase";
-import type { CreateMultiplexRequest } from "./dto/request/CreateMultiplex.request";
-import type { UpdateMultiplexCapacityRequest } from "./dto/request/UpdateMultiplexCapacity.request";
-import type { CreateAuditoriumRequest } from "./dto/request/CreateAuditorium.request";
+import { CreateMultiplexRequest } from "./dto/request/CreateMultiplex.request";
+import { UpdateMultiplexCapacityRequest } from "./dto/request/UpdateMultiplexCapacity.request";
 import { CreateAuditoriumUseCase } from "@/modules/branches/application/usecase/CreateAuditorium.usecase";
 import { createApiResponse, createPaginatedResponse } from "@shared/infrastructure/http/api.helper";
 import { BranchesExceptionFilter } from "../http/filter/BranchesApiException.filter";
@@ -18,7 +17,10 @@ import { GetMultiplexesByBranchUseCase } from "@/modules/branches/application/us
 import { GetMultiplexesByCityUseCase } from "@/modules/branches/application/usecase/GetMultiplexesByCity.usecase";
 import { toMultiplexResponse } from "./dto/mapper/multiplex.mapper";
 import { MissingQueryParameterInfraException } from "../error/InfrastructurePersistence.error";
+import { ApiBody, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from "@nestjs/swagger";
+import { MultiplexResponse } from "./dto/response/Multiplex.response";
 @Controller("multiplex")
+@ApiTags("Multiplex")
 @UseFilters(
   BranchesExceptionFilter,
   MultiplexExceptionFilter,
@@ -38,6 +40,10 @@ export class MultiplexController {
   ) { }
 
   @Delete(':multiplexId')
+  @ApiOperation({ summary: "Delete multiplex" })
+  @ApiParam({ name: "multiplexId", type: String })
+  @ApiQuery({ name: "city", enum: City, required: true })
+  @ApiOkResponse({ description: "Multiplex deleted" })
   async deleteMultiplex(@Param('multiplexId') multiplexId: string, @Query('city') city: City) {
     this.logger.debug(`Deleting multiplex ${multiplexId}`);
     const result = await this.deleteMultiplexUseCase.execute({ multiplexId, city });
@@ -46,6 +52,9 @@ export class MultiplexController {
   }
 
   @Post()
+  @ApiOperation({ summary: "Create multiplex" })
+  @ApiBody({ type: CreateMultiplexRequest })
+  @ApiCreatedResponse({ description: "Multiplex created" })
   async createMultiplex(@Body() body: CreateMultiplexRequest) {
     this.logger.debug(`Received request to create multiplex with branchId: ${body.branchId} and name: ${body.name}`);
     const result = await this.createMultiplexUseCase.execute(body as any);
@@ -58,6 +67,12 @@ export class MultiplexController {
 
 
   @Get("")
+  @ApiOperation({ summary: "List multiplexes by branch or city" })
+  @ApiQuery({ name: "branchId", required: false, type: String })
+  @ApiQuery({ name: "city", enum: City, required: false })
+  @ApiQuery({ name: "page", required: false, type: Number, example: 1 })
+  @ApiQuery({ name: "pageSize", required: false, type: Number, example: 20 })
+  @ApiOkResponse({ description: "Multiplex list", type: MultiplexResponse, isArray: true })
   async list(@Query('branchId') branchId: string, @Query('city') city: City, @Query('page') page = '1', @Query('pageSize') pageSize = '20') {
     const p = parseInt(page as any, 10) || 1;
     const ps = parseInt(pageSize as any, 10) || 20;
@@ -80,6 +95,10 @@ export class MultiplexController {
   }
 
   @Patch(':multiplexId/capacity')
+  @ApiOperation({ summary: "Update multiplex capacity" })
+  @ApiParam({ name: "multiplexId", type: String })
+  @ApiBody({ type: UpdateMultiplexCapacityRequest })
+  @ApiOkResponse({ description: "Multiplex capacity updated" })
   async updateCapacity(@Param('multiplexId') multiplexId: string, @Body() body: UpdateMultiplexCapacityRequest) {
     this.logger.debug(`Updating capacity for multiplex ${multiplexId} -> ${body.capacity}`);
     const result = await this.updateCapacityUseCase.execute({ multiplexId, capacity: body.capacity, city: body.city } as any);
