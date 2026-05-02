@@ -1,0 +1,61 @@
+import { City } from '@database/region';
+import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
+import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { createApiResponse } from '@shared/infrastructure/http/api.helper';
+import { BillingControllerBase } from './billing-controller.base';
+import { PaymentMethodRequest, PaymentMethodResponse } from './dto';
+import { PaymentMethodServiceImpl } from '../services/generic/impl';
+
+@ApiTags('Billing - Payment Methods')
+@Controller('billing/payment-methods')
+export class PaymentMethodController extends BillingControllerBase {
+  constructor(private readonly paymentMethodService: PaymentMethodServiceImpl) {
+    super();
+  }
+
+  @Get()
+  @ApiOperation({ summary: 'List payment methods' })
+  @ApiQuery({ name: 'city', enum: City, description: 'City context' })
+  @ApiOkResponse({ type: PaymentMethodResponse, isArray: true })
+  async findAll(@Query('city') city: City) {
+    const result = this.unwrap(await this.paymentMethodService.findAll(city));
+    return createApiResponse(this.toResponses(PaymentMethodResponse, result).map(r => ({...r, city})));
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get payment method by id' })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiQuery({ name: 'city', enum: City, description: 'City context' })
+  @ApiOkResponse({ type: PaymentMethodResponse })
+  async findById(@Param('id') id: string, @Query('city') city: City) {
+    const result = this.unwrap(await this.paymentMethodService.findById(city, Number(id)));
+    return createApiResponse({...this.toResponse(PaymentMethodResponse, result), city});
+  }
+
+  @Get('code/:code')
+  @ApiOperation({ summary: 'Get payment method by code' })
+  @ApiParam({ name: 'code' })
+  @ApiQuery({ name: 'city', enum: City, description: 'City context' })
+  @ApiOkResponse({ type: PaymentMethodResponse })
+  async findByCode(@Param('code') code: string, @Query('city') city: City) {
+    const result = this.unwrap(await this.paymentMethodService.findByCode(city, code));
+    return createApiResponse({...this.toResponse(PaymentMethodResponse, result), city});
+  }
+
+  @Post()
+  @ApiOperation({ summary: 'Create or save payment method' })
+  @ApiCreatedResponse({ type: PaymentMethodResponse })
+  async save(@Body() body: PaymentMethodRequest) {
+    const result = this.unwrap(await this.paymentMethodService.save(body.city, body));
+    return createApiResponse({...this.toResponse(PaymentMethodResponse, result), city: body.city});
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Delete payment method by id' })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiOkResponse({ description: 'Payment method deleted' })
+  async deleteById(@Param('id') id: string) {
+    this.unwrap(await this.paymentMethodService.deleteById(Number(id)));
+    return createApiResponse(true);
+  }
+}
