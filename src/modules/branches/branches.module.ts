@@ -21,6 +21,7 @@ import { UpdateAuditoriumStatusUseCase } from "./application/usecase/UpdateAudit
 import { DeleteSeatUseCase } from "./application/usecase/DeleteSeat.usecase";
 import { DeleteAuditoriumUseCase } from "./application/usecase/DeleteAuditorium.usecase";
 import { DeleteMultiplexUseCase } from "./application/usecase/DeleteMultiplex.usecase";
+import { GetAuditoriumByIdUseCase } from "./application/usecase/GetAuditoriumById.usecase";
 // import { OpenStreetGeocoderService } from "./infrastructure/geocoder/OpenStreetGeocoderService";
 import { GEO_REPOSITORY_FACTORY_TOKEN } from "./application/port/out/GeoRepositoryFactory";
 import { DatabaseModule } from "@database/database.module";
@@ -28,6 +29,8 @@ import { AuditoriumEntity, AuditoriumStatusEntity, BranchEntity, MultiplexEntity
 import { GeoRepositoryFactoryImpl } from "./infrastructure/persistence/local/geo/GeoRepositoryFactoryImpl";
 import { TypeOrmUnitOfWork } from "./utils/unit-of-work";
 import { UpdateSeatTypeUseCase } from "./application/usecase/UpdateSeatTypeUseCase.usecase";
+import { BranchesImplApi } from "./api/branches-impl.api";
+import { BRANCHES_PORT } from "./api/branches.token";
 
 @Module({
     imports: [
@@ -61,6 +64,7 @@ import { UpdateSeatTypeUseCase } from "./application/usecase/UpdateSeatTypeUseCa
         DeleteAuditoriumUseCase,
         DeleteMultiplexUseCase,
         UpdateSeatTypeUseCase,
+        GetAuditoriumByIdUseCase,
         // unit of worl
         TypeOrmUnitOfWork,
         {
@@ -71,8 +75,13 @@ import { UpdateSeatTypeUseCase } from "./application/usecase/UpdateSeatTypeUseCa
         {
             provide: GEO_REPOSITORY_FACTORY_TOKEN,
             useClass: GeoRepositoryFactoryImpl
-        }
+        },
+        BranchesImplApi,
+        {
+            provide: BRANCHES_PORT,
+            useClass: BranchesImplApi,
+        },
     ],
-    exports: []
+    exports: [BRANCHES_PORT]
 })
 export class BranchesModule { }
