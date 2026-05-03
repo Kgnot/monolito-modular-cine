@@ -2,13 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { DomainEvent } from '@shared/domain/domain.event';
 import { PaymentConfirmedPayload } from '@/saga/payload/payment-confirmed.payload';
 import type { SagaOrderRepository } from '@/saga/booking/repository/sagaOrderRepository';
-import type {
-  BillingPort,
-  SchedulingPort,
-  TicketOfficePort,
-  ConcessionsPort,
-  InvoiceItem,
-} from '@/saga/ports';
+import * as ports from '@/saga/ports';
 import { BookingCommand } from '@/saga/booking/saga/booking.command';
 import { SagaBookingEntity } from '@/saga/booking/entity/saga.entity';
 import type { EventBus } from '@shared/domain/EventBus';
@@ -21,11 +15,12 @@ export class BookingSaga {
     @Inject('EVENT_BUS') private readonly eventBus: EventBus,
     @Inject() private readonly repo: SagaOrderRepository,
     //ports
-    @Inject() private readonly scheduling: SchedulingPort,
-    @Inject() private readonly snackOrder: ConcessionsPort,
-    @Inject() private readonly billing: BillingPort,
-    @Inject() private readonly ticketOffice: TicketOfficePort,
-  ) {}
+    @Inject() private readonly scheduling: ports.SchedulingPort,
+    @Inject() private readonly snackOrder: ports.ConcessionsPort,
+    @Inject() private readonly billing: ports.BillingPort,
+    @Inject() private readonly ticketOffice: ports.TicketOfficePort,
+  ) {
+  }
 
   async execute(cmd: BookingCommand) {
     // 1. Create saga:
@@ -137,7 +132,7 @@ export class BookingSaga {
       amount: payment.amount,
     };
 
-    let invoice;
+    let invoice: ports.InvoiceResponse;
 
     // ---------- 6. Create invoice ----------
     try {
@@ -198,11 +193,29 @@ export class BookingSaga {
     await this.repo.transition(saga.id, 'COMPLETED', saga.data);
 
     // ---------- 9. Notify ----------
-    // this.eventBus.publish(...)
+    this.eventBus.publish({
+      eventId: saga.id,
+      eventType: 'ticket.purchased',
+      occurredOn: new Date(),
+      payload: {
+        customerId: saga.data.customer.customerId,
+        customerName: saga.data.customer.name,
+        customerEmail: saga.data.customer.email,
+        customerPhone: saga.data.customer.phone || '',
+        saleId: saga.data.saleId || '',
+        ticketId: saga.data.ticket?.ticketId || '',
+        showSeatId: saga.data.seat?.[0]?.seatId || '',
+        qrCode: saga.data.ticket?.qrCode || '',
+        movieTitle: saga.data.show?.title || '',
+        branchName: saga.data.show?.multiplex.name || '', // mirar el tema de branch porque también puede venir
+        startAt: saga.data.show?.date || '',
+        total: saga.computeTotalBooking(),
+      },
+    } as any);
   }
 
   // transform snacks and tickets to invoice items
-  private _getItemsInvoice(saga: SagaBookingEntity): InvoiceItem[] {
+  private _getItemsInvoice(saga: SagaBookingEntity): ports.InvoiceItem[] {
     return [
       ...(saga.data.seat?.map(seat => ({
         typeId: 2,

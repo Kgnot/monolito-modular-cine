@@ -14,6 +14,7 @@ export interface SagaBookingCustomer {
   customerId: string;
   name: string;
   email: string;
+  phone?: string;
 }
 
 export interface Multiplex {
