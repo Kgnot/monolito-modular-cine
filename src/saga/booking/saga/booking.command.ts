@@ -6,10 +6,15 @@ export interface SagaCustomer {
   email: string;
 }
 
+export interface Multiplex {
+  multiplexId: string;
+  name: string;
+}
+
 export interface SagaShow {
   showId: string;
   title: string; // movie title
-  multiplex: string;
+  multiplex: Multiplex;
   auditorium: string;
   duration: string;
   language: string;
@@ -27,6 +32,7 @@ export interface SagaSeat {
 
 export interface SagaSnack {
   snackId: string;
+  inventoryId: string;
   snackName: string;
   quantity: number;
   unitPrice: number;
