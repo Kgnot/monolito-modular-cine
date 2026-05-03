@@ -1,20 +1,17 @@
-import { Template } from '@modules/notification/core/template/template';
-import { DomainEvent } from '@shared/domain/domain.event';
-import { ticketCreatedTemplate } from '@modules/notification/core/template/html/ticket-created';
+import type { DomainEvent } from '@shared/domain/domain.event';
 import {
   NotificationChannel,
   NotificationPayloadFactory,
   SupportedNotificationPayload,
 } from '@modules/notification/core/payloads/notification.payload';
-import { invoiceGeneratedTemplate } from '@modules/notification/core/template/html/invoice-generated';
-import { pointsEarnedTemplate } from '@modules/notification/core/template/html/points-earned';
-import {
-  invoiceGeneratedSmsTemplate,
-  pointsEarnedSmsTemplate,
-  ticketPurchasedSmsTemplate,
-} from '@modules/notification/core/template/sms/events.sms';
+import { ticketPurchasedHtmlTemplate } from '@modules/notification/core/templates/ticket-purchased.template';
+import { invoiceGeneratedHtmlTemplate } from '@modules/notification/core/templates/invoice-generated.template';
+import { pointsEarnedHtmlTemplate } from '@modules/notification/core/templates/points-earned.template';
+import { ticketPurchasedSmsTemplate } from '@modules/notification/core/templates/ticket-purchased.sms.template';
+import { invoiceGeneratedSmsTemplate } from '@modules/notification/core/templates/invoice-generated.sms.template';
+import { pointsEarnedSmsTemplate } from '@modules/notification/core/templates/points-earned.sms.template';
 
-export class HTMLTemplateDomainEvent implements Template<DomainEvent> {
+export class NotificationTemplateRenderer {
   constructor(private readonly channel: NotificationChannel = 'email') {}
 
   private readonly patterns: Array<{
@@ -26,21 +23,21 @@ export class HTMLTemplateDomainEvent implements Template<DomainEvent> {
       handler: (payload) =>
         this.channel === 'sms'
           ? ticketPurchasedSmsTemplate(payload as any)
-          : ticketCreatedTemplate(payload as any),
+          : ticketPurchasedHtmlTemplate(payload as any),
     },
     {
       pattern: /^invoice\.generated$|^evento\.crear\.factura$/,
       handler: (payload) =>
         this.channel === 'sms'
           ? invoiceGeneratedSmsTemplate(payload as any)
-          : invoiceGeneratedTemplate(payload as any),
+          : invoiceGeneratedHtmlTemplate(payload as any),
     },
     {
       pattern: /^loyalty\.points\.earned$|^evento\.loyalty\.puntos\.ganados$/,
       handler: (payload) =>
         this.channel === 'sms'
           ? pointsEarnedSmsTemplate(payload as any)
-          : pointsEarnedTemplate(payload as any),
+          : pointsEarnedHtmlTemplate(payload as any),
     },
   ];
 
@@ -51,9 +48,9 @@ export class HTMLTemplateDomainEvent implements Template<DomainEvent> {
         new Error(`No template found for event type: ${event.constructor.name}`),
       );
     }
-    const payload = NotificationPayloadFactory.fromEvent(event);
-    const html = match.handler(payload);
-    return Promise.resolve(html);
-  }
 
+    const payload = NotificationPayloadFactory.fromEvent(event);
+    const body = match.handler(payload);
+    return Promise.resolve(body);
+  }
 }

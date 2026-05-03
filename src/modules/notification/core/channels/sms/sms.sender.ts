@@ -1,5 +1,4 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { NotificationSender } from '@modules/notification/core/notify/sender/notification.sender';
 
 export interface SMSMessage {
   to: string;
@@ -7,7 +6,7 @@ export interface SMSMessage {
 }
 
 @Injectable()
-export class SMSSender implements NotificationSender<SMSMessage> {
+export class SMSSender {
   private readonly logger = new Logger(SMSSender.name);
 
   async send(message: SMSMessage): Promise<void> {
