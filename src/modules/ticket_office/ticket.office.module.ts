@@ -8,6 +8,8 @@ import { TicketErrorInterceptor } from './errors/ticket-error.interceptor';
 import { TICKET_REPOSITORY } from './repository/ticket-repository.token';
 import { TicketRepositoryImpl } from './repository/impl/ticket.repository.impl';
 import { TicketService } from './service/ticket.service';
+import { TicketOfficeImplApi } from './api/ticket-office-impl.api';
+import { TICKET_OFFICE_PORT } from './api/ticket-office.token';
 
 @Module({
   imports: [
@@ -21,12 +23,17 @@ import { TicketService } from './service/ticket.service';
       useClass: TicketRepositoryImpl,
     },
     TicketService,
+    TicketOfficeImplApi,
+    {
+      provide: TICKET_OFFICE_PORT,
+      useClass: TicketOfficeImplApi,
+    },
     {
       provide: APP_INTERCEPTOR,
       useClass: TicketErrorInterceptor,
     },
   ],
-  exports: [],
+  exports: [TICKET_OFFICE_PORT],
 })
 export class TicketTOfficeModule {
 }
