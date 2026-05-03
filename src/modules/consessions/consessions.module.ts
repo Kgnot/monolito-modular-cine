@@ -21,6 +21,8 @@ import { SnackOrderStatusEntity } from './persistence/entity/SnackOrderStatus.en
 import { SnackOrderController } from './controller/snack-order.controller';
 import { SnackOrderItemController } from './controller/snack-order-item.controller';
 import { InventoryMovementController } from './controller/inventory-movement.controller';
+import { ConcessionsImplApi } from './api/consessions-impl.api';
+import { CONSESSIONS_PORT } from './api/consessions.token';
 
 @Module({
   imports: [
@@ -53,6 +55,11 @@ import { InventoryMovementController } from './controller/inventory-movement.con
     SnackOrderItemService,
     PlaceSnackOrderUseCase,
     CancelSnackOrderUseCase,
+    ConcessionsImplApi,
+    {
+      provide: CONSESSIONS_PORT,
+      useClass: ConcessionsImplApi,
+    },
   ],
   exports: [
     SnackService,
@@ -63,6 +70,7 @@ import { InventoryMovementController } from './controller/inventory-movement.con
     SnackOrderItemService,
     PlaceSnackOrderUseCase,
     CancelSnackOrderUseCase,
+    CONSESSIONS_PORT,
   ],
 })
 export class ConsessionsModule {}
