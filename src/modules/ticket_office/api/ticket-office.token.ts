@@ -1,0 +1,1 @@
+export const TICKET_OFFICE_PORT = Symbol('TICKET_OFFICE_PORT');
