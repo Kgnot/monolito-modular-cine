@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { DomainEvent } from '@shared/domain/domain.event';
 import { PaymentConfirmedPayload } from '@/saga/payload/payment-confirmed.payload';
 import type { SagaOrderRepository } from '@/saga/booking/repository/sagaOrderRepository';
@@ -13,24 +13,26 @@ export class BookingSaga {
 
   constructor(
     @Inject('EVENT_BUS') private readonly eventBus: EventBus,
-    @Inject() private readonly repo: SagaOrderRepository,
+    @Optional() @Inject() private readonly repo?: SagaOrderRepository,
     //ports
-    @Inject() private readonly scheduling: ports.SchedulingPort,
-    @Inject() private readonly snackOrder: ports.ConcessionsPort,
-    @Inject() private readonly billing: ports.BillingPort,
-    @Inject() private readonly ticketOffice: ports.TicketOfficePort,
+    @Optional() @Inject() private readonly scheduling?: ports.SchedulingPort,
+    @Optional() @Inject() private readonly snackOrder?: ports.ConcessionsPort,
+    @Optional() @Inject() private readonly billing?: ports.BillingPort,
+    @Optional() @Inject() private readonly ticketOffice?: ports.TicketOfficePort,
   ) {
   }
 
   async execute(cmd: BookingCommand) {
+    this.assertDependencies();
+
     // 1. Create saga:
     const saga = SagaBookingEntity.create();
-    await this.repo.save(saga);
+    await this.repo!.save(saga);
 
     // 2. Create reservation
     const result = await Promise.all(
       cmd.sagaSeats.map(seat =>
-        this.scheduling.reserveSeat(
+        this.scheduling!.reserveSeat(
           cmd.sagaShow.showId,
           seat.seatId,
           cmd.sagaCustomer.customerId,
@@ -43,7 +45,7 @@ export class BookingSaga {
       throw new Error('Error reserving seats');
     }
 
-    await this.repo.transition(saga.id, 'SEAT_RESERVED', {
+    await this.repo!.transition(saga.id, 'SEAT_RESERVED', {
       city: cmd.city,
       customer: cmd.sagaCustomer,
       show: cmd.sagaShow,
@@ -57,6 +59,8 @@ export class BookingSaga {
 
   // Now payment confirmed
   async onPaymentConfirmed(event: DomainEvent<PaymentConfirmedPayload>): Promise<void> {
+    this.assertDependencies();
+
     const { customerId, payment } = event.payload!;
 
     if (!payment) {
@@ -64,7 +68,7 @@ export class BookingSaga {
       throw new Error('Payment is required');
     }
 
-    const saga: SagaBookingEntity | null = await this.repo.findActiveByCustomerId(customerId);
+    const saga: SagaBookingEntity | null = await this.repo!.findActiveByCustomerId(customerId);
 
     if (!saga) {
       this.logger.warn(`[SAGA] payment.confirmed: no active saga for customer ${customerId}`);
@@ -92,7 +96,7 @@ export class BookingSaga {
         unitPrice: snack.unitPrice.toString(),
       }));
 
-      const result = await this.snackOrder.createOrder(
+      const result = await this.snackOrder!.createOrder(
         saga.data.city,
         saga.data.show.multiplex.multiplexId,
         1,
@@ -111,7 +115,7 @@ export class BookingSaga {
         snackOrderId: orderId,
       }));
 
-      await this.repo.transition(saga.id, 'SNACK_ORDER_CREATED', {
+      await this.repo!.transition(saga.id, 'SNACK_ORDER_CREATED', {
         ...saga.data,
         snacks: snacksUpdated,
       });
@@ -136,7 +140,7 @@ export class BookingSaga {
 
     // ---------- 6. Create invoice ----------
     try {
-      invoice = await this.billing.createInvoiceWithPayment(
+      invoice = await this.billing!.createInvoiceWithPayment(
         saga.data.city,
         saga.data.customer.customerId,
         saga.computeTotalBooking(),
@@ -144,7 +148,7 @@ export class BookingSaga {
         invoicePayment,
       );
 
-      await this.repo.transition(saga.id, 'INVOICE_CREATED', {
+      await this.repo!.transition(saga.id, 'INVOICE_CREATED', {
         ...saga.data,
         invoice: {
           invoiceId: invoice.id,
@@ -159,19 +163,19 @@ export class BookingSaga {
 
     // ---------- 7. Create ticket ----------
     try {
-      const showSeat = await this.scheduling.getShowById(
+      const showSeat = await this.scheduling!.getShowById(
         saga.data.show.showId,
         saga.data.city,
       );
 
-      const ticket = await this.ticketOffice.createTicket(
+      const ticket = await this.ticketOffice!.createTicket(
         saga.data.saleId,
         showSeat.showId,
         saga.data.customer.customerId,
         saga.data.seat?.reduce((sum, seat) => sum + seat.price, 0) || 0,
       );
 
-      await this.repo.transition(saga.id, 'TICKET_CREATED', {
+      await this.repo!.transition(saga.id, 'TICKET_CREATED', {
         ...saga.data,
         ticket: {
           ticketId: ticket.id,
@@ -190,7 +194,7 @@ export class BookingSaga {
     }
 
     // ---------- 8. Completed ----------
-    await this.repo.transition(saga.id, 'COMPLETED', saga.data);
+    await this.repo!.transition(saga.id, 'COMPLETED', saga.data);
 
     // ---------- 9. Notify ----------
     this.eventBus.publish({
@@ -234,5 +238,11 @@ export class BookingSaga {
         snackName: snack.snackName,
       })) || []),
     ];
+  }
+
+  private assertDependencies(): void {
+    if (!this.repo || !this.scheduling || !this.snackOrder || !this.billing || !this.ticketOffice) {
+      throw new Error('BookingSaga adapters are not configured in SagaModuleModule');
+    }
   }
 }
