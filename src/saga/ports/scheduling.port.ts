@@ -1,0 +1,26 @@
+// scheduling module
+import { City } from '@database/region';
+
+export interface ReserveSeatResult {
+  showSeatId: string;
+  reservedUntil: Date;
+}
+
+export interface ShowResult {
+  showId: string;
+  auditoriumId: string;
+  format: string;
+  title: string;
+  language: string;
+  duration: string;
+}
+
+export interface SchedulingPort {
+  reserveSeat(
+    showId: string,
+    seatId: string,
+    customerId: string,
+    ttl: number): Promise<ReserveSeatResult>;
+
+  getShowById(showId: string, city: City): Promise<ShowResult>;
+}
