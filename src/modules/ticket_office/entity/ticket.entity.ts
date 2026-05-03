@@ -9,6 +9,8 @@ export class TicketEntity {
   sale_id!: string;
   @Column({ type: 'uuid', nullable: false })
   show_seat_id!: string;
+  @Column({ type: 'uuid' })
+  customer_id!: string;
   @Column({ type: 'decimal', nullable: false })
   price_charged!: number;
 
