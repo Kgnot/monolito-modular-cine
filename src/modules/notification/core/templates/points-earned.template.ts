@@ -1,6 +1,6 @@
-import { PointsEarnedNotificationPayload } from '@modules/notification/core/payloads/notification.payload';
+import type { PointsEarnedNotificationPayload } from '@modules/notification/core/payloads/notification.payload';
 
-export const pointsEarnedTemplate = (
+export const pointsEarnedHtmlTemplate = (
   payload: PointsEarnedNotificationPayload,
 ): string => {
   return `

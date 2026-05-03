@@ -18,7 +18,7 @@ export class Email {
   }
 
   public static createCinePacho(to: string, subject: string, text: string, html: HTML) {
-    const from = process.env.STMP_FROM || '';
+    const from = process.env.SMTP_FROM || process.env.STMP_FROM || '';
     return this.create(from, to, subject, text, html);
   }
 

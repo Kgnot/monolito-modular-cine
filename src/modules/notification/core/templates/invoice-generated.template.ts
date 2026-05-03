@@ -1,6 +1,6 @@
-import { InvoiceGeneratedNotificationPayload } from '@modules/notification/core/payloads/notification.payload';
+import type { InvoiceGeneratedNotificationPayload } from '@modules/notification/core/payloads/notification.payload';
 
-export const invoiceGeneratedTemplate = (
+export const invoiceGeneratedHtmlTemplate = (
   payload: InvoiceGeneratedNotificationPayload,
 ): string => {
   return `

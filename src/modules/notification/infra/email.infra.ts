@@ -7,10 +7,14 @@ export interface STMPAdapter {
 
 @Injectable()
 export class STMPGenericAdapter implements STMPAdapter {
-  private host: string = process.env.STMP_HOST ? process.env.STMP_HOST : '127.0.0.1';
-  private port: number = process.env.STMP_PORT ? parseInt(process.env.STMP_PORT, 10) : 1025;
-  private user: string = process.env.STMP_USER ? process.env.STMP_USER : '';
-  private pass: string = process.env.STMP_PASS ? process.env.STMP_PASS : '';
+  private host: string = process.env.SMTP_HOST || process.env.STMP_HOST || '127.0.0.1';
+  private port: number = process.env.SMTP_PORT
+    ? parseInt(process.env.SMTP_PORT, 10)
+    : process.env.STMP_PORT
+      ? parseInt(process.env.STMP_PORT, 10)
+      : 1025;
+  private user: string = process.env.SMTP_USER || process.env.STMP_USER || '';
+  private pass: string = process.env.SMTP_PASS || process.env.STMP_PASS || '';
   private readonly transporter: any;
 
   constructor() {
@@ -33,7 +37,7 @@ export class STMPGenericAdapter implements STMPAdapter {
       return;
     }
     await this.transporter.sendMail({
-      from: process.env.STMP_FROM || 'no-reply@example.com',
+      from: process.env.SMTP_FROM || process.env.STMP_FROM || 'no-reply@example.com',
       to: email.to,
       subject: email.subject,
       html: email.html.toString(),
