@@ -7,6 +7,7 @@ export interface ReserveSeatResult {
 }
 
 export interface ShowResult {
+  showSeatId: string;
   showId: string;
   auditoriumId: string;
   format: string;

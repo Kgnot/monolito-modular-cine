@@ -2,6 +2,9 @@ export type SagaOrderState =
   | 'IDLE'
   | 'SEAT_RESERVED'
   | 'PROCESSING'
+  | 'SNACK_ORDER_CREATED'
+  | 'TICKET_CREATED'
+  | 'INVOICE_CREATED'
   | 'COMPLETED'
   | 'COMPENSATING'
   | 'CANCELLED'
@@ -13,10 +16,15 @@ export interface SagaBookingCustomer {
   email: string;
 }
 
+export interface Multiplex {
+  multiplexId: string;
+  name: string;
+}
+
 export interface SagaBookingShow {
   showId: string;
   title: string; // movie title
-  multiplex: string;
+  multiplex: Multiplex;
   auditorium: string;
   duration: string;
   language: string;
@@ -33,7 +41,9 @@ export interface SagaBookingSeat {
 }
 
 export interface SagaBookingSnacks {
+  snackOrderId?: string;
   snackId: string;
+  inventoryId: string;
   quantity: number;
   unitPrice: number;
   totalPrice: number;

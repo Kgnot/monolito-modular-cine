@@ -10,10 +10,16 @@ export interface InvoiceItem {
   snackName?: string;
 }
 
-export interface Payment {
+export interface PaymentPort {
   methodId: number;
   statusId: number;
   amount: number | null;
+}
+
+export interface InvoiceResponse {
+  id: string;
+  invoiceNumber: number;
+  total: number;
 }
 
 export interface BillingPort {
@@ -22,6 +28,6 @@ export interface BillingPort {
     customerId: string,
     totalInvoice: number,
     items: InvoiceItem[],
-    payment: Payment,
-  ): Promise<void>;
+    payment: PaymentPort,
+  ): Promise<InvoiceResponse>;
 }

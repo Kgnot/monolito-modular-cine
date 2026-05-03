@@ -40,4 +40,16 @@ export class SagaBookingEntity {
     const id = SagaIdEntity.create();
     return new SagaBookingEntity(id, {} as SagaBookingData);
   }
+
+  public computeTotalBooking(): number {
+    //calculate snacks
+    const totalSnack = this.data.snacks?.reduce(
+      (sum, snack) => sum + (snack.totalPrice || 0), 0,
+    );
+    const totalSeats = this.data.seat?.reduce(
+      (sum, seat) => sum + (seat.price || 0), 0,
+    );
+
+    return (totalSeats || 0) + (totalSnack || 0);
+  }
 }

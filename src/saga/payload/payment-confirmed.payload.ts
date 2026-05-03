@@ -1,13 +1,19 @@
 // payment -> sale.payment.confirmed
-// For the payment, only the customer ID and billing information are known
-export interface PaymentConfirmedPayload {
-  customerId: string;
-  paymentMethod: string;
-  paymentToken: string;
+
+export interface PaymentMethod {
+  id: number;
+  code: string;
+}
+
+export interface Payment {
+  id: string;
+  sale_id: string;
+  paymentMethod: PaymentMethod;
   amount: number;
 }
-// payment -> sale.payment.failed
-export interface PaymentFailedPayload {
+
+// payload
+export interface PaymentConfirmedPayload {
   customerId: string;
-  reason: string;
+  payment: Payment;
 }
