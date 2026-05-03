@@ -2,9 +2,10 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from './database/database.module';
 import { ModulesModule } from './modules/modules.module';
+import { LoggerModulePino } from '@shared/infrastructure/logging/logger_pino.module';
+import { HealthTestController } from './health-test.controller';
 
 const appEnv = process.env.APP_ENV ?? 'local';
-// APP_ENV: local | testing | production
 
 const envByMode: Record<string, string[]> = {
   local: ['.env.local.local', '.env.local', '.env'],
@@ -20,6 +21,8 @@ const envByMode: Record<string, string[]> = {
     }),
     DatabaseModule,
     ModulesModule,
+    LoggerModulePino,
   ],
+  controllers: [HealthTestController]
 })
-export class AppModule {}
+export class AppModule { }
