@@ -4,6 +4,7 @@ import { DatabaseModule } from './database/database.module';
 import { ModulesModule } from './modules/modules.module';
 import { LoggerModulePino } from '@shared/infrastructure/logging/logger_pino.module';
 import { HealthTestController } from './health-test.controller';
+import { SagaModuleModule } from './saga/saga-module.module';
 
 const appEnv = process.env.APP_ENV ?? 'local';
 
@@ -22,6 +23,7 @@ const envByMode: Record<string, string[]> = {
     DatabaseModule,
     ModulesModule,
     LoggerModulePino,
+    SagaModuleModule
   ],
   controllers: [HealthTestController]
 })
