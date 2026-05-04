@@ -11,6 +11,7 @@ import { CreateInvoiceWithPaymentUseCase, CreateInvoiceWithoutPaymentUseCase } f
 import { CreateInvoiceWithPaymentController, CreateInvoiceWithoutPaymentController } from './controller/usecase';
 import { BillingImplApi } from './api/billing-impl.api';
 import { BILLING_API } from './api/billing.token';
+import { SALE_SERVICE } from './services';
 
 const billingControllers = [
     SaleController,
@@ -49,6 +50,10 @@ const billingServiceTokens = [
             useClass: GeoRepositoryFactoryImpl,
         },
         BillingMapper,
+        {
+            provide: SALE_SERVICE,
+            useClass: SaleServiceImpl,
+        },
         SaleServiceImpl,
         InvoiceServiceImpl,
         InvoiceItemServiceImpl,

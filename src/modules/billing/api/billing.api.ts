@@ -1,6 +1,7 @@
 import { City } from "@database/region";
 import { CreateInvoiceItemCommand, CreateInvoicePaymentCommand } from "../services/usecase";
-import { InvoiceDto } from "../services";
+import { InvoiceDto, SaleDto } from "../services";
+
 
 
 export interface BillingPort {
@@ -11,4 +12,6 @@ export interface BillingPort {
     items: CreateInvoiceItemCommand[],
     payment: CreateInvoicePaymentCommand,
   ): Promise<InvoiceDto>;
+
+  createSale(city: City, customerId: string): Promise<SaleDto>;
 }

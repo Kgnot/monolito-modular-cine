@@ -9,3 +9,5 @@ export interface SaleService {
   save(city: City, sale: SaleDto): Promise<Result<SaleDto>>;
   deleteById(city: City, id: string): Promise<Result<void>>;
 }
+
+export const SALE_SERVICE = Symbol('SALE_SERVICE');
