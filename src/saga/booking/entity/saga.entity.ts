@@ -1,55 +1,69 @@
-// order data
+import { SagaIdEntity } from '@/saga/booking/entity/saga-id.entity';
 import {
-  SagaBookingCustomer, SagaBookingInvoice, SagaBookingPayment,
+  SagaBookingCustomer,
+  SagaBookingInvoice,
+  SagaBookingPayment,
   SagaBookingSeat,
   SagaBookingShow,
   SagaBookingSnacks,
-  SagaOrderState, SagaBookingTicket,
+  SagaBookingTicket,
+  SagaOrderState,
 } from '@/saga/booking/entity/saga.types';
 import { City } from '@database/region';
-import { SagaIdEntity } from '@/saga/booking/entity/saga-id.entity';
 
 export interface SagaBookingData {
-  // Correlación
   city: City;
   saleId: string;
   customer: SagaBookingCustomer;
   state: SagaOrderState;
   show?: SagaBookingShow;
   seat?: SagaBookingSeat[];
-  reservedUntil?: string;      // ISO string
+  reservedUntil?: string;
   snacks?: SagaBookingSnacks[];
   payment?: SagaBookingPayment;
   ticket?: SagaBookingTicket;
   invoice?: SagaBookingInvoice;
-  // Trazabilidad
   failureReason?: string;
-  failedAt?: string;           // ISO string
-  createdAt: string;           // ISO string
-  updatedAt: string;           // ISO string
+  failedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Sólo los campos requeridos para crear una saga nueva
+export interface CreateSagaProps {
+  city: City;
+  customer: SagaBookingCustomer;
+  saleId: string;
 }
 
 export class SagaBookingEntity {
-  private constructor(
-    public id: SagaIdEntity,
+  // protected constructor
+  protected constructor(
+    public readonly id: SagaIdEntity,
     public data: SagaBookingData,
-  ) {
+  ) {}
+
+  // --- Factory: new saga ---
+  public static create(props: CreateSagaProps): SagaBookingEntity {
+    const now = new Date().toISOString();
+    return new SagaBookingEntity(SagaIdEntity.create(), {
+      city: props.city,
+      saleId: props.saleId,
+      customer: props.customer,
+      state: 'CREATED',
+      createdAt: now,
+      updatedAt: now,
+    });
   }
 
-  public static create() {
-    const id = SagaIdEntity.create();
-    return new SagaBookingEntity(id, {} as SagaBookingData);
+  // --- Factory: reconstruir desde persistencia ---
+  public static rehydrate(id: SagaIdEntity, data: SagaBookingData): SagaBookingEntity {
+    return new SagaBookingEntity(id, data);
   }
 
   public computeTotalBooking(): number {
-    //calculate snacks
-    const totalSnack = this.data.snacks?.reduce(
-      (sum, snack) => sum + (snack.totalPrice || 0), 0,
-    );
-    const totalSeats = this.data.seat?.reduce(
-      (sum, seat) => sum + (seat.price || 0), 0,
-    );
-
-    return (totalSeats || 0) + (totalSnack || 0);
+    const totalSeats = this.data.seat?.reduce((sum, seat) => sum + (seat.price ?? 0), 0) ?? 0;
+    const totalSnacks = this.data.snacks?.reduce((sum, snack) => sum + (snack.totalPrice ?? 0), 0) ?? 0;
+    return totalSeats + totalSnacks;
   }
 }
