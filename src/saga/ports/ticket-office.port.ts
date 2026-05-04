@@ -1,3 +1,5 @@
+export const SAGA_TICKET_OFFICE_PORT = Symbol('SAGA_TICKET_OFFICE_PORT');
+
 export interface TicketResponse {
   id: string;
   sale_id: string;

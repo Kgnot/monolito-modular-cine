@@ -1,6 +1,8 @@
 // scheduling module
 import { City } from '@database/region';
 
+export const SAGA_SCHEDULING_PORT = Symbol('SAGA_SCHEDULING_PORT');
+
 export interface ReserveSeatResult {
   showSeatId: string;
   reservedUntil: Date;

@@ -1,5 +1,7 @@
 import { City } from '@database/region';
 
+export const SAGA_BILLING_PORT = Symbol('SAGA_BILLING_PORT');
+
 export interface InvoiceItem {
   typeId: number,
   quantity: number;
@@ -21,7 +23,9 @@ export interface InvoiceResponse {
   invoiceNumber: number;
   total: number;
 }
-
+export interface CreateSaleResponse {
+  saleId: string;
+}
 export interface BillingPort {
   createInvoiceWithPayment(
     city: City,
@@ -30,4 +34,6 @@ export interface BillingPort {
     items: InvoiceItem[],
     payment: PaymentPort,
   ): Promise<InvoiceResponse>;
+
+  createSale(city: City, customerId: string): Promise<CreateSaleResponse>;
 }

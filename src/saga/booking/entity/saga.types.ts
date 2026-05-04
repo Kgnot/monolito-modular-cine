@@ -1,5 +1,6 @@
 export type SagaOrderState =
   | 'IDLE'
+  | 'CREATED'
   | 'SEAT_RESERVED'
   | 'PROCESSING'
   | 'SNACK_ORDER_CREATED'
