@@ -23,7 +23,7 @@ export class BookingSaga {
     @Inject(ports.SAGA_CONCESSIONS_PORT) private readonly concessions: ports.ConcessionsPort,
     @Inject(ports.SAGA_BILLING_PORT) private readonly billing: ports.BillingPort,
     @Inject(ports.SAGA_TICKET_OFFICE_PORT) private readonly ticketOffice: ports.TicketOfficePort,
-    @Optional() @Inject() private readonly scheduling?: ports.SchedulingPort,
+    // @Optional() @Inject() private readonly scheduling?: ports.SchedulingPort,
   ) { }
 
   // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -32,16 +32,9 @@ export class BookingSaga {
     return this.repositoryFactory.forCity(city).sagaOrderRepository();
   }
 
-  // private assertDependencies(): void {
-  //   if (!this.scheduling) {
-  //     throw new Error('BookingSaga: SchedulingPort is not configured');
-  //   }
-  // }
-
   // ─── Step 1-3: init saga and save seats ──────────────────────────────
 
   async execute(cmd: BookingCommand): Promise<void> {
-    // this.assertDependencies();
     const repo = this.getRepo(cmd.city);
     const saleId = await this.billing.createSale(cmd.city, cmd.sagaCustomer.customerId);
     const saga = SagaBookingEntity.create({
@@ -50,21 +43,21 @@ export class BookingSaga {
       saleId: saleId.saleId,
     });
     await repo.save(saga);
+    // TODO: HACER
+    // const reservations = await Promise.all(
+    //   cmd.sagaSeats.map(seat =>
+    //     this.scheduling!.reserveSeat(
+    //       cmd.sagaShow.showId,
+    //       seat.seatId,
+    //       cmd.sagaCustomer.customerId,
+    //       5000,
+    //     ),
+    //   ),
+    // );
 
-    const reservations = await Promise.all(
-      cmd.sagaSeats.map(seat =>
-        this.scheduling!.reserveSeat(
-          cmd.sagaShow.showId,
-          seat.seatId,
-          cmd.sagaCustomer.customerId,
-          5000,
-        ),
-      ),
-    );
-
-    if (!reservations) {
-      throw new Error('Error reserving seats');
-    }
+    // if (!reservations) {
+    //   throw new Error('Error reserving seats');
+    // }
 
     await repo.transition(saga.id, 'SEAT_RESERVED', {
       city: cmd.city,
@@ -79,8 +72,6 @@ export class BookingSaga {
   // ─── Step 4-9: Confirmar pago ────────────────────────────────────────────────
 
   async onPaymentConfirmed(event: DomainEvent<PaymentConfirmedPayload>): Promise<void> {
-    // this.assertDependencies();
-
     const { customerId, payment, city } = this._guardPayment(event);
     const repo = this.getRepo(city);
 
@@ -235,16 +226,17 @@ export class BookingSaga {
     const repo = this.getRepo(saga.data.city);
 
     try {
-      const showSeat = await this.scheduling!.getShowById(
-        saga.data.show!.showId,
-        saga.data.city,
-      );
+      //TODO: HACER PARA CREAR TICKET
+      // const showSeat = await this.scheduling!.getShowById(
+      //   saga.data.show!.showId,
+      //   saga.data.city,
+      // );
 
       const totalSeats = saga.data.seat?.reduce((sum, seat) => sum + seat.price, 0) ?? 0;
 
       const ticket = await this.ticketOffice.createTicket(
         saga.data.saleId,
-        showSeat.showId,
+        saga.data.show!.showId,
         saga.data.customer.customerId,
         totalSeats,
       );
