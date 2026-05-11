@@ -21,6 +21,17 @@ import {
     TypeOrmSnackPriceHistoryRepository,
     TypeOrmSnackRepository,
 } from './persistence/repository/impl';
+import {
+    GENRE_REPOSITORY,
+    FILM_DIRECTOR_REPOSITORY,
+    MOVIE_REPOSITORY,
+    SNACK_CATEGORY_REPOSITORY,
+    SNACK_REPOSITORY,
+    SEAT_TYPE_REPOSITORY,
+} from './persistence/repository/interface';
+import { CatalogController } from './controller';
+import { CatalogService } from './service';
+import { CatalogControllerMap } from './api';
 
 @Module({
     imports: [
@@ -35,7 +46,7 @@ import {
             SeatTypePriceHistory,
         ]),
     ],
-    controllers: [],
+    controllers: [CatalogController],
     providers: [
         TypeOrmGenreRepository,
         TypeOrmFilmDirectorRepository,
@@ -46,9 +57,35 @@ import {
         TypeOrmSeatTypeRepository,
         TypeOrmSeatTypePriceHistoryRepository,
         {
+            provide: GENRE_REPOSITORY,
+            useClass: TypeOrmGenreRepository,
+        },
+        {
+            provide: FILM_DIRECTOR_REPOSITORY,
+            useClass: TypeOrmFilmDirectorRepository,
+        },
+        {
+            provide: MOVIE_REPOSITORY,
+            useClass: TypeOrmMovieRepository,
+        },
+        {
+            provide: SNACK_CATEGORY_REPOSITORY,
+            useClass: TypeOrmSnackCategoryRepository,
+        },
+        {
+            provide: SNACK_REPOSITORY,
+            useClass: TypeOrmSnackRepository,
+        },
+        {
+            provide: SEAT_TYPE_REPOSITORY,
+            useClass: TypeOrmSeatTypeRepository,
+        },
+        {
             provide: CATALOG_REPOSITORY_FACTORY,
             useClass: CatalogRepositoryFactoryImpl,
         },
+        CatalogControllerMap,
+        CatalogService,
     ],
     exports: [
         TypeOrmGenreRepository,
@@ -60,6 +97,7 @@ import {
         TypeOrmSeatTypeRepository,
         TypeOrmSeatTypePriceHistoryRepository,
         CATALOG_REPOSITORY_FACTORY,
+        CatalogService,
     ]
 })
 export class CatalogModule { }
