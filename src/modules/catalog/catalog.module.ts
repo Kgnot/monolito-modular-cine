@@ -29,7 +29,14 @@ import {
     SNACK_REPOSITORY,
     SEAT_TYPE_REPOSITORY,
 } from './persistence/repository/interface';
-import { CatalogController } from './controller';
+import {
+    GenreController,
+    FilmDirectorController,
+    MovieController,
+    SnackCategoryController,
+    SnackController,
+    SeatTypeController,
+} from './controller';
 import { CatalogService } from './service';
 import { CatalogControllerMap } from './api';
 
@@ -46,7 +53,14 @@ import { CatalogControllerMap } from './api';
             SeatTypePriceHistory,
         ]),
     ],
-    controllers: [CatalogController],
+    controllers: [
+        GenreController,
+        FilmDirectorController,
+        MovieController,
+        SnackCategoryController,
+        SnackController,
+        SeatTypeController,
+    ],
     providers: [
         TypeOrmGenreRepository,
         TypeOrmFilmDirectorRepository,
