@@ -29,7 +29,6 @@ export class GeoDatasourceService implements OnModuleInit {
                 password: this.configService.get<string>(`DB_PASSWORD_${city.toUpperCase()}`),
                 database: this.configService.get<string>(`DB_NAME_${city.toUpperCase()}`),
                 entities: this.entities,
-                synchronize: isLocal,
                 ssl: isLocal ? false : { rejectUnauthorized: false }
             });
             await ds.initialize();

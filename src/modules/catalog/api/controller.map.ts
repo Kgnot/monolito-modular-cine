@@ -44,8 +44,8 @@ export class CatalogControllerMap {
     return {
       id: entity.id,
       name: entity.name,
-      createdAt: entity.createdAt,
-      updatedAt: entity.updatedAt,
+      createdAt: entity.createdAt ?? new Date(0),
+      updatedAt: entity.updatedAt ?? new Date(0),
     };
   }
 
@@ -108,8 +108,8 @@ export class CatalogControllerMap {
       genre: entity.genre ? {
         id: entity.genre.id,
         name: entity.genre.name,
-        createdAt: entity.genre.createdAt,
-        updatedAt: entity.genre.updatedAt,
+        createdAt: entity.genre.createdAt ?? new Date(0),
+        updatedAt: entity.genre.updatedAt ?? new Date(0),
       } : {
         id: '',
         name: '',
