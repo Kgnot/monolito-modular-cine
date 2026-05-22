@@ -8,3 +8,6 @@ export interface ApprovalRequestTypeRepository {
   findByCode(code: string): Promise<ApprovalRequestType | null>;
   findByName(name: string): Promise<ApprovalRequestType | null>;
 }
+
+export const APPROVAL_REQUEST_TYPE_REPOSITORY_TOKEN = Symbol('ApprovalRequestTypeRepository');
+

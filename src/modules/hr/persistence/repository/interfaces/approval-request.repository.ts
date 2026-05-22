@@ -10,3 +10,6 @@ export interface ApprovalRequestRepository {
   findByTypeId(typeId: number): Promise<ApprovalRequest[]>;
   findByApprovedById(approvedById: string): Promise<ApprovalRequest[]>;
 }
+
+export const APPROVAL_REQUEST_REPOSITORY_TOKEN = Symbol('ApprovalRequestRepository');
+

@@ -9,3 +9,6 @@ export interface MobilityHistoryRepository {
   findByTransferDateRange(from: Date, to: Date): Promise<MobilityHistory[]>;
   findByApprovedById(approvedById: string): Promise<MobilityHistory[]>;
 }
+
+export const MOBILITY_HISTORY_REPOSITORY_TOKEN = Symbol('MobilityHistoryRepository');
+

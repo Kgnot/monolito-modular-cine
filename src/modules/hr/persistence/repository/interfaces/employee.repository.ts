@@ -10,3 +10,6 @@ export interface EmployeeRepository {
   findByCityId(cityId: number): Promise<Employee[]>;
   findActive(): Promise<Employee[]>;
 }
+
+export const EMPLOYEE_REPOSITORY_TOKEN = Symbol('EmployeeRepository');
+

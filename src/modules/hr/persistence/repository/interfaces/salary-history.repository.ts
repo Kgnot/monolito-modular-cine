@@ -8,3 +8,6 @@ export interface SalaryHistoryRepository {
   findByEmployeeId(employeeId: string): Promise<SalaryHistory[]>;
   findCurrentByEmployeeId(employeeId: string): Promise<SalaryHistory | null>;
 }
+
+export const SALARY_HISTORY_REPOSITORY_TOKEN = Symbol('SalaryHistoryRepository');
+

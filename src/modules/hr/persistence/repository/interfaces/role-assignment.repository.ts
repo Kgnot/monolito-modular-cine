@@ -10,3 +10,6 @@ export interface RoleAssignmentRepository {
   findByCityId(cityId: number): Promise<RoleAssignment[]>;
   findActiveByEmployeeId(employeeId: string): Promise<RoleAssignment[]>;
 }
+
+export const ROLE_ASSIGNMENT_REPOSITORY_TOKEN = Symbol('RoleAssignmentRepository');
+

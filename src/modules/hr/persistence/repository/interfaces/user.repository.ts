@@ -7,3 +7,6 @@ export interface UserRepository {
   findAll(): Promise<User[]>;
   findByName(firstName: string, lastName: string): Promise<User[]>;
 }
+
+export const USER_REPOSITORY_TOKEN = Symbol('UserRepository');
+

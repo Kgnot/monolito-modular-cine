@@ -9,3 +9,6 @@ export interface EmployeeHierarchyRepository {
   findByManagerId(managerId: string): Promise<EmployeeHierarchy[]>;
   findActiveByEmployeeId(employeeId: string): Promise<EmployeeHierarchy | null>;
 }
+
+export const EMPLOYEE_HIERARCHY_REPOSITORY_TOKEN = Symbol('EmployeeHierarchyRepository');
+

@@ -8,3 +8,6 @@ export interface ApprovalStatusRepository {
   findByCode(code: string): Promise<ApprovalStatus | null>;
   findByName(name: string): Promise<ApprovalStatus | null>;
 }
+
+export const APPROVAL_STATUS_REPOSITORY_TOKEN = Symbol('ApprovalStatusRepository');
+

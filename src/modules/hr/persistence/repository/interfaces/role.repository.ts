@@ -7,3 +7,6 @@ export interface RoleRepository {
   findAll(): Promise<Role[]>;
   findByName(name: string): Promise<Role | null>;
 }
+
+export const ROLE_REPOSITORY_TOKEN = Symbol('RoleRepository');
+

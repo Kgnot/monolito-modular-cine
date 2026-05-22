@@ -8,3 +8,6 @@ export interface CityRepository {
   findByNameAndCountry(name: string, country: string): Promise<City | null>;
   findByCountry(country: string): Promise<City[]>;
 }
+
+export const CITY_REPOSITORY_TOKEN = Symbol('CityRepository');
+
