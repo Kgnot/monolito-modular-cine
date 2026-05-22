@@ -1,6 +1,5 @@
 import {
   Column,
-  CreateDateColumn,
   Entity,
   Index,
   JoinColumn,
@@ -8,12 +7,11 @@ import {
   ManyToMany,
   ManyToOne,
   PrimaryGeneratedColumn,
-  UpdateDateColumn,
 } from 'typeorm';
 import { Genre } from './genre.entity';
 import { FilmDirector } from './filmDirector.entity';
 
-@Entity('movies')
+@Entity('movie')
 @Index('idx_movie_is_active', ['isActive'])
 @Index('idx_movie_release_date', ['releaseDate'])
 export class Movie {
@@ -23,7 +21,7 @@ export class Movie {
   @Column({ type: 'varchar', length: 255, nullable: false })
   title: string;
 
-  @Column({ type: 'int', nullable: false })
+  @Column({ name: 'duration_min', type: 'int', nullable: false })
   durationMin: number;
 
   @Column({ type: 'varchar', length: 50, nullable: false })
@@ -47,15 +45,12 @@ export class Movie {
 
   @ManyToMany(() => FilmDirector, { cascade: false })
   @JoinTable({
-    name: 'movie_directors',
+    name: 'movie_director',
     joinColumn: { name: 'movie_id', referencedColumnName: 'id' },
-    inverseJoinColumn: { name: 'director_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'film_director_id', referencedColumnName: 'id' },
   })
   directors: FilmDirector[];
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
