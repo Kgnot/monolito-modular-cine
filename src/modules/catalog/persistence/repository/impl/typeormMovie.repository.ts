@@ -18,38 +18,53 @@ export class TypeOrmMovieRepository implements MovieRepository {
 
   async save(movie: Movie): Promise<Movie> {
     const repo = this.getRepository();
-    const directors = movie.directors ?? [];
-    // Prevent TypeORM from trying to manage the many-to-many join automatically
-    // so we can control insert and create the join table if missing.
+    // `movie.directors` can be undefined (caller didn't provide), an array with items,
+    // or an empty array (caller provided empty to clear associations). Keep the
+    // original value so we can detect the difference.
+    const directorsProvided = movie.directors;
+    // Save movie without directors so TypeORM doesn't try to manage the join table.
     const movieToSave: any = { ...movie };
     movieToSave.directors = undefined;
     const saved = await repo.save(movieToSave as any);
 
-    if (directors && directors.length > 0) {
-      for (const director of directors) {
-        try {
+    // Ensure join table exists and synchronize associations to match `directors`.
+    const ensureJoinTable = async () => {
+      try {
+        await repo.query(`SELECT 1 FROM public.movie_director LIMIT 1`);
+      } catch (err: any) {
+        await repo.query(`CREATE TABLE IF NOT EXISTS public.movie_director (
+          movie_id uuid NOT NULL,
+          film_director_id uuid NOT NULL,
+          PRIMARY KEY (movie_id, film_director_id)
+        )`);
+      }
+    };
+
+    if (directorsProvided !== undefined) {
+      // Caller provided director associations (could be empty array to clear).
+      await ensureJoinTable();
+      // Read existing linked director ids
+      const existingRows: Array<{ film_director_id: string }> = await repo.query(
+        'SELECT film_director_id FROM public.movie_director WHERE movie_id = $1',
+        [saved.id],
+      );
+      const existingIds = new Set(existingRows.map(r => String(r.film_director_id)));
+      const desiredIds = new Set((directorsProvided || []).map(d => d.id));
+
+      // Insert missing
+      for (const id of desiredIds) {
+        if (!existingIds.has(id)) {
           await repo.query(
             'INSERT INTO public.movie_director (movie_id, film_director_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
-            [saved.id, director.id],
+            [saved.id, id],
           );
-        } catch (err: any) {
-          const msg = String(err?.message || err);
-          if (msg.includes('does not exist') || msg.includes('relation "movie_director"')) {
-            // Try to create join table and retry once
-            await repo.query(
-              `CREATE TABLE IF NOT EXISTS public.movie_director (
-                movie_id uuid NOT NULL,
-                film_director_id uuid NOT NULL,
-                PRIMARY KEY (movie_id, film_director_id)
-              )`,
-            );
-            await repo.query(
-              'INSERT INTO public.movie_director (movie_id, film_director_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
-              [saved.id, director.id],
-            );
-          } else {
-            throw err;
-          }
+        }
+      }
+
+      // Delete removed (if desiredIds is empty this will delete all)
+      for (const id of existingIds) {
+        if (!desiredIds.has(id)) {
+          await repo.query('DELETE FROM public.movie_director WHERE movie_id = $1 AND film_director_id = $2', [saved.id, id]);
         }
       }
     }

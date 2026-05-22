@@ -21,7 +21,7 @@ export class TypeOrmSnackCategoryRepository implements SnackCategoryRepository {
   }
 
   async findById(id: string): Promise<SnackCategory | null> {
-    return this.getRepository().findOne({ where: { id } });
+    return this.getRepository().findOne({ where: { id: Number(id) } });
   }
 
   async findByName(name: string): Promise<SnackCategory | null> {
@@ -33,6 +33,6 @@ export class TypeOrmSnackCategoryRepository implements SnackCategoryRepository {
   }
 
   async delete(id: string): Promise<void> {
-    await this.getRepository().delete(id);
+    await this.getRepository().delete(Number(id));
   }
 }

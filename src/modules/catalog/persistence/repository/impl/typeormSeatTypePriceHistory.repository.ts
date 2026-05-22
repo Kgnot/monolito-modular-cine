@@ -30,11 +30,11 @@ export class TypeOrmSeatTypePriceHistoryRepository implements SeatTypePriceHisto
   }
 
   async findBySeatTypeId(seatTypeId: string): Promise<SeatTypePriceHistory[]> {
-    return this.getRepository().find({ where: { seatTypeId }, relations: { seatType: true }, order: { startDate: 'DESC' } });
+    return this.getRepository().find({ where: { seatTypeId: Number(seatTypeId) }, relations: { seatType: true }, order: { startDate: 'DESC' } });
   }
 
   async findCurrentBySeatTypeId(seatTypeId: string): Promise<SeatTypePriceHistory | null> {
-    return this.getRepository().findOne({ where: { seatTypeId, endDate: IsNull() }, relations: { seatType: true } });
+    return this.getRepository().findOne({ where: { seatTypeId: Number(seatTypeId), endDate: IsNull() }, relations: { seatType: true } });
   }
 
   async delete(id: string): Promise<void> {

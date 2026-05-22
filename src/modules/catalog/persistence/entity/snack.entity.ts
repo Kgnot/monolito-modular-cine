@@ -1,16 +1,14 @@
 import {
   Column,
-  CreateDateColumn,
   Entity,
   Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
-  UpdateDateColumn,
 } from 'typeorm';
 import { SnackCategory } from './snackCategory.entity';
 
-@Entity('snacks')
+@Entity('snack')
 @Index('idx_snack_category_id', ['categoryId'])
 @Index('idx_snack_is_active', ['isActive'])
 export class Snack {
@@ -33,12 +31,9 @@ export class Snack {
   @JoinColumn({ name: 'category_id' })
   category: SnackCategory;
 
-  @Column({ name: 'category_id', type: 'uuid', nullable: false })
-  categoryId: string;
+  @Column({ name: 'category_id', type: 'int', nullable: false })
+  categoryId: number;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
