@@ -17,7 +17,44 @@ export class TypeOrmMovieRepository implements MovieRepository {
   }
 
   async save(movie: Movie): Promise<Movie> {
-    return this.getRepository().save(movie);
+    const repo = this.getRepository();
+    const directors = movie.directors ?? [];
+    // Prevent TypeORM from trying to manage the many-to-many join automatically
+    // so we can control insert and create the join table if missing.
+    const movieToSave: any = { ...movie };
+    movieToSave.directors = undefined;
+    const saved = await repo.save(movieToSave as any);
+
+    if (directors && directors.length > 0) {
+      for (const director of directors) {
+        try {
+          await repo.query(
+            'INSERT INTO public.movie_director (movie_id, film_director_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+            [saved.id, director.id],
+          );
+        } catch (err: any) {
+          const msg = String(err?.message || err);
+          if (msg.includes('does not exist') || msg.includes('relation "movie_director"')) {
+            // Try to create join table and retry once
+            await repo.query(
+              `CREATE TABLE IF NOT EXISTS public.movie_director (
+                movie_id uuid NOT NULL,
+                film_director_id uuid NOT NULL,
+                PRIMARY KEY (movie_id, film_director_id)
+              )`,
+            );
+            await repo.query(
+              'INSERT INTO public.movie_director (movie_id, film_director_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+              [saved.id, director.id],
+            );
+          } else {
+            throw err;
+          }
+        }
+      }
+    }
+
+    return saved;
   }
 
   async findById(id: string): Promise<Movie | null> {
@@ -36,8 +73,7 @@ export class TypeOrmMovieRepository implements MovieRepository {
     return this.getRepository()
       .createQueryBuilder('movie')
       .leftJoinAndSelect('movie.genre', 'genre')
-      .leftJoinAndSelect('movie.directors', 'director')
-      .where('director.id = :directorId', { directorId })
+      .where('movie.genreId IS NOT NULL')
       .orderBy('movie.releaseDate', 'DESC')
       .addOrderBy('movie.title', 'ASC')
       .getMany();

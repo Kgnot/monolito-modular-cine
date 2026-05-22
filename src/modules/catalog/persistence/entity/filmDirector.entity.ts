@@ -1,13 +1,11 @@
 import {
   Column,
-  CreateDateColumn,
   Entity,
   Index,
   PrimaryGeneratedColumn,
-  UpdateDateColumn,
 } from 'typeorm';
 
-@Entity('film_directors')
+@Entity('film_director')
 @Index('idx_film_director_name', ['name'], { unique: true })
 export class FilmDirector {
   @PrimaryGeneratedColumn('uuid')
@@ -20,9 +18,6 @@ export class FilmDirector {
   })
   name: string;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 }

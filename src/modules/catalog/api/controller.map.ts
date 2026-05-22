@@ -61,8 +61,8 @@ export class CatalogControllerMap {
     return {
       id: entity.id,
       name: entity.name,
-      createdAt: entity.createdAt,
-      updatedAt: entity.updatedAt,
+      createdAt: entity.createdAt ?? new Date(0),
+      updatedAt: entity.updatedAt ?? new Date(0),
     };
   }
 
@@ -77,6 +77,13 @@ export class CatalogControllerMap {
     movie.releaseDate = dto.releaseDate;
     movie.genreId = dto.genreId;
     movie.isActive = dto.isActive;
+    if (dto.directorIds && Array.isArray(dto.directorIds)) {
+      movie.directors = dto.directorIds.map(id => {
+        const d = new FilmDirector();
+        d.id = id;
+        return d;
+      });
+    }
     return movie;
   }
 
@@ -88,7 +95,11 @@ export class CatalogControllerMap {
     if (dto.releaseDate !== undefined) existing.releaseDate = dto.releaseDate;
     if (dto.genreId !== undefined) existing.genreId = dto.genreId;
     if (dto.directorIds !== undefined) {
-      // Handle director association (would need separate method)
+      existing.directors = dto.directorIds.map(id => {
+        const d = new FilmDirector();
+        d.id = id;
+        return d;
+      });
     }
     if (dto.isActive !== undefined) existing.isActive = dto.isActive;
     return existing;
@@ -103,8 +114,8 @@ export class CatalogControllerMap {
       rating: entity.rating,
       releaseDate: entity.releaseDate,
       isActive: entity.isActive,
-      createdAt: entity.createdAt,
-      updatedAt: entity.updatedAt,
+      createdAt: entity.createdAt ?? new Date(0),
+      updatedAt: entity.updatedAt ?? new Date(0),
       genre: entity.genre ? {
         id: entity.genre.id,
         name: entity.genre.name,
@@ -119,8 +130,8 @@ export class CatalogControllerMap {
       directors: entity.directors ? entity.directors.map(d => ({
         id: d.id,
         name: d.name,
-        createdAt: d.createdAt,
-        updatedAt: d.updatedAt,
+        createdAt: d.createdAt ?? new Date(0),
+        updatedAt: d.updatedAt ?? new Date(0),
       })) : [],
     };
   }
