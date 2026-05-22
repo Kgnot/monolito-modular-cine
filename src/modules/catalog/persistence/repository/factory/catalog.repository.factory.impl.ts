@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { GeoDatasourceService } from '../../../../../database/geo-datasource.service';
 import { CatalogRepositoryFactory } from './catalog.repository.factory';
 import { FilmDirectorRepository } from '../interface/filmDirector.repository.interface';
 import { GenreRepository } from '../interface/genre.repository.interface';
@@ -19,46 +20,72 @@ import { TypeOrmSnackRepository } from '../impl/typeormSnack.repository';
 
 @Injectable()
 export class CatalogRepositoryFactoryImpl implements CatalogRepositoryFactory {
+  private genreRepository: GenreRepository | null = null;
+  private filmDirectorRepository: FilmDirectorRepository | null = null;
+  private movieRepository: MovieRepository | null = null;
+  private snackCategoryRepository: SnackCategoryRepository | null = null;
+  private snackRepository: SnackRepository | null = null;
+  private snackPriceHistoryRepository: SnackPriceHistoryRepository | null = null;
+  private seatTypeRepository: SeatTypeRepository | null = null;
+  private seatTypePriceHistoryRepository: SeatTypePriceHistoryRepository | null = null;
+
   constructor(
-    private readonly typeOrmGenreRepository: TypeOrmGenreRepository,
-    private readonly typeOrmFilmDirectorRepository: TypeOrmFilmDirectorRepository,
-    private readonly typeOrmMovieRepository: TypeOrmMovieRepository,
-    private readonly typeOrmSnackCategoryRepository: TypeOrmSnackCategoryRepository,
-    private readonly typeOrmSnackRepository: TypeOrmSnackRepository,
-    private readonly typeOrmSnackPriceHistoryRepository: TypeOrmSnackPriceHistoryRepository,
-    private readonly typeOrmSeatTypeRepository: TypeOrmSeatTypeRepository,
-    private readonly typeOrmSeatTypePriceHistoryRepository: TypeOrmSeatTypePriceHistoryRepository,
+    private readonly geoDatasourceService: GeoDatasourceService,
   ) {}
 
   genre(): GenreRepository {
-    return this.typeOrmGenreRepository;
+    if (!this.genreRepository) {
+      this.genreRepository = new TypeOrmGenreRepository(this.geoDatasourceService);
+    }
+    return this.genreRepository;
   }
 
   filmDirector(): FilmDirectorRepository {
-    return this.typeOrmFilmDirectorRepository;
+    if (!this.filmDirectorRepository) {
+      this.filmDirectorRepository = new TypeOrmFilmDirectorRepository(this.geoDatasourceService);
+    }
+    return this.filmDirectorRepository;
   }
 
   movie(): MovieRepository {
-    return this.typeOrmMovieRepository;
+    if (!this.movieRepository) {
+      this.movieRepository = new TypeOrmMovieRepository(this.geoDatasourceService);
+    }
+    return this.movieRepository;
   }
 
   snackCategory(): SnackCategoryRepository {
-    return this.typeOrmSnackCategoryRepository;
+    if (!this.snackCategoryRepository) {
+      this.snackCategoryRepository = new TypeOrmSnackCategoryRepository(this.geoDatasourceService);
+    }
+    return this.snackCategoryRepository;
   }
 
   snack(): SnackRepository {
-    return this.typeOrmSnackRepository;
+    if (!this.snackRepository) {
+      this.snackRepository = new TypeOrmSnackRepository(this.geoDatasourceService);
+    }
+    return this.snackRepository;
   }
 
   snackPriceHistory(): SnackPriceHistoryRepository {
-    return this.typeOrmSnackPriceHistoryRepository;
+    if (!this.snackPriceHistoryRepository) {
+      this.snackPriceHistoryRepository = new TypeOrmSnackPriceHistoryRepository(this.geoDatasourceService);
+    }
+    return this.snackPriceHistoryRepository;
   }
 
   seatType(): SeatTypeRepository {
-    return this.typeOrmSeatTypeRepository;
+    if (!this.seatTypeRepository) {
+      this.seatTypeRepository = new TypeOrmSeatTypeRepository(this.geoDatasourceService);
+    }
+    return this.seatTypeRepository;
   }
 
   seatTypePriceHistory(): SeatTypePriceHistoryRepository {
-    return this.typeOrmSeatTypePriceHistoryRepository;
+    if (!this.seatTypePriceHistoryRepository) {
+      this.seatTypePriceHistoryRepository = new TypeOrmSeatTypePriceHistoryRepository(this.geoDatasourceService);
+    }
+    return this.seatTypePriceHistoryRepository;
   }
 }

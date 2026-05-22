@@ -1,33 +1,38 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { GeoDatasourceService } from '../../../../../database/geo-datasource.service';
 import { SnackCategory } from '../../entity/snackCategory.entity';
 import { SnackCategoryRepository } from '../interface/snackCategory.repository.interface';
+import { City } from '../../../../../database/region';
 
 @Injectable()
 export class TypeOrmSnackCategoryRepository implements SnackCategoryRepository {
+  private readonly city: City = City.CENTRAL; // TODO: Make city context aware
+
   constructor(
-    @InjectRepository(SnackCategory)
-    private readonly repository: Repository<SnackCategory>,
+    private readonly geoDatasourceService: GeoDatasourceService,
   ) {}
 
+  private getRepository() {
+    return this.geoDatasourceService.getRepository(SnackCategory, this.city);
+  }
+
   async save(snackCategory: SnackCategory): Promise<SnackCategory> {
-    return this.repository.save(snackCategory);
+    return this.getRepository().save(snackCategory);
   }
 
   async findById(id: string): Promise<SnackCategory | null> {
-    return this.repository.findOne({ where: { id } });
+    return this.getRepository().findOne({ where: { id } });
   }
 
   async findByName(name: string): Promise<SnackCategory | null> {
-    return this.repository.findOne({ where: { name } });
+    return this.getRepository().findOne({ where: { name } });
   }
 
   async findAll(): Promise<SnackCategory[]> {
-    return this.repository.find({ order: { name: 'ASC' } });
+    return this.getRepository().find({ order: { name: 'ASC' } });
   }
 
   async delete(id: string): Promise<void> {
-    await this.repository.delete(id);
+    await this.getRepository().delete(id);
   }
 }

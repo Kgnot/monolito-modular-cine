@@ -1,33 +1,38 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { GeoDatasourceService } from '../../../../../database/geo-datasource.service';
 import { SeatType } from '../../entity/seatType.entity';
 import { SeatTypeRepository } from '../interface/seatType.repository.interface';
+import { City } from '../../../../../database/region';
 
 @Injectable()
 export class TypeOrmSeatTypeRepository implements SeatTypeRepository {
+  private readonly city: City = City.CENTRAL; // TODO: Make city context aware
+
   constructor(
-    @InjectRepository(SeatType)
-    private readonly repository: Repository<SeatType>,
+    private readonly geoDatasourceService: GeoDatasourceService,
   ) {}
 
+  private getRepository() {
+    return this.geoDatasourceService.getRepository(SeatType, this.city);
+  }
+
   async save(seatType: SeatType): Promise<SeatType> {
-    return this.repository.save(seatType);
+    return this.getRepository().save(seatType);
   }
 
   async findById(id: string): Promise<SeatType | null> {
-    return this.repository.findOne({ where: { id } });
+    return this.getRepository().findOne({ where: { id } });
   }
 
   async findByName(name: string): Promise<SeatType | null> {
-    return this.repository.findOne({ where: { name } });
+    return this.getRepository().findOne({ where: { name } });
   }
 
   async findAll(): Promise<SeatType[]> {
-    return this.repository.find({ order: { name: 'ASC' } });
+    return this.getRepository().find({ order: { name: 'ASC' } });
   }
 
   async delete(id: string): Promise<void> {
-    await this.repository.delete(id);
+    await this.getRepository().delete(id);
   }
 }
