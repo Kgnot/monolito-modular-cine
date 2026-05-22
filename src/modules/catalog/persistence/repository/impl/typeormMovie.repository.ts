@@ -18,33 +18,31 @@ export class TypeOrmMovieRepository implements MovieRepository {
 
   async save(movie: Movie): Promise<Movie> {
     const repo = this.getRepository();
-    // `movie.directors` can be undefined (caller didn't provide), an array with items,
-    // or an empty array (caller provided empty to clear associations). Keep the
-    // original value so we can detect the difference.
     const directorsProvided = movie.directors;
-    // Save movie without directors so TypeORM doesn't try to manage the join table.
     const movieToSave: any = { ...movie };
     movieToSave.directors = undefined;
-    const saved = await repo.save(movieToSave as any);
 
-    // Ensure join table exists and synchronize associations to match `directors`.
-    const ensureJoinTable = async () => {
-      try {
-        await repo.query(`SELECT 1 FROM public.movie_director LIMIT 1`);
-      } catch (err: any) {
-        await repo.query(`CREATE TABLE IF NOT EXISTS public.movie_director (
-          movie_id uuid NOT NULL,
-          film_director_id uuid NOT NULL,
-          PRIMARY KEY (movie_id, film_director_id)
-        )`);
+    let saved: Movie;
+
+    // Use a transaction so movie save and join-table synchronization are atomic.
+    await repo.manager.transaction(async manager => {
+      const movieRepo = manager.getRepository(Movie);
+      saved = await movieRepo.save(movieToSave as any);
+
+      if (directorsProvided === undefined) {
+        return;
       }
-    };
 
-    if (directorsProvided !== undefined) {
-      // Caller provided director associations (could be empty array to clear).
-      await ensureJoinTable();
+      // If the join table doesn't exist, skip synchronization instead of creating it.
+      try {
+        await manager.query('SELECT 1 FROM public.movie_director LIMIT 1');
+      } catch (err) {
+        // Table missing or inaccessible; avoid modifying DB schema here.
+        return;
+      }
+
       // Read existing linked director ids
-      const existingRows: Array<{ film_director_id: string }> = await repo.query(
+      const existingRows: Array<{ film_director_id: string }> = await manager.query(
         'SELECT film_director_id FROM public.movie_director WHERE movie_id = $1',
         [saved.id],
       );
@@ -54,21 +52,23 @@ export class TypeOrmMovieRepository implements MovieRepository {
       // Insert missing
       for (const id of desiredIds) {
         if (!existingIds.has(id)) {
-          await repo.query(
+          await manager.query(
             'INSERT INTO public.movie_director (movie_id, film_director_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
             [saved.id, id],
           );
         }
       }
 
-      // Delete removed (if desiredIds is empty this will delete all)
+      // Delete removed
       for (const id of existingIds) {
         if (!desiredIds.has(id)) {
-          await repo.query('DELETE FROM public.movie_director WHERE movie_id = $1 AND film_director_id = $2', [saved.id, id]);
+          await manager.query('DELETE FROM public.movie_director WHERE movie_id = $1 AND film_director_id = $2', [saved.id, id]);
         }
       }
-    }
+    });
 
+    // `saved` is assigned inside transaction
+    // @ts-ignore - TypeScript may think saved is possibly undefined, but transaction always sets it.
     return saved;
   }
 
