@@ -1,16 +1,14 @@
 import {
   Column,
-  CreateDateColumn,
   Entity,
   Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
-  UpdateDateColumn,
 } from 'typeorm';
 import { Snack } from './snack.entity';
 
-@Entity('snack_price_histories')
+@Entity('snack_price_history')
 @Index('idx_snack_price_history_snack_id', ['snackId'])
 @Index('idx_snack_price_history_dates', ['startDate', 'endDate'])
 export class SnackPriceHistory {
@@ -20,10 +18,10 @@ export class SnackPriceHistory {
   @Column({ type: 'numeric', precision: 10, scale: 2, nullable: false })
   price: string;
 
-  @Column({ name: 'start_date', type: 'date', nullable: false })
+  @Column({ name: 'start_date', type: 'timestamp', nullable: false })
   startDate: Date;
 
-  @Column({ name: 'end_date', type: 'date', nullable: true })
+  @Column({ name: 'end_date', type: 'timestamp', nullable: true })
   endDate: Date | null;
 
   @ManyToOne(() => Snack, { nullable: false, onDelete: 'CASCADE' })
@@ -33,9 +31,6 @@ export class SnackPriceHistory {
   @Column({ name: 'snack_id', type: 'uuid', nullable: false })
   snackId: string;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 }

@@ -233,13 +233,16 @@ export class CatalogService {
     }
 
     if (dto.directorIds !== undefined) {
-      if (!Array.isArray(dto.directorIds) || dto.directorIds.length === 0) {
-        throw new BadRequestException('directorIds must contain at least one director');
+      if (!Array.isArray(dto.directorIds)) {
+        throw new BadRequestException('directorIds must be an array');
       }
-      for (const directorId of dto.directorIds) {
-        const director = await this.filmDirectorRepository.findById(directorId);
-        if (!director) {
-          throw new NotFoundException(`Film director with id ${directorId} not found`);
+      // Allow empty array for update (clears associations). If non-empty, validate ids.
+      if (dto.directorIds.length > 0) {
+        for (const directorId of dto.directorIds) {
+          const director = await this.filmDirectorRepository.findById(directorId);
+          if (!director) {
+            throw new NotFoundException(`Film director with id ${directorId} not found`);
+          }
         }
       }
     }
@@ -301,7 +304,7 @@ export class CatalogService {
 
     const name = this.requireText(dto.name, 'snack category name');
     const existingByName = await this.snackCategoryRepository.findByName(name);
-    if (existingByName && existingByName.id !== id) {
+    if (existingByName && String(existingByName.id) !== String(id)) {
       throw new ConflictException(`Snack category '${name}' already exists`);
     }
 
@@ -426,7 +429,7 @@ export class CatalogService {
     const name = this.requireText(dto.name, 'seat type name');
     this.requirePositiveDecimal(dto.price, 'seat type price');
     const existingByName = await this.seatTypeRepository.findByName(name);
-    if (existingByName && existingByName.id !== id) {
+    if (existingByName && String(existingByName.id) !== String(id)) {
       throw new ConflictException(`Seat type '${name}' already exists`);
     }
 

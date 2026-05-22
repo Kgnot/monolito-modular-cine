@@ -146,10 +146,10 @@ export class CatalogControllerMap {
 
   snackCategoryEntityToResponseDto(entity: SnackCategory): SnackCategoryResponseDto {
     return {
-      id: entity.id,
+      id: String(entity.id),
       name: entity.name,
-      createdAt: entity.createdAt,
-      updatedAt: entity.updatedAt,
+      createdAt: entity.createdAt ?? new Date(0),
+      updatedAt: entity.updatedAt ?? new Date(0),
     };
   }
 
@@ -160,7 +160,7 @@ export class CatalogControllerMap {
     snack.name = dto.name;
     snack.description = dto.description;
     snack.basePrice = dto.basePrice;
-    snack.categoryId = dto.categoryId;
+    snack.categoryId = Number(dto.categoryId);
     snack.isActive = dto.isActive;
     return snack;
   }
@@ -169,7 +169,7 @@ export class CatalogControllerMap {
     if (dto.name !== undefined) existing.name = dto.name;
     if (dto.description !== undefined) existing.description = dto.description;
     if (dto.basePrice !== undefined) existing.basePrice = dto.basePrice;
-    if (dto.categoryId !== undefined) existing.categoryId = dto.categoryId;
+    if (dto.categoryId !== undefined) existing.categoryId = Number(dto.categoryId);
     if (dto.isActive !== undefined) existing.isActive = dto.isActive;
     return existing;
   }
@@ -181,13 +181,13 @@ export class CatalogControllerMap {
       description: entity.description,
       basePrice: entity.basePrice,
       isActive: entity.isActive,
-      createdAt: entity.createdAt,
-      updatedAt: entity.updatedAt,
+      createdAt: entity.createdAt ?? new Date(0),
+      updatedAt: entity.updatedAt ?? new Date(0),
       category: entity.category ? {
-        id: entity.category.id,
+        id: String(entity.category.id),
         name: entity.category.name,
-        createdAt: entity.category.createdAt,
-        updatedAt: entity.category.updatedAt,
+        createdAt: entity.category.createdAt ?? new Date(0),
+        updatedAt: entity.category.updatedAt ?? new Date(0),
       } : {
         id: '',
         name: '',
@@ -214,8 +214,8 @@ export class CatalogControllerMap {
       price: entity.price,
       startDate: entity.startDate,
       endDate: entity.endDate,
-      createdAt: entity.createdAt,
-      updatedAt: entity.updatedAt,
+      createdAt: entity.createdAt ?? new Date(0),
+      updatedAt: entity.updatedAt ?? new Date(0),
     };
   }
 
@@ -230,11 +230,11 @@ export class CatalogControllerMap {
 
   seatTypeEntityToResponseDto(entity: SeatType): SeatTypeResponseDto {
     return {
-      id: entity.id,
+      id: String(entity.id),
       name: entity.name,
       price: entity.price,
-      createdAt: entity.createdAt,
-      updatedAt: entity.updatedAt,
+      createdAt: entity.createdAt ?? new Date(0),
+      updatedAt: entity.updatedAt ?? new Date(0),
     };
   }
 
@@ -242,7 +242,7 @@ export class CatalogControllerMap {
 
   createSeatTypePriceHistoryDtoToEntity(dto: CreateSeatTypePriceHistoryDto): SeatTypePriceHistory {
     const history = new SeatTypePriceHistory();
-    history.seatTypeId = dto.seatTypeId;
+    history.seatTypeId = Number(dto.seatTypeId);
     history.price = dto.price;
     history.startDate = dto.startDate;
     history.endDate = dto.endDate;
@@ -255,8 +255,8 @@ export class CatalogControllerMap {
       price: entity.price,
       startDate: entity.startDate,
       endDate: entity.endDate,
-      createdAt: entity.createdAt,
-      updatedAt: entity.updatedAt,
+      createdAt: entity.createdAt ?? new Date(0),
+      updatedAt: entity.updatedAt ?? new Date(0),
     };
   }
 }
