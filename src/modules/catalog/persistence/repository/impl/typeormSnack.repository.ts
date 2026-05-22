@@ -1,37 +1,42 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { GeoDatasourceService } from '../../../../../database/geo-datasource.service';
 import { Snack } from '../../entity/snack.entity';
 import { SnackRepository } from '../interface/snack.repository.interface';
+import { City } from '../../../../../database/region';
 
 @Injectable()
 export class TypeOrmSnackRepository implements SnackRepository {
+  private readonly city: City = City.CENTRAL; // TODO: Make city context aware
+
   constructor(
-    @InjectRepository(Snack)
-    private readonly repository: Repository<Snack>,
+    private readonly geoDatasourceService: GeoDatasourceService,
   ) {}
 
+  private getRepository() {
+    return this.geoDatasourceService.getRepository(Snack, this.city);
+  }
+
   async save(snack: Snack): Promise<Snack> {
-    return this.repository.save(snack);
+    return this.getRepository().save(snack);
   }
 
   async findById(id: string): Promise<Snack | null> {
-    return this.repository.findOne({ where: { id }, relations: { category: true } });
+    return this.getRepository().findOne({ where: { id }, relations: { category: true } });
   }
 
   async findByName(name: string): Promise<Snack | null> {
-    return this.repository.findOne({ where: { name }, relations: { category: true } });
+    return this.getRepository().findOne({ where: { name }, relations: { category: true } });
   }
 
   async findAll(): Promise<Snack[]> {
-    return this.repository.find({ relations: { category: true }, order: { name: 'ASC' } });
+    return this.getRepository().find({ relations: { category: true }, order: { name: 'ASC' } });
   }
 
   async findByCategoryId(categoryId: string): Promise<Snack[]> {
-    return this.repository.find({ where: { categoryId }, relations: { category: true }, order: { name: 'ASC' } });
+    return this.getRepository().find({ where: { categoryId }, relations: { category: true }, order: { name: 'ASC' } });
   }
 
   async delete(id: string): Promise<void> {
-    await this.repository.delete(id);
+    await this.getRepository().delete(id);
   }
 }

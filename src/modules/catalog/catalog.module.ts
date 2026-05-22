@@ -1,5 +1,4 @@
 import { Module } from "@nestjs/common";
-import { TypeOrmModule } from '@nestjs/typeorm';
 import {
     FilmDirector,
     Genre,
@@ -39,10 +38,11 @@ import {
 } from './controller';
 import { CatalogService } from './service';
 import { CatalogControllerMap } from './api';
+import { DatabaseModule } from '../../database/database.module';
 
 @Module({
     imports: [
-        TypeOrmModule.forFeature([
+        DatabaseModule.forFeature([
             Genre,
             FilmDirector,
             Movie,
