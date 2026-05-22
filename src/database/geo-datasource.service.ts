@@ -20,6 +20,7 @@ export class GeoDatasourceService implements OnModuleInit {
 
     async onModuleInit() {
         for (const city of Object.values(City)) {
+            const isLocal = (this.configService.get<string>('APP_ENV') || this.configService.get<string>('NODE_ENV')) === 'local' || (this.configService.get<string>('NODE_ENV') || '').includes('dev');
             const ds = new DataSource({
                 type: "postgres",
                 host: this.configService.get<string>(`DB_HOST_${city.toUpperCase()}`),
@@ -28,7 +29,8 @@ export class GeoDatasourceService implements OnModuleInit {
                 password: this.configService.get<string>(`DB_PASSWORD_${city.toUpperCase()}`),
                 database: this.configService.get<string>(`DB_NAME_${city.toUpperCase()}`),
                 entities: this.entities,
-                ssl: { rejectUnauthorized: false }
+                synchronize: isLocal,
+                ssl: isLocal ? false : { rejectUnauthorized: false }
             });
             await ds.initialize();
             this.dataSources.set(city, ds);
