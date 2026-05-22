@@ -7,7 +7,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-@Entity('genres')
+@Entity('genre')
 @Index('idx_genre_name', ['name'], { unique: true })
 export class Genre {
   @PrimaryGeneratedColumn('uuid')
