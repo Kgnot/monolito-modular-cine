@@ -1,7 +1,7 @@
 import { Show } from '../entities/Show';
 
 export interface ShowRepository {
-  save(show: Show, city: string): Promise<void>;
-  findById(id: string, city: string): Promise<Show | null>;
+  save(show: Show, city: string, queryRunner?: any): Promise<void>;
+  findById(id: string, city: string, queryRunner?: any): Promise<Show | null>;
   findConflictingShows(auditoriumId: string, startTime: Date, endTime: Date, city: string): Promise<Show[]>;
 }

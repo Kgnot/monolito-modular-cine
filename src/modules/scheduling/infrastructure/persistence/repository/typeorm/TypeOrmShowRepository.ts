@@ -4,19 +4,21 @@ import { GeoDatasourceService } from '../../../../../../src/database/geo-datasou
 import { City } from '../../../../../../src/database/region';
 import { Show } from '../../../entity/show.entity';
 import { ShowSeat } from '../../../entity/showSeat.entity';
-import { Repository } from 'typeorm';
 
 export class TypeOrmShowRepository implements ShowRepository {
   constructor(private readonly geoDatasource: GeoDatasourceService) {}
 
-  private repo(city: City): Repository<Show> {
-    return this.geoDatasource.getRepository(Show, city as City);
+  private repo(city: City, queryRunner?: any) {
+    return this.geoDatasource.getRepository(Show, city as City, queryRunner);
   }
 
-  async save(domain: DomainShow, city: string): Promise<void> {
+  private seatRepo(city: City, queryRunner?: any) {
+    return this.geoDatasource.getRepository(ShowSeat, city as City, queryRunner);
+  }
+
+  async save(domain: DomainShow, city: string, queryRunner?: any): Promise<void> {
     const dsCity = city as City;
-    const repo = this.repo(dsCity);
-    // map domain to orm
+    const repo = this.repo(dsCity, queryRunner);
     const orm = repo.create({
       id: domain.id,
       movieId: domain.movieId,
@@ -27,13 +29,17 @@ export class TypeOrmShowRepository implements ShowRepository {
       startTime: domain.startTime,
       endTime: domain.endTime,
     } as any);
-    await repo.save(orm);
 
-    // seats: upsert individual seats
+    if (queryRunner) {
+      await queryRunner.manager.save(orm);
+    } else {
+      await repo.save(orm);
+    }
+
     if (domain.seats && domain.seats.length) {
-      const seatRepo = this.geoDatasource.getRepository(ShowSeat, dsCity);
+      const sRepo = this.seatRepo(dsCity, queryRunner);
       for (const s of domain.seats) {
-        const seatOrm = seatRepo.create({
+        const seatOrm = sRepo.create({
           id: s.id,
           showId: s.showId,
           seatLabel: s.seatLabel,
@@ -42,17 +48,43 @@ export class TypeOrmShowRepository implements ShowRepository {
           orderId: s.orderId,
           holdUntil: s.holdUntil,
         } as any);
-        await seatRepo.save(seatOrm);
+        if (queryRunner) {
+          await queryRunner.manager.save(seatOrm);
+        } else {
+          await sRepo.save(seatOrm);
+        }
       }
     }
   }
 
-  async findById(id: string, city: string): Promise<DomainShow | null> {
+  async findById(id: string, city: string, queryRunner?: any): Promise<DomainShow | null> {
     const dsCity = city as City;
-    const repo = this.repo(dsCity);
-    const orm = await repo.findOne({ where: { id }, relations: ['seats'] });
+    const repo = this.repo(dsCity, queryRunner);
+
+    let orm: any | undefined;
+    if (queryRunner) {
+      orm = await repo.createQueryBuilder('s')
+        .where('s.id = :id', { id })
+        .setLock('pessimistic_write')
+        .getOne();
+    } else {
+      orm = await repo.findOne({ where: { id }, relations: ['seats'] });
+    }
+
     if (!orm) return null;
-    const seats = (orm.seats || []).map(s => ({
+
+    let seats: any[] = [];
+    if (queryRunner) {
+      const sRepo = this.seatRepo(dsCity, queryRunner);
+      seats = await sRepo.createQueryBuilder('ss')
+        .where('ss.show_id = :id', { id })
+        .setLock('pessimistic_write')
+        .getMany();
+    } else {
+      seats = orm.seats || [];
+    }
+
+    const mappedSeats = (seats || []).map(s => ({
       id: s.id,
       showId: s.showId,
       seatLabel: s.seatLabel,
@@ -61,7 +93,8 @@ export class TypeOrmShowRepository implements ShowRepository {
       orderId: s.orderId,
       holdUntil: s.holdUntil,
     }));
-    return new DomainShow(orm.id, orm.movieId, orm.formatId, orm.languageId, orm.auditoriumId, orm.auditoriumName, orm.startTime, orm.endTime, seats as any);
+
+    return new DomainShow(orm.id, orm.movieId, orm.formatId, orm.languageId, orm.auditoriumId, orm.auditoriumName, orm.startTime, orm.endTime, mappedSeats as any);
   }
 
   async findConflictingShows(auditoriumId: string, startTime: Date, endTime: Date, city: string): Promise<DomainShow[]> {
