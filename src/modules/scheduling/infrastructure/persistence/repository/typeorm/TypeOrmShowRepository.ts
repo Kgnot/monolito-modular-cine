@@ -25,9 +25,9 @@ export class TypeOrmShowRepository implements ShowRepository {
       formatId: domain.formatId,
       languageId: domain.languageId,
       auditoriumId: domain.auditoriumId,
-      auditoriumName: domain.auditoriumName,
       startTime: domain.startTime,
-      endTime: domain.endTime,
+      durationMin: domain.durationMin,
+      basePrice: domain.basePrice,
     } as any);
 
     if (queryRunner) {
@@ -42,11 +42,10 @@ export class TypeOrmShowRepository implements ShowRepository {
         const seatOrm = sRepo.create({
           id: s.id,
           showId: s.showId,
-          seatLabel: s.seatLabel,
+          seatId: s.seatId,
           statusId: s.statusId,
-          price: s.price,
-          orderId: s.orderId,
-          holdUntil: s.holdUntil,
+          reservedUntil: s.reservedUntil,
+          customerId: s.customerId,
         } as any);
         if (queryRunner) {
           await queryRunner.manager.save(seatOrm);
@@ -87,23 +86,23 @@ export class TypeOrmShowRepository implements ShowRepository {
     const mappedSeats = (seats || []).map(s => ({
       id: s.id,
       showId: s.showId,
-      seatLabel: s.seatLabel,
+      seatId: s.seatId,
       statusId: s.statusId,
-      price: s.price,
-      orderId: s.orderId,
-      holdUntil: s.holdUntil,
+      reservedUntil: s.reservedUntil,
+      customerId: s.customerId,
     }));
 
-    return new DomainShow(orm.id, orm.movieId, orm.formatId, orm.languageId, orm.auditoriumId, orm.auditoriumName, orm.startTime, orm.endTime, mappedSeats as any);
+    return new DomainShow(orm.id, orm.movieId, orm.formatId, orm.languageId, orm.auditoriumId, orm.startTime, orm.durationMin, orm.basePrice, mappedSeats as any);
   }
 
-  async findConflictingShows(auditoriumId: string, startTime: Date, endTime: Date, city: string): Promise<DomainShow[]> {
+  async findConflictingShows(auditoriumId: string, startTime: Date, durationMin: number, city: string): Promise<DomainShow[]> {
     const dsCity = city as City;
     const repo = this.repo(dsCity);
     const results = await repo.createQueryBuilder('s')
       .where('s.auditorium_id = :auditoriumId', { auditoriumId })
-      .andWhere('NOT (s.end_time <= :startTime OR s.start_time >= :endTime)', { startTime, endTime })
+      .andWhere('s.start_time < (:startTime + make_interval(mins => :durationMin))', { startTime, durationMin })
+      .andWhere('(:startTime < (s.start_time + make_interval(mins => COALESCE(s.duration_min, 0))))', { startTime })
       .getMany();
-    return results.map(r => new DomainShow(r.id, r.movieId, r.formatId, r.languageId, r.auditoriumId, r.auditoriumName, r.startTime, r.endTime, []));
+    return results.map(r => new DomainShow(r.id, r.movieId, r.formatId, r.languageId, r.auditoriumId, r.startTime, r.durationMin, r.basePrice, []));
   }
 }

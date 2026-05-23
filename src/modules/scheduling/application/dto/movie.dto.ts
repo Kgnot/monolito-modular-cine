@@ -63,8 +63,8 @@ export class UpdateMovieDto {
 
 export class MovieResponseDto {
   id: string;
-  title: string;
-  durationMin: number;
+  title: string | null;
+  durationMin: number | null;
   rating: string | null;
   genre: string | null;
   synopsis: string | null;

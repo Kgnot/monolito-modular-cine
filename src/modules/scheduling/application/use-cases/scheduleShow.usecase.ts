@@ -3,20 +3,22 @@ import { SeatAllocationService } from '../../domain/services/SeatAllocationServi
 import { requestToDomain } from '../mappers/show.app.mapper';
 import { ScheduleShowRequestDto } from '../dto/scheduleShow.request';
 import { v4 as uuidv4 } from 'uuid';
+import { ScheduleShowResponseDto } from '../dto/scheduleShow.response';
 
 @Injectable()
 export class ScheduleShowUseCase {
   constructor(private readonly seatService: SeatAllocationService) {}
 
-  async execute(city: string, dto: ScheduleShowRequestDto) {
+  async execute(city: string, dto: ScheduleShowRequestDto): Promise<ScheduleShowResponseDto> {
     const domain = requestToDomain(dto);
     domain.id = uuidv4();
     // assign seat showId and ids if missing
     domain.seats.forEach(s => {
       if (!s.id) s.id = uuidv4();
       s.showId = domain.id;
+      s.statusId = 1;
     });
     await this.seatService.scheduleShow(city, domain);
-    return { id: domain.id, movieId: domain.movieId, auditoriumId: domain.auditoriumId, startTime: domain.startTime.toISOString(), endTime: domain.endTime.toISOString() };
+    return { id: domain.id, movieId: domain.movieId, auditoriumId: domain.auditoriumId, startTime: domain.startTime.toISOString(), durationMin: domain.durationMin, basePrice: domain.basePrice };
   }
 }

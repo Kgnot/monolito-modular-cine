@@ -2,14 +2,13 @@ export class ShowSeat {
   constructor(
     public id: string,
     public showId: string,
-    public seatLabel: string,
-    public statusId: string,
-    public price: string | null = null,
-    public orderId: string | null = null,
-    public holdUntil: Date | null = null,
+    public seatId: string,
+    public statusId: number,
+    public reservedUntil: Date | null = null,
+    public customerId: string | null = null,
   ) {}
 
   isAvailable(): boolean {
-    return !this.orderId && !this.holdUntil;
+    return this.statusId === 1;
   }
 }

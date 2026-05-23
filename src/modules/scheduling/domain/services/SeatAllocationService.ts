@@ -5,68 +5,80 @@ import { City } from '../../../../database/region';
 import { TypeOrmUnitOfWork } from '../../infrastructure/persistence/unit-of-work/TypeOrmUnitOfWork';
 import { GeoDatasourceService } from '../../../../database/geo-datasource.service';
 import { SHOW_REPOSITORY } from '../../persistence/repository/tokens';
+import { ShowSeatStatusRepository } from '../repositories/ShowSeatStatusRepository';
+import { SHOW_SEAT_STATUS_REPOSITORY } from '../../persistence/repository/tokens';
 
 @Injectable()
 export class SeatAllocationService {
   constructor(
     @Inject(SHOW_REPOSITORY) private readonly showRepository: ShowRepository,
+    @Inject(SHOW_SEAT_STATUS_REPOSITORY) private readonly showSeatStatusRepository: ShowSeatStatusRepository,
     private readonly geoDatasource: GeoDatasourceService,
   ) {}
 
   async scheduleShow(city: string, show: Show): Promise<void> {
-    // validate times and conflicts
-    show.validateTimes();
-    const conflicts = await this.showRepository.findConflictingShows(show.auditoriumId, show.startTime, show.endTime, city);
+    show.validateSchedule();
+    const conflicts = await this.showRepository.findConflictingShows(show.auditoriumId, show.startTime, show.durationMin, city);
     if (conflicts && conflicts.length) throw new Error('Conflicting shows in auditorium');
 
-    // save show (no transaction needed for simple create)
+    const available = await this.showSeatStatusRepository.findByCode('AVAILABLE', city);
+    if (!available) throw new Error('AVAILABLE seat status not found');
+    show.seats.forEach(seat => {
+      seat.statusId = available.id;
+      seat.showId = show.id;
+    });
+
     await this.showRepository.save(show, city);
   }
 
-  async holdSeat(city: string, showId: string, seatLabel: string, ttlSeconds = 600): Promise<{ seatId: string; holdUntil: Date | null }> {
-    // simple implementation: load show, find seat, set holdUntil and save
+  async holdSeat(city: string, showId: string, seatId: string, customerId: string, ttlSeconds = 600): Promise<{ seatId: string; reservedUntil: Date | null }> {
     const show = await this.showRepository.findById(showId, city);
     if (!show) throw new Error('Show not found');
-    const seat = show.seats.find(s => s.seatLabel === seatLabel);
+    const seat = show.seats.find(s => s.seatId === seatId);
     if (!seat) throw new Error('Seat not found');
-    // check availability
-    if (seat.orderId) throw new Error('Seat already sold');
+    if (seat.statusId !== 1) throw new Error('Seat is not available');
     const now = new Date();
-    seat.holdUntil = new Date(now.getTime() + ttlSeconds * 1000);
+    seat.reservedUntil = new Date(now.getTime() + ttlSeconds * 1000);
+    seat.customerId = customerId;
+    const held = await this.showSeatStatusRepository.findByCode('HELD', city);
+    if (!held) throw new Error('HELD seat status not found');
+    seat.statusId = held.id;
 
-    // use UoW to persist with row-level locking
     const uow = new TypeOrmUnitOfWork(this.geoDatasource, city as City);
     await uow.start();
     try {
-      // reload show with locks to avoid race
       const qr = uow.getQueryRunner();
       const lockedShow = await this.showRepository.findById(show.id, city, qr);
       if (!lockedShow) throw new Error('Show disappeared');
-      const lockedSeat = lockedShow.seats.find(s => s.seatLabel === seatLabel) as any;
+      const lockedSeat = lockedShow.seats.find(s => s.seatId === seatId) as any;
       if (!lockedSeat) throw new Error('Seat not found after lock');
-      if (lockedSeat.orderId) throw new Error('Seat already sold');
-      lockedSeat.holdUntil = seat.holdUntil;
+      if (lockedSeat.statusId !== 1) throw new Error('Seat is not available');
+      lockedSeat.reservedUntil = seat.reservedUntil;
+      lockedSeat.customerId = customerId;
+      lockedSeat.statusId = held.id;
       await this.showRepository.save(lockedShow, city, qr);
       await uow.commit();
-      return { seatId: lockedSeat.id, holdUntil: lockedSeat.holdUntil };
+      return { seatId: lockedSeat.id, reservedUntil: lockedSeat.reservedUntil };
     } catch (err) {
       await uow.rollback();
       throw err;
     }
   }
 
-  async confirmSeat(city: string, showId: string, seatLabel: string, orderId: string): Promise<void> {
+  async confirmSeat(city: string, showId: string, seatId: string, customerId: string): Promise<void> {
     const uow = new TypeOrmUnitOfWork(this.geoDatasource, city as City);
     await uow.start();
     try {
       const qr = uow.getQueryRunner();
       const lockedShow = await this.showRepository.findById(showId, city, qr);
       if (!lockedShow) throw new Error('Show not found');
-      const seat = lockedShow.seats.find(s => s.seatLabel === seatLabel) as any;
+      const seat = lockedShow.seats.find(s => s.seatId === seatId) as any;
       if (!seat) throw new Error('Seat not found');
-      if (seat.orderId) throw new Error('Seat already sold');
-      seat.orderId = orderId;
-      seat.holdUntil = null;
+      if (seat.customerId !== customerId) throw new Error('Seat does not belong to this customer');
+      const sold = await this.showSeatStatusRepository.findByCode('SOLD', city);
+      if (!sold) throw new Error('SOLD seat status not found');
+      seat.reservedUntil = null;
+      seat.statusId = sold.id;
       await this.showRepository.save(lockedShow, city, qr);
       await uow.commit();
     } catch (err) {

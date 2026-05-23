@@ -1,13 +1,12 @@
-import { IsNotEmpty, IsString, IsUUID } from 'class-validator';
+import { IsUUID } from 'class-validator';
 
 export class ConfirmSeatRequestDto {
   @IsUUID()
   showId: string;
 
-  @IsNotEmpty()
-  @IsString()
-  seatLabel: string;
+  @IsUUID()
+  seatId: string;
 
   @IsUUID()
-  orderId: string;
+  customerId: string;
 }

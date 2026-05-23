@@ -3,5 +3,6 @@ export class ScheduleShowResponseDto {
   movieId: string;
   auditoriumId: string;
   startTime: string;
-  endTime: string;
+  durationMin: number;
+  basePrice: string | null;
 }
