@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Param, Inject } from '@nestjs/common';
+import { Controller, Post, Body, Param, Inject, UsePipes, ValidationPipe } from '@nestjs/common';
 import { SchedulingApi } from '../api/scheduling.api';
 import { SCHEDULING_API } from '../persistence/repository/tokens';
 import { ScheduleShowRequestDto } from '../application/dto/scheduleShow.request';
@@ -6,6 +6,7 @@ import { HoldSeatRequestDto } from '../application/dto/holdSeat.request';
 import { ConfirmSeatRequestDto } from '../application/dto/confirmSeat.request';
 
 @Controller('scheduling/:city')
+@UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
 export class SchedulingController {
   constructor(@Inject(SCHEDULING_API) private readonly api: SchedulingApi) {}
 
