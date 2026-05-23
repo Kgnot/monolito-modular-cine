@@ -1,6 +1,13 @@
 import { Movie } from '../../persistence/entity/movie.entity';
 import { CreateMovieDto, MovieResponseDto, UpdateMovieDto } from '../dto/movie.dto';
 
+const toIsoDate = (value: string | Date | null): string | null => {
+  if (!value) return null;
+  if (value instanceof Date) return value.toISOString();
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+};
+
 export const toMovieResponse = (movie: Movie): MovieResponseDto => ({
   id: movie.id,
   title: movie.title,
@@ -8,7 +15,7 @@ export const toMovieResponse = (movie: Movie): MovieResponseDto => ({
   rating: movie.rating,
   genre: movie.genre,
   synopsis: movie.synopsis,
-  releaseDate: movie.releaseDate ? movie.releaseDate.toISOString() : null,
+  releaseDate: toIsoDate(movie.releaseDate),
   directors: movie.directors,
 });
 
