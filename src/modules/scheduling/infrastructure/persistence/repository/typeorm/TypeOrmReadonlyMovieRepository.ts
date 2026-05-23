@@ -15,4 +15,22 @@ export class TypeOrmReadonlyMovieRepository implements ReadonlyMovieRepository {
     const repo = this.repo(dsCity);
     return repo.findOne({ where: { id } });
   }
+
+  async findAll(city: string): Promise<Movie[]> {
+    const dsCity = city as City;
+    const repo = this.repo(dsCity);
+    return repo.find();
+  }
+
+  async save(movie: Movie, city: string): Promise<Movie> {
+    const dsCity = city as City;
+    const repo = this.repo(dsCity);
+    return repo.save(movie);
+  }
+
+  async deleteById(id: string, city: string): Promise<void> {
+    const dsCity = city as City;
+    const repo = this.repo(dsCity);
+    await repo.delete({ id });
+  }
 }
