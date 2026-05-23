@@ -21,4 +21,16 @@ export class TypeOrmFormatRepository implements FormatRepository {
     const repo = this.repo(dsCity);
     return repo.find();
   }
+
+  async save(format: Format, city: string): Promise<Format> {
+    const dsCity = city as City;
+    const repo = this.repo(dsCity);
+    return repo.save(format);
+  }
+
+  async deleteById(id: string, city: string): Promise<void> {
+    const dsCity = city as City;
+    const repo = this.repo(dsCity);
+    await repo.delete({ id });
+  }
 }

@@ -15,6 +15,14 @@ import { ConfirmSeatUseCase } from './application/use-cases/confirmSeat.usecase'
 import { SCHEDULING_API } from './persistence/repository/tokens';
 import { SchedulingApiImpl } from './api/impl/scheduling.api.impl';
 import { SchedulingController } from './controller/scheduling.controller';
+import { MovieController } from './controller/movie.controller';
+import { FormatController } from './controller/format.controller';
+import { LanguageController } from './controller/language.controller';
+import { ShowSeatStatusController } from './controller/showSeatStatus.controller';
+import { MovieService } from './service/movie.service';
+import { FormatService } from './service/format.service';
+import { LanguageService } from './service/language.service';
+import { ShowSeatStatusService } from './service/showSeatStatus.service';
 
 @Module({
 	imports: [

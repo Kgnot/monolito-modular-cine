@@ -21,4 +21,16 @@ export class TypeOrmLanguageRepository implements LanguageRepository {
     const repo = this.repo(dsCity);
     return repo.find();
   }
+
+  async save(language: Language, city: string): Promise<Language> {
+    const dsCity = city as City;
+    const repo = this.repo(dsCity);
+    return repo.save(language);
+  }
+
+  async deleteById(id: string, city: string): Promise<void> {
+    const dsCity = city as City;
+    const repo = this.repo(dsCity);
+    await repo.delete({ id });
+  }
 }
