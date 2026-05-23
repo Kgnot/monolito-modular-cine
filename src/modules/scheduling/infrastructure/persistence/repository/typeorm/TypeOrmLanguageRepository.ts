@@ -1,7 +1,7 @@
 import { LanguageRepository } from '../../../../domain/repositories/LanguageRepository';
-import { GeoDatasourceService } from '../../../../../../src/database/geo-datasource.service';
-import { City } from '../../../../../../src/database/region';
-import { Language } from '../../../entity/language.entity';
+import { GeoDatasourceService } from '../../../../../../database/geo-datasource.service';
+import { City } from '../../../../../../database/region';
+import { Language } from '../../../../persistence/entity/language.entity';
 
 export class TypeOrmLanguageRepository implements LanguageRepository {
   constructor(private readonly geoDatasource: GeoDatasourceService) {}
