@@ -1,6 +1,6 @@
 import { ReadonlyMovieRepository } from '../../../../domain/repositories/MovieRepository';
-import { GeoDatasourceService } from '../../../../../../database/geo-datasource.service';
-import { City } from '../../../../../../database/region';
+import { GeoDatasourceService } from '@database/geo-datasource.service';
+import { City } from '@database/region';
 import { Movie } from '../../../../persistence/entity/movie.entity';
 
 export class TypeOrmReadonlyMovieRepository implements ReadonlyMovieRepository {

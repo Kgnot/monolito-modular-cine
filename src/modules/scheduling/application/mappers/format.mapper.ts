@@ -3,7 +3,7 @@ import { CreateFormatDto, FormatResponseDto, UpdateFormatDto } from '../dto/form
 
 export const toFormatResponse = (format: Format): FormatResponseDto => ({
   id: format.id,
-  code: format.code,
+  code: format.code ?? '',
 });
 
 export const applyCreateFormat = (format: Format, dto: CreateFormatDto): Format => {

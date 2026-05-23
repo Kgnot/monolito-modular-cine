@@ -1,6 +1,6 @@
 import { FormatRepository } from '../../../../domain/repositories/FormatRepository';
-import { GeoDatasourceService } from '../../../../../../database/geo-datasource.service';
-import { City } from '../../../../../../database/region';
+import { GeoDatasourceService } from '@database/geo-datasource.service';
+import { City } from '@database/region';
 import { Format } from '../../../../persistence/entity/format.entity';
 
 export class TypeOrmFormatRepository implements FormatRepository {
@@ -10,10 +10,10 @@ export class TypeOrmFormatRepository implements FormatRepository {
     return this.geoDatasource.getRepository(Format, city);
   }
 
-  async findById(id: string, city: string): Promise<Format | null> {
+  async findById(id: number, city: string): Promise<Format | null> {
     const dsCity = city as City;
     const repo = this.repo(dsCity);
-    return repo.findOne({ where: { id } });
+    return repo.findOneBy({ id });
   }
 
   async findAll(city: string): Promise<Format[]> {
@@ -28,9 +28,9 @@ export class TypeOrmFormatRepository implements FormatRepository {
     return repo.save(format);
   }
 
-  async deleteById(id: string, city: string): Promise<void> {
+  async deleteById(id: number, city: string): Promise<void> {
     const dsCity = city as City;
     const repo = this.repo(dsCity);
-    await repo.delete({ id });
+    await repo.delete(id);
   }
 }

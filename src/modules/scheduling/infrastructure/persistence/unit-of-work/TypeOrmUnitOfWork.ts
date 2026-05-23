@@ -1,6 +1,6 @@
 import { UnitOfWork } from './UnitOfWork';
-import { GeoDatasourceService } from '../../../../../../database/geo-datasource.service';
-import { City } from '../../../../../../database/region';
+import { GeoDatasourceService } from '@database/geo-datasource.service';
+import { City } from '@database/region';
 import { QueryRunner } from 'typeorm';
 
 export class TypeOrmUnitOfWork implements UnitOfWork {

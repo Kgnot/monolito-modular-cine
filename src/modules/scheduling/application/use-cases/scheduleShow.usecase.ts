@@ -19,6 +19,8 @@ export class ScheduleShowUseCase {
       s.statusId = 1;
     });
     await this.seatService.scheduleShow(city, domain);
-    return { id: domain.id, movieId: domain.movieId, auditoriumId: domain.auditoriumId, startTime: domain.startTime.toISOString(), durationMin: domain.durationMin, basePrice: domain.basePrice };
+    const startTime = domain.startTime as Date;
+    const durationMin = domain.durationMin as number;
+    return { id: domain.id, movieId: domain.movieId, auditoriumId: domain.auditoriumId, startTime: startTime.toISOString(), durationMin, basePrice: domain.basePrice };
   }
 }

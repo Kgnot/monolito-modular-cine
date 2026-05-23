@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { DatabaseModule } from '@database/database.module';
 import {
 	Movie,
 	Language,
@@ -26,7 +26,7 @@ import { ShowSeatStatusService } from './service/showSeatStatus.service';
 
 @Module({
 	imports: [
-		TypeOrmModule.forFeature([
+		DatabaseModule.forFeature([
 			Movie,
 			Language,
 			Format,

@@ -1,4 +1,4 @@
-import { Show as OrmShow } from '../../entity/show.entity';
+import { Show as OrmShow } from '../../../persistence/entity/show.entity';
 import { Show as DomainShow } from '../../../domain/entities/Show';
 
 export const toDomain = (orm: OrmShow): DomainShow => {
@@ -19,7 +19,7 @@ export const toOrm = (domain: DomainShow): Partial<OrmShow> => ({
   formatId: domain.formatId,
   languageId: domain.languageId,
   auditoriumId: domain.auditoriumId,
-  startTime: domain.startTime,
+  startTime: domain.startTime ?? undefined,
   durationMin: domain.durationMin,
   basePrice: domain.basePrice,
 });

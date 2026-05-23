@@ -1,5 +1,5 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { ReadonlyMovieRepository } from '../domain/repositories/MovieRepository';
+import type { ReadonlyMovieRepository } from '../domain/repositories/MovieRepository';
 import { MOVIE_READONLY_REPOSITORY } from '../persistence/repository/tokens';
 import { Movie } from '../persistence/entity/movie.entity';
 import { CreateMovieDto, MovieResponseDto, UpdateMovieDto } from '../application/dto/movie.dto';

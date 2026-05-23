@@ -1,5 +1,5 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { FormatRepository } from '../domain/repositories/FormatRepository';
+import type { FormatRepository } from '../domain/repositories/FormatRepository';
 import { FORMAT_REPOSITORY } from '../persistence/repository/tokens';
 import { Format } from '../persistence/entity/format.entity';
 import { CreateFormatDto, FormatResponseDto, UpdateFormatDto } from '../application/dto/format.dto';
@@ -10,7 +10,7 @@ export class FormatService {
   constructor(@Inject(FORMAT_REPOSITORY) private readonly repo: FormatRepository) {}
 
   async findById(id: string, city: string): Promise<FormatResponseDto | null> {
-    const format = await this.repo.findById(id, city);
+    const format = await this.repo.findById(Number(id), city);
     return format ? toFormatResponse(format) : null;
   }
 
@@ -26,7 +26,7 @@ export class FormatService {
   }
 
   async update(city: string, id: string, dto: UpdateFormatDto): Promise<FormatResponseDto> {
-    const format = await this.repo.findById(id, city);
+    const format = await this.repo.findById(Number(id), city);
     if (!format) throw new NotFoundException('Format not found');
     const updated = applyUpdateFormat(format, dto);
     const saved = await this.repo.save(updated, city);
@@ -34,8 +34,8 @@ export class FormatService {
   }
 
   async delete(city: string, id: string): Promise<void> {
-    const format = await this.repo.findById(id, city);
+    const format = await this.repo.findById(Number(id), city);
     if (!format) throw new NotFoundException('Format not found');
-    await this.repo.deleteById(id, city);
+    await this.repo.deleteById(Number(id), city);
   }
 }
