@@ -1,7 +1,7 @@
 import { FormatRepository } from '../../../../domain/repositories/FormatRepository';
-import { GeoDatasourceService } from '../../../../../../src/database/geo-datasource.service';
-import { City } from '../../../../../../src/database/region';
-import { Format } from '../../../entity/format.entity';
+import { GeoDatasourceService } from '../../../../../../database/geo-datasource.service';
+import { City } from '../../../../../../database/region';
+import { Format } from '../../../../persistence/entity/format.entity';
 
 export class TypeOrmFormatRepository implements FormatRepository {
   constructor(private readonly geoDatasource: GeoDatasourceService) {}

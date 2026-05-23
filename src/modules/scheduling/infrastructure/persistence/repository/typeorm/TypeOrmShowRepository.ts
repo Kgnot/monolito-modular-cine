@@ -1,9 +1,9 @@
 import { ShowRepository } from '../../../../domain/repositories/ShowRepository';
 import { Show as DomainShow } from '../../../../domain/entities/Show';
-import { GeoDatasourceService } from '../../../../../../src/database/geo-datasource.service';
-import { City } from '../../../../../../src/database/region';
-import { Show } from '../../../entity/show.entity';
-import { ShowSeat } from '../../../entity/showSeat.entity';
+import { GeoDatasourceService } from '../../../../../../database/geo-datasource.service';
+import { City } from '../../../../../../database/region';
+import { Show } from '../../../../persistence/entity/show.entity';
+import { ShowSeat } from '../../../../persistence/entity/showSeat.entity';
 
 export class TypeOrmShowRepository implements ShowRepository {
   constructor(private readonly geoDatasource: GeoDatasourceService) {}
