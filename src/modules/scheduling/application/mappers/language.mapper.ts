@@ -3,7 +3,7 @@ import { CreateLanguageDto, LanguageResponseDto, UpdateLanguageDto } from '../dt
 
 export const toLanguageResponse = (language: Language): LanguageResponseDto => ({
   id: language.id,
-  code: language.code,
+  code: language.code ?? '',
 });
 
 export const applyCreateLanguage = (language: Language, dto: CreateLanguageDto): Language => {

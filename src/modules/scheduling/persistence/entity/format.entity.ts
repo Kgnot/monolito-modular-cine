@@ -6,5 +6,5 @@ export class Format {
   id: number;
 
   @Column({ type: 'varchar', length: 100, nullable: false })
-  code: string | null;
+  code: string;
 }

@@ -1,6 +1,6 @@
 import { ShowSeatStatusRepository } from '../../../../domain/repositories/ShowSeatStatusRepository';
-import { GeoDatasourceService } from '../../../../../../database/geo-datasource.service';
-import { City } from '../../../../../../database/region';
+import { GeoDatasourceService } from '@database/geo-datasource.service';
+import { City } from '@database/region';
 import { ShowSeatStatus } from '../../../../persistence/entity/showSeatStatus.entity';
 
 export class TypeOrmShowSeatStatusRepository implements ShowSeatStatusRepository {
@@ -16,10 +16,10 @@ export class TypeOrmShowSeatStatusRepository implements ShowSeatStatusRepository
     return repo.findOne({ where: { code } });
   }
 
-  async findById(id: string, city: string): Promise<ShowSeatStatus | null> {
+  async findById(id: number, city: string): Promise<ShowSeatStatus | null> {
     const dsCity = city as City;
     const repo = this.repo(dsCity);
-    return repo.findOne({ where: { id } });
+    return repo.findOneBy({ id });
   }
 
   async findAll(city: string): Promise<ShowSeatStatus[]> {
@@ -34,9 +34,9 @@ export class TypeOrmShowSeatStatusRepository implements ShowSeatStatusRepository
     return repo.save(status);
   }
 
-  async deleteById(id: string, city: string): Promise<void> {
+  async deleteById(id: number, city: string): Promise<void> {
     const dsCity = city as City;
     const repo = this.repo(dsCity);
-    await repo.delete({ id });
+    await repo.delete(id);
   }
 }

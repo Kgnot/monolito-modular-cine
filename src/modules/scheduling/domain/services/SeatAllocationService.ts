@@ -1,11 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { ShowRepository } from '../repositories/ShowRepository';
-import { Show } from '../entities/Show';
+import type { ShowRepository } from '../repositories/ShowRepository';
+import type { Show } from '../entities/Show';
 import { City } from '../../../../database/region';
 import { TypeOrmUnitOfWork } from '../../infrastructure/persistence/unit-of-work/TypeOrmUnitOfWork';
 import { GeoDatasourceService } from '../../../../database/geo-datasource.service';
 import { SHOW_REPOSITORY } from '../../persistence/repository/tokens';
-import { ShowSeatStatusRepository } from '../repositories/ShowSeatStatusRepository';
+import type { ShowSeatStatusRepository } from '../repositories/ShowSeatStatusRepository';
 import { SHOW_SEAT_STATUS_REPOSITORY } from '../../persistence/repository/tokens';
 
 @Injectable()
@@ -18,7 +18,9 @@ export class SeatAllocationService {
 
   async scheduleShow(city: string, show: Show): Promise<void> {
     show.validateSchedule();
-    const conflicts = await this.showRepository.findConflictingShows(show.auditoriumId, show.startTime, show.durationMin, city);
+    const startTime = show.startTime as Date;
+    const durationMin = show.durationMin as number;
+    const conflicts = await this.showRepository.findConflictingShows(show.auditoriumId, startTime, durationMin, city);
     if (conflicts && conflicts.length) throw new Error('Conflicting shows in auditorium');
 
     const available = await this.showSeatStatusRepository.findByCode('AVAILABLE', city);

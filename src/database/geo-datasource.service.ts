@@ -11,6 +11,7 @@ type GeoEntity = Function | string | EntitySchema<any>;
 export class GeoDatasourceService implements OnModuleInit {
 
     private readonly dataSources = new Map<City, DataSource>();
+    private readonly useSsl = (process.env.APP_ENV ?? 'local') === 'production';
 
     constructor(
         private readonly configService: ConfigService,
@@ -18,8 +19,6 @@ export class GeoDatasourceService implements OnModuleInit {
     ) { }
 
     async onModuleInit() {
-        const sslEnabled = this.configService.get<string>('DB_SSL') === 'true';
-
         for (const city of Object.values(City)) {
             const ds = new DataSource({
                 type: "postgres",
@@ -29,7 +28,7 @@ export class GeoDatasourceService implements OnModuleInit {
                 password: this.configService.get<string>(`DB_PASSWORD_${city.toUpperCase()}`),
                 database: this.configService.get<string>(`DB_NAME_${city.toUpperCase()}`),
                 entities: this.entities,
-                ssl: sslEnabled ? { rejectUnauthorized: false } : false
+                ssl: this.useSsl ? { rejectUnauthorized: false } : false
             });
             await ds.initialize();
             this.dataSources.set(city, ds);

@@ -1,7 +1,7 @@
 import { ShowRepository } from '../../../../domain/repositories/ShowRepository';
 import { Show as DomainShow } from '../../../../domain/entities/Show';
-import { GeoDatasourceService } from '../../../../../../database/geo-datasource.service';
-import { City } from '../../../../../../database/region';
+import { GeoDatasourceService } from '@database/geo-datasource.service';
+import { City } from '@database/region';
 import { Show } from '../../../../persistence/entity/show.entity';
 import { ShowSeat } from '../../../../persistence/entity/showSeat.entity';
 

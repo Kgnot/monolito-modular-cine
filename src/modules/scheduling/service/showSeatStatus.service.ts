@@ -1,5 +1,5 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { ShowSeatStatusRepository } from '../domain/repositories/ShowSeatStatusRepository';
+import type { ShowSeatStatusRepository } from '../domain/repositories/ShowSeatStatusRepository';
 import { SHOW_SEAT_STATUS_REPOSITORY } from '../persistence/repository/tokens';
 import { ShowSeatStatus } from '../persistence/entity/showSeatStatus.entity';
 import { CreateShowSeatStatusDto, ShowSeatStatusResponseDto, UpdateShowSeatStatusDto } from '../application/dto/showSeatStatus.dto';
@@ -10,7 +10,7 @@ export class ShowSeatStatusService {
   constructor(@Inject(SHOW_SEAT_STATUS_REPOSITORY) private readonly repo: ShowSeatStatusRepository) {}
 
   async findById(id: string, city: string): Promise<ShowSeatStatusResponseDto | null> {
-    const status = await this.repo.findById(id, city);
+    const status = await this.repo.findById(Number(id), city);
     return status ? toShowSeatStatusResponse(status) : null;
   }
 
@@ -31,7 +31,7 @@ export class ShowSeatStatusService {
   }
 
   async update(city: string, id: string, dto: UpdateShowSeatStatusDto): Promise<ShowSeatStatusResponseDto> {
-    const status = await this.repo.findById(id, city);
+    const status = await this.repo.findById(Number(id), city);
     if (!status) throw new NotFoundException('ShowSeatStatus not found');
     const updated = applyUpdateShowSeatStatus(status, dto);
     const saved = await this.repo.save(updated, city);
@@ -39,8 +39,8 @@ export class ShowSeatStatusService {
   }
 
   async delete(city: string, id: string): Promise<void> {
-    const status = await this.repo.findById(id, city);
+    const status = await this.repo.findById(Number(id), city);
     if (!status) throw new NotFoundException('ShowSeatStatus not found');
-    await this.repo.deleteById(id, city);
+    await this.repo.deleteById(Number(id), city);
   }
 }

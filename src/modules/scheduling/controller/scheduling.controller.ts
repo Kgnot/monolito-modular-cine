@@ -1,5 +1,5 @@
 import { Controller, Post, Body, Param, Inject, UsePipes, ValidationPipe } from '@nestjs/common';
-import { SchedulingApi } from '../api/scheduling.api';
+import type { SchedulingApi } from '../api/scheduling.api';
 import { SCHEDULING_API } from '../persistence/repository/tokens';
 import { ScheduleShowRequestDto } from '../application/dto/scheduleShow.request';
 import { HoldSeatRequestDto } from '../application/dto/holdSeat.request';
