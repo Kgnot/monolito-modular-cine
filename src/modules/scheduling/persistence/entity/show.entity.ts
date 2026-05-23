@@ -1,13 +1,11 @@
 import {
   Column,
-  CreateDateColumn,
   Entity,
   Index,
   JoinColumn,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
-  UpdateDateColumn,
 } from 'typeorm';
 import { Movie } from './movie.entity';
 import { Format } from './format.entity';
@@ -32,34 +30,28 @@ export class Show {
   @JoinColumn({ name: 'format_id' })
   format: Format;
 
-  @Column({ name: 'format_id', type: 'uuid', nullable: false })
-  formatId: string;
+  @Column({ name: 'format_id', type: 'smallint', nullable: false })
+  formatId: number;
 
   @ManyToOne(() => Language, { nullable: false, onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'language_id' })
   language: Language;
 
-  @Column({ name: 'language_id', type: 'uuid', nullable: false })
-  languageId: string;
+  @Column({ name: 'language_id', type: 'smallint', nullable: false })
+  languageId: number;
 
   @Column({ name: 'auditorium_id', type: 'uuid', nullable: false })
   auditoriumId: string;
 
-  @Column({ name: 'auditorium_name', type: 'varchar', length: 255, nullable: true })
-  auditoriumName: string | null;
+  @Column({ name: 'duration_min', type: 'int', nullable: true })
+  durationMin: number | null;
 
-  @Column({ name: 'start_time', type: 'timestamptz', nullable: false })
+  @Column({ name: 'start_time', type: 'timestamp', nullable: true })
   startTime: Date;
 
-  @Column({ name: 'end_time', type: 'timestamptz', nullable: false })
-  endTime: Date;
+  @Column({ name: 'base_price', type: 'numeric', nullable: true })
+  basePrice: string | null;
 
   @OneToMany(() => ShowSeat, s => s.show, { cascade: false })
   seats: ShowSeat[];
-
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
 }

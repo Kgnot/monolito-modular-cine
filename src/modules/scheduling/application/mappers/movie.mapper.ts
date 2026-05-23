@@ -6,9 +6,10 @@ export const toMovieResponse = (movie: Movie): MovieResponseDto => ({
   title: movie.title,
   durationMin: movie.durationMin,
   rating: movie.rating,
+  genre: movie.genre,
   synopsis: movie.synopsis,
   releaseDate: movie.releaseDate ? movie.releaseDate.toISOString() : null,
-  isActive: movie.isActive,
+  directors: movie.directors,
 });
 
 export const applyCreateMovie = (movie: Movie, dto: CreateMovieDto): Movie => {
@@ -16,8 +17,9 @@ export const applyCreateMovie = (movie: Movie, dto: CreateMovieDto): Movie => {
   movie.durationMin = dto.durationMin;
   movie.rating = dto.rating ?? null;
   movie.synopsis = dto.synopsis ?? null;
+  movie.genre = dto.genre ?? null;
   movie.releaseDate = dto.releaseDate ? new Date(dto.releaseDate) : null;
-  movie.isActive = dto.isActive ?? true;
+  movie.directors = dto.directors ?? null;
   return movie;
 };
 
@@ -26,7 +28,8 @@ export const applyUpdateMovie = (movie: Movie, dto: UpdateMovieDto): Movie => {
   if (dto.durationMin !== undefined) movie.durationMin = dto.durationMin;
   if (dto.rating !== undefined) movie.rating = dto.rating;
   if (dto.synopsis !== undefined) movie.synopsis = dto.synopsis;
+  if (dto.genre !== undefined) movie.genre = dto.genre;
   if (dto.releaseDate !== undefined) movie.releaseDate = dto.releaseDate ? new Date(dto.releaseDate) : null;
-  if (dto.isActive !== undefined) movie.isActive = dto.isActive;
+  if (dto.directors !== undefined) movie.directors = dto.directors;
   return movie;
 };

@@ -9,14 +9,13 @@ export class CreateSchedulingSchema1710000000000 implements MigrationInterface {
     await queryRunner.query(`
       CREATE TABLE IF NOT EXISTS "scheduling"."movie" (
         "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-        "title" varchar(255) NOT NULL,
-        "duration_min" integer NOT NULL,
+        "title" varchar(255),
+        "duration_min" integer,
         "rating" varchar(50),
+        "genre" varchar(255),
         "synopsis" text,
         "release_date" date,
-        "is_active" boolean NOT NULL DEFAULT true,
-        "created_at" TIMESTAMP NOT NULL DEFAULT now(),
-        "updated_at" TIMESTAMP NOT NULL DEFAULT now(),
+        "directors" varchar(255),
         CONSTRAINT "PK_scheduling_movie" PRIMARY KEY ("id")
       )
     `);
@@ -25,18 +24,16 @@ export class CreateSchedulingSchema1710000000000 implements MigrationInterface {
 
     await queryRunner.query(`
       CREATE TABLE IF NOT EXISTS "scheduling"."language" (
-        "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-        "name" varchar(100) NOT NULL,
-        "code" varchar(10),
+        "id" smallint NOT NULL,
+        "code" varchar(255) NOT NULL,
         CONSTRAINT "PK_scheduling_language" PRIMARY KEY ("id")
       )
     `);
 
     await queryRunner.query(`
       CREATE TABLE IF NOT EXISTS "scheduling"."format" (
-        "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-        "name" varchar(100) NOT NULL,
-        "code" varchar(20),
+        "id" smallint NOT NULL,
+        "code" varchar(255) NOT NULL,
         CONSTRAINT "PK_scheduling_format" PRIMARY KEY ("id")
       )
     `);
@@ -45,14 +42,12 @@ export class CreateSchedulingSchema1710000000000 implements MigrationInterface {
       CREATE TABLE IF NOT EXISTS "scheduling"."show" (
         "id" uuid NOT NULL DEFAULT gen_random_uuid(),
         "movie_id" uuid NOT NULL,
-        "format_id" uuid NOT NULL,
-        "language_id" uuid NOT NULL,
+        "format_id" smallint NOT NULL,
+        "language_id" smallint NOT NULL,
         "auditorium_id" uuid NOT NULL,
-        "auditorium_name" varchar(255),
-        "start_time" TIMESTAMP WITH TIME ZONE NOT NULL,
-        "end_time" TIMESTAMP WITH TIME ZONE NOT NULL,
-        "created_at" TIMESTAMP NOT NULL DEFAULT now(),
-        "updated_at" TIMESTAMP NOT NULL DEFAULT now(),
+        "start_time" TIMESTAMP WITHOUT TIME ZONE,
+        "duration_min" integer,
+        "base_price" numeric,
         CONSTRAINT "PK_scheduling_show" PRIMARY KEY ("id"),
         CONSTRAINT "FK_scheduling_show_movie" FOREIGN KEY ("movie_id") REFERENCES "scheduling"."movie"("id") ON DELETE RESTRICT ON UPDATE NO ACTION,
         CONSTRAINT "FK_scheduling_show_format" FOREIGN KEY ("format_id") REFERENCES "scheduling"."format"("id") ON DELETE RESTRICT ON UPDATE NO ACTION,
@@ -65,9 +60,8 @@ export class CreateSchedulingSchema1710000000000 implements MigrationInterface {
 
     await queryRunner.query(`
       CREATE TABLE IF NOT EXISTS "scheduling"."show_seat_status" (
-        "id" uuid NOT NULL DEFAULT gen_random_uuid(),
+        "id" smallint NOT NULL,
         "code" varchar(50) NOT NULL,
-        "description" varchar(255),
         CONSTRAINT "PK_scheduling_show_seat_status" PRIMARY KEY ("id"),
         CONSTRAINT "UQ_scheduling_show_seat_status_code" UNIQUE ("code")
       )
@@ -77,15 +71,11 @@ export class CreateSchedulingSchema1710000000000 implements MigrationInterface {
       CREATE TABLE IF NOT EXISTS "scheduling"."show_seat" (
         "id" uuid NOT NULL DEFAULT gen_random_uuid(),
         "show_id" uuid NOT NULL,
-        "seat_label" varchar(32) NOT NULL,
-        "status_id" uuid NOT NULL,
-        "price" numeric(10,2),
-        "order_id" uuid,
-        "hold_until" TIMESTAMP WITH TIME ZONE,
-        "created_at" TIMESTAMP NOT NULL DEFAULT now(),
-        "updated_at" TIMESTAMP NOT NULL DEFAULT now(),
+        "seat_id" uuid NOT NULL,
+        "status_id" smallint NOT NULL,
+        "reserved_until" TIMESTAMP WITHOUT TIME ZONE,
+        "customer_id" uuid,
         CONSTRAINT "PK_scheduling_show_seat" PRIMARY KEY ("id"),
-        CONSTRAINT "UQ_scheduling_show_seat_show_seat_label" UNIQUE ("show_id", "seat_label"),
         CONSTRAINT "FK_scheduling_show_seat_show" FOREIGN KEY ("show_id") REFERENCES "scheduling"."show"("id") ON DELETE CASCADE ON UPDATE NO ACTION,
         CONSTRAINT "FK_scheduling_show_seat_status" FOREIGN KEY ("status_id") REFERENCES "scheduling"."show_seat_status"("id") ON DELETE RESTRICT ON UPDATE NO ACTION
       )
@@ -94,14 +84,14 @@ export class CreateSchedulingSchema1710000000000 implements MigrationInterface {
     await queryRunner.query(`CREATE INDEX IF NOT EXISTS "idx_show_seat_show_status" ON "scheduling"."show_seat" ("show_id", "status_id")`);
 
     await queryRunner.query(`
-      INSERT INTO "scheduling"."show_seat_status" ("code", "description")
+      INSERT INTO "scheduling"."show_seat_status" ("id", "code")
       VALUES
-        ('AVAILABLE', 'Seat is available for reservation'),
-        ('HELD', 'Seat is temporarily held'),
-        ('RESERVED', 'Seat is reserved but not yet sold'),
-        ('SOLD', 'Seat has been sold'),
-        ('BLOCKED', 'Seat is blocked and unavailable')
-      ON CONFLICT ("code") DO NOTHING
+        (1, 'AVAILABLE'),
+        (2, 'HELD'),
+        (3, 'RESERVED'),
+        (4, 'SOLD'),
+        (5, 'BLOCKED')
+      ON CONFLICT ("id") DO NOTHING
     `);
   }
 
