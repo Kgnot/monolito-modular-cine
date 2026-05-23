@@ -25,9 +25,29 @@ import {
 			provide: 'SCHEDULING_SHOW_REPOSITORY',
 			useClass: (require('./infrastructure/persistence/repository/typeorm/TypeOrmShowRepository').TypeOrmShowRepository),
 		},
+		{
+			provide: 'SCHEDULING_MOVIE_READONLY_REPOSITORY',
+			useClass: (require('./infrastructure/persistence/repository/typeorm/TypeOrmReadonlyMovieRepository').TypeOrmReadonlyMovieRepository),
+		},
+		{
+			provide: 'SCHEDULING_FORMAT_REPOSITORY',
+			useClass: (require('./infrastructure/persistence/repository/typeorm/TypeOrmFormatRepository').TypeOrmFormatRepository),
+		},
+		{
+			provide: 'SCHEDULING_LANGUAGE_REPOSITORY',
+			useClass: (require('./infrastructure/persistence/repository/typeorm/TypeOrmLanguageRepository').TypeOrmLanguageRepository),
+		},
+		{
+			provide: 'SCHEDULING_SHOW_SEAT_STATUS_REPOSITORY',
+			useClass: (require('./infrastructure/persistence/repository/typeorm/TypeOrmShowSeatStatusRepository').TypeOrmShowSeatStatusRepository),
+		},
 	],
 	exports: [
 		'SCHEDULING_SHOW_REPOSITORY',
+		'SCHEDULING_MOVIE_READONLY_REPOSITORY',
+		'SCHEDULING_FORMAT_REPOSITORY',
+		'SCHEDULING_LANGUAGE_REPOSITORY',
+		'SCHEDULING_SHOW_SEAT_STATUS_REPOSITORY',
 	],
 })
 export class SchedulingModule { }

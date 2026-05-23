@@ -1,0 +1,18 @@
+import { ReadonlyMovieRepository } from '../../../../domain/repositories/MovieRepository';
+import { GeoDatasourceService } from '../../../../../../src/database/geo-datasource.service';
+import { City } from '../../../../../../src/database/region';
+import { Movie } from '../../../entity/movie.entity';
+
+export class TypeOrmReadonlyMovieRepository implements ReadonlyMovieRepository {
+  constructor(private readonly geoDatasource: GeoDatasourceService) {}
+
+  private repo(city: City) {
+    return this.geoDatasource.getRepository(Movie, city);
+  }
+
+  async findById(id: string, city: string): Promise<Movie | null> {
+    const dsCity = city as City;
+    const repo = this.repo(dsCity);
+    return repo.findOne({ where: { id } });
+  }
+}
