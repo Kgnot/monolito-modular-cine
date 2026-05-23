@@ -14,6 +14,7 @@ import { HoldSeatUseCase } from './application/use-cases/holdSeat.usecase';
 import { ConfirmSeatUseCase } from './application/use-cases/confirmSeat.usecase';
 import { SCHEDULING_API } from './persistence/repository/tokens';
 import { SchedulingApiImpl } from './api/impl/scheduling.api.impl';
+import { SchedulingController } from './controller/scheduling.controller';
 
 @Module({
 	imports: [
@@ -25,6 +26,9 @@ import { SchedulingApiImpl } from './api/impl/scheduling.api.impl';
 			ShowSeat,
 			ShowSeatStatus,
 		]),
+	],
+	controllers: [
+		SchedulingController,
 	],
 	providers: [
 		{
