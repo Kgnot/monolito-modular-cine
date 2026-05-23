@@ -27,6 +27,13 @@ export class TypeOrmFormatRepository implements FormatRepository {
   async save(format: Format, city: string): Promise<Format> {
     const dsCity = city as City;
     const repo = this.repo(dsCity);
+    const existing = await repo.findOneBy({ id: format.id });
+
+    if (existing) {
+      await repo.update(format.id, { code: format.code });
+      return (await repo.findOneBy({ id: format.id }))!;
+    }
+
     return repo.save(format);
   }
 

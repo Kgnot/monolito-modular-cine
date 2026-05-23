@@ -33,6 +33,13 @@ export class TypeOrmShowSeatStatusRepository implements ShowSeatStatusRepository
   async save(status: ShowSeatStatus, city: string): Promise<ShowSeatStatus> {
     const dsCity = city as City;
     const repo = this.repo(dsCity);
+    const existing = await repo.findOneBy({ id: status.id });
+
+    if (existing) {
+      await repo.update(status.id, { code: status.code });
+      return (await repo.findOneBy({ id: status.id }))!;
+    }
+
     return repo.save(status);
   }
 
