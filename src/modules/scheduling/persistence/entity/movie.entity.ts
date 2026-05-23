@@ -2,13 +2,13 @@ import {
   Column,
   Entity,
   Index,
-  PrimaryGeneratedColumn,
+  PrimaryColumn,
 } from 'typeorm';
 
 @Entity({ schema: 'scheduling', name: 'movie' })
 @Index('idx_scheduling_movie_title', ['title'])
 export class Movie {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryColumn({ type: 'uuid' })
   id: string;
 
   @Column({ type: 'varchar', length: 255, nullable: false })
