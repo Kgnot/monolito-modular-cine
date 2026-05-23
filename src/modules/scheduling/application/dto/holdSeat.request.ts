@@ -1,12 +1,15 @@
-import { IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsUUID, Min } from 'class-validator';
 
 export class HoldSeatRequestDto {
   @IsUUID()
   showId: string;
 
   @IsNotEmpty()
-  @IsString()
-  seatLabel: string;
+  @IsUUID()
+  seatId: string;
+
+  @IsUUID()
+  customerId: string;
 
   @IsOptional()
   @IsInt()

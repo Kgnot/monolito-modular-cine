@@ -1,4 +1,4 @@
-import { IsArray, IsISO8601, IsNotEmpty, IsOptional, IsString, IsUUID, ValidateNested, ArrayMinSize } from 'class-validator';
+import { ArrayMinSize, IsArray, IsDateString, IsInt, IsNotEmpty, IsOptional, IsUUID, Matches, Min, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 
 class SeatDto {
@@ -7,36 +7,38 @@ class SeatDto {
   id?: string;
 
   @IsNotEmpty()
-  @IsString()
-  seatLabel: string;
-
-  @IsOptional()
-  @IsString()
-  price?: string;
+  @IsUUID()
+  seatId: string;
 }
 
 export class ScheduleShowRequestDto {
   @IsUUID()
   movieId: string;
 
-  @IsUUID()
-  formatId: string;
+  @IsInt()
+  @Min(1)
+  @Type(() => Number)
+  formatId: number;
 
-  @IsUUID()
-  languageId: string;
+  @IsInt()
+  @Min(1)
+  @Type(() => Number)
+  languageId: number;
 
   @IsUUID()
   auditoriumId: string;
 
-  @IsOptional()
-  @IsString()
-  auditoriumName?: string;
-
-  @IsISO8601()
+  @IsDateString()
   startTime: string; // ISO
 
-  @IsISO8601()
-  endTime: string; // ISO
+  @IsInt()
+  @Min(1)
+  @Type(() => Number)
+  durationMin: number;
+
+  @IsOptional()
+  @Matches(/^\d+(\.\d{1,2})?$/)
+  basePrice?: string | null;
 
   @IsArray()
   @ArrayMinSize(1)
