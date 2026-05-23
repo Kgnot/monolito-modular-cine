@@ -1,0 +1,24 @@
+import { FormatRepository } from '../../../../domain/repositories/FormatRepository';
+import { GeoDatasourceService } from '../../../../../../src/database/geo-datasource.service';
+import { City } from '../../../../../../src/database/region';
+import { Format } from '../../../entity/format.entity';
+
+export class TypeOrmFormatRepository implements FormatRepository {
+  constructor(private readonly geoDatasource: GeoDatasourceService) {}
+
+  private repo(city: City) {
+    return this.geoDatasource.getRepository(Format, city);
+  }
+
+  async findById(id: string, city: string): Promise<Format | null> {
+    const dsCity = city as City;
+    const repo = this.repo(dsCity);
+    return repo.findOne({ where: { id } });
+  }
+
+  async findAll(city: string): Promise<Format[]> {
+    const dsCity = city as City;
+    const repo = this.repo(dsCity);
+    return repo.find();
+  }
+}
