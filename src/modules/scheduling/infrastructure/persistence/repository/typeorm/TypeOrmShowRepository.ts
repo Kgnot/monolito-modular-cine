@@ -1,3 +1,4 @@
+import { Injectable } from '@nestjs/common';
 import { ShowRepository } from '../../../../domain/repositories/ShowRepository';
 import { Show as DomainShow } from '../../../../domain/entities/Show';
 import { GeoDatasourceService } from '@database/geo-datasource.service';
@@ -5,6 +6,7 @@ import { City } from '@database/region';
 import { Show } from '../../../../persistence/entity/show.entity';
 import { ShowSeat } from '../../../../persistence/entity/showSeat.entity';
 
+@Injectable()
 export class TypeOrmShowRepository implements ShowRepository {
   constructor(private readonly geoDatasource: GeoDatasourceService) {}
 
@@ -100,8 +102,8 @@ export class TypeOrmShowRepository implements ShowRepository {
     const repo = this.repo(dsCity);
     const results = await repo.createQueryBuilder('s')
       .where('s.auditorium_id = :auditoriumId', { auditoriumId })
-      .andWhere('s.start_time < (:startTime + make_interval(mins => :durationMin))', { startTime, durationMin })
-      .andWhere('(:startTime < (s.start_time + make_interval(mins => COALESCE(s.duration_min, 0))))', { startTime })
+      .andWhere('s.start_time < (CAST(:startTime AS timestamp) + make_interval(mins => CAST(:durationMin AS int)))', { startTime, durationMin })
+      .andWhere('CAST(:startTime AS timestamp) < (s.start_time + make_interval(mins => COALESCE(s.duration_min, 0)))', { startTime })
       .getMany();
     return results.map(r => new DomainShow(r.id, r.movieId, r.formatId, r.languageId, r.auditoriumId, r.startTime, r.durationMin, r.basePrice, []));
   }

@@ -1,8 +1,10 @@
+import { Injectable } from '@nestjs/common';
 import { LanguageRepository } from '../../../../domain/repositories/LanguageRepository';
 import { GeoDatasourceService } from '@database/geo-datasource.service';
 import { City } from '@database/region';
 import { Language } from '../../../../persistence/entity/language.entity';
 
+@Injectable()
 export class TypeOrmLanguageRepository implements LanguageRepository {
   constructor(private readonly geoDatasource: GeoDatasourceService) {}
 

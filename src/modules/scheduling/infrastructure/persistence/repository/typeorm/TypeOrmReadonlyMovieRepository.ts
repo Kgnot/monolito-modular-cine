@@ -1,8 +1,10 @@
+import { Injectable } from '@nestjs/common';
 import { ReadonlyMovieRepository } from '../../../../domain/repositories/MovieRepository';
 import { GeoDatasourceService } from '@database/geo-datasource.service';
 import { City } from '@database/region';
 import { Movie } from '../../../../persistence/entity/movie.entity';
 
+@Injectable()
 export class TypeOrmReadonlyMovieRepository implements ReadonlyMovieRepository {
   constructor(private readonly geoDatasource: GeoDatasourceService) {}
 
