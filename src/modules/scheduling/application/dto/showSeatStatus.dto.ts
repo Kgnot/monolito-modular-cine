@@ -1,27 +1,21 @@
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString, Min } from 'class-validator';
 
 export class CreateShowSeatStatusDto {
+  @IsNumber()
+  @Min(1)
+  id: number;
+
   @IsNotEmpty()
   @IsString()
   code: string;
-
-  @IsOptional()
-  @IsString()
-  description?: string | null;
 }
 
 export class UpdateShowSeatStatusDto {
   @IsOptional()
-  @IsString()
   code?: string;
-
-  @IsOptional()
-  @IsString()
-  description?: string | null;
 }
 
 export class ShowSeatStatusResponseDto {
-  id: string;
+  id: number;
   code: string;
-  description: string | null;
 }

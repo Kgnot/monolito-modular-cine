@@ -1,27 +1,22 @@
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString, Min } from 'class-validator';
 
 export class CreateLanguageDto {
+  @IsNumber()
+  @Min(1)
+  id: number;
+
   @IsNotEmpty()
   @IsString()
-  name: string;
-
-  @IsOptional()
-  @IsString()
-  code?: string | null;
+  code: string;
 }
 
 export class UpdateLanguageDto {
   @IsOptional()
   @IsString()
-  name?: string;
-
-  @IsOptional()
-  @IsString()
-  code?: string | null;
+  code?: string;
 }
 
 export class LanguageResponseDto {
-  id: string;
-  name: string;
-  code: string | null;
+  id: number;
+  code: string;
 }

@@ -1,4 +1,4 @@
-import { IsBoolean, IsDateString, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+import { IsDateString, IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
 
 export class CreateMovieDto {
   @IsNotEmpty()
@@ -18,12 +18,16 @@ export class CreateMovieDto {
   synopsis?: string | null;
 
   @IsOptional()
+  @IsString()
+  genre?: string | null;
+
+  @IsOptional()
   @IsDateString()
   releaseDate?: string | null;
 
   @IsOptional()
-  @IsBoolean()
-  isActive?: boolean;
+  @IsString()
+  directors?: string | null;
 }
 
 export class UpdateMovieDto {
@@ -45,12 +49,16 @@ export class UpdateMovieDto {
   synopsis?: string | null;
 
   @IsOptional()
+  @IsString()
+  genre?: string | null;
+
+  @IsOptional()
   @IsDateString()
   releaseDate?: string | null;
 
   @IsOptional()
-  @IsBoolean()
-  isActive?: boolean;
+  @IsString()
+  directors?: string | null;
 }
 
 export class MovieResponseDto {
@@ -58,7 +66,8 @@ export class MovieResponseDto {
   title: string;
   durationMin: number;
   rating: string | null;
+  genre: string | null;
   synopsis: string | null;
   releaseDate: string | null;
-  isActive: boolean;
+  directors: string | null;
 }
