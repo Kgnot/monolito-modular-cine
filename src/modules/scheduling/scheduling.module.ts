@@ -8,6 +8,10 @@ import {
 	ShowSeat,
 	ShowSeatStatus,
 } from './persistence/entity';
+import { SeatAllocationService } from './domain/services/SeatAllocationService';
+import { ScheduleShowUseCase } from './application/use-cases/scheduleShow.usecase';
+import { HoldSeatUseCase } from './application/use-cases/holdSeat.usecase';
+import { ConfirmSeatUseCase } from './application/use-cases/confirmSeat.usecase';
 
 @Module({
 	imports: [
@@ -41,6 +45,10 @@ import {
 			provide: 'SCHEDULING_SHOW_SEAT_STATUS_REPOSITORY',
 			useClass: (require('./infrastructure/persistence/repository/typeorm/TypeOrmShowSeatStatusRepository').TypeOrmShowSeatStatusRepository),
 		},
+		SeatAllocationService,
+		ScheduleShowUseCase,
+		HoldSeatUseCase,
+		ConfirmSeatUseCase,
 	],
 	exports: [
 		'SCHEDULING_SHOW_REPOSITORY',
