@@ -27,6 +27,13 @@ export class TypeOrmLanguageRepository implements LanguageRepository {
   async save(language: Language, city: string): Promise<Language> {
     const dsCity = city as City;
     const repo = this.repo(dsCity);
+    const existing = await repo.findOneBy({ id: language.id });
+
+    if (existing) {
+      await repo.update(language.id, { code: language.code });
+      return (await repo.findOneBy({ id: language.id }))!;
+    }
+
     return repo.save(language);
   }
 
