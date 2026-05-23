@@ -1,8 +1,10 @@
+import { Injectable } from '@nestjs/common';
 import { ShowSeatStatusRepository } from '../../../../domain/repositories/ShowSeatStatusRepository';
 import { GeoDatasourceService } from '@database/geo-datasource.service';
 import { City } from '@database/region';
 import { ShowSeatStatus } from '../../../../persistence/entity/showSeatStatus.entity';
 
+@Injectable()
 export class TypeOrmShowSeatStatusRepository implements ShowSeatStatusRepository {
   constructor(private readonly geoDatasource: GeoDatasourceService) {}
 

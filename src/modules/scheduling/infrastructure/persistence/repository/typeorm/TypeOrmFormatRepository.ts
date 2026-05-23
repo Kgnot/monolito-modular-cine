@@ -1,8 +1,10 @@
+import { Injectable } from '@nestjs/common';
 import { FormatRepository } from '../../../../domain/repositories/FormatRepository';
 import { GeoDatasourceService } from '@database/geo-datasource.service';
 import { City } from '@database/region';
 import { Format } from '../../../../persistence/entity/format.entity';
 
+@Injectable()
 export class TypeOrmFormatRepository implements FormatRepository {
   constructor(private readonly geoDatasource: GeoDatasourceService) {}
 
