@@ -34,13 +34,21 @@ export class SeatAllocationService {
     const now = new Date();
     seat.holdUntil = new Date(now.getTime() + ttlSeconds * 1000);
 
-    // use UoW to persist
+    // use UoW to persist with row-level locking
     const uow = new TypeOrmUnitOfWork(this.geoDatasource, city as City);
     await uow.start();
     try {
-      await this.showRepository.save(show, city);
+      // reload show with locks to avoid race
+      const qr = uow.getQueryRunner();
+      const lockedShow = await this.showRepository.findById(show.id, city, qr);
+      if (!lockedShow) throw new Error('Show disappeared');
+      const lockedSeat = lockedShow.seats.find(s => s.seatLabel === seatLabel) as any;
+      if (!lockedSeat) throw new Error('Seat not found after lock');
+      if (lockedSeat.orderId) throw new Error('Seat already sold');
+      lockedSeat.holdUntil = seat.holdUntil;
+      await this.showRepository.save(lockedShow, city, qr);
       await uow.commit();
-      return { seatId: seat.id, holdUntil: seat.holdUntil };
+      return { seatId: lockedSeat.id, holdUntil: lockedSeat.holdUntil };
     } catch (err) {
       await uow.rollback();
       throw err;
@@ -51,14 +59,15 @@ export class SeatAllocationService {
     const uow = new TypeOrmUnitOfWork(this.geoDatasource, city as City);
     await uow.start();
     try {
-      const show = await this.showRepository.findById(showId, city);
-      if (!show) throw new Error('Show not found');
-      const seat = show.seats.find(s => s.seatLabel === seatLabel);
+      const qr = uow.getQueryRunner();
+      const lockedShow = await this.showRepository.findById(showId, city, qr);
+      if (!lockedShow) throw new Error('Show not found');
+      const seat = lockedShow.seats.find(s => s.seatLabel === seatLabel) as any;
       if (!seat) throw new Error('Seat not found');
       if (seat.orderId) throw new Error('Seat already sold');
       seat.orderId = orderId;
       seat.holdUntil = null;
-      await this.showRepository.save(show, city);
+      await this.showRepository.save(lockedShow, city, qr);
       await uow.commit();
     } catch (err) {
       await uow.rollback();
