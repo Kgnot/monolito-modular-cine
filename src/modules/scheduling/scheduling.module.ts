@@ -28,7 +28,11 @@ import { SchedulingController } from './controller/scheduling.controller';
 		]),
 	],
 	controllers: [
-		SchedulingController,
+		 SchedulingController,
+		 MovieController,
+		 FormatController,
+		 LanguageController,
+		 ShowSeatStatusController,
 	],
 	providers: [
 		{
@@ -55,6 +59,10 @@ import { SchedulingController } from './controller/scheduling.controller';
 		ScheduleShowUseCase,
 		HoldSeatUseCase,
 		ConfirmSeatUseCase,
+		MovieService,
+		FormatService,
+		LanguageService,
+		ShowSeatStatusService,
 		{
 			provide: SCHEDULING_API,
 			useClass: SchedulingApiImpl,
