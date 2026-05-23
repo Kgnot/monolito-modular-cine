@@ -12,6 +12,8 @@ import { SeatAllocationService } from './domain/services/SeatAllocationService';
 import { ScheduleShowUseCase } from './application/use-cases/scheduleShow.usecase';
 import { HoldSeatUseCase } from './application/use-cases/holdSeat.usecase';
 import { ConfirmSeatUseCase } from './application/use-cases/confirmSeat.usecase';
+import { SCHEDULING_API } from './persistence/repository/tokens';
+import { SchedulingApiImpl } from './api/impl/scheduling.api.impl';
 
 @Module({
 	imports: [
@@ -49,6 +51,10 @@ import { ConfirmSeatUseCase } from './application/use-cases/confirmSeat.usecase'
 		ScheduleShowUseCase,
 		HoldSeatUseCase,
 		ConfirmSeatUseCase,
+		{
+			provide: SCHEDULING_API,
+			useClass: SchedulingApiImpl,
+		},
 	],
 	exports: [
 		'SCHEDULING_SHOW_REPOSITORY',
@@ -56,6 +62,7 @@ import { ConfirmSeatUseCase } from './application/use-cases/confirmSeat.usecase'
 		'SCHEDULING_FORMAT_REPOSITORY',
 		'SCHEDULING_LANGUAGE_REPOSITORY',
 		'SCHEDULING_SHOW_SEAT_STATUS_REPOSITORY',
+		SCHEDULING_API,
 	],
 })
 export class SchedulingModule { }
