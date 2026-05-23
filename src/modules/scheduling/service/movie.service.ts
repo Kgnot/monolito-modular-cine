@@ -4,6 +4,7 @@ import { MOVIE_READONLY_REPOSITORY } from '../persistence/repository/tokens';
 import { Movie } from '../persistence/entity/movie.entity';
 import { CreateMovieDto, MovieResponseDto, UpdateMovieDto } from '../application/dto/movie.dto';
 import { applyCreateMovie, applyUpdateMovie, toMovieResponse } from '../application/mappers/movie.mapper';
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class MovieService {
@@ -21,6 +22,7 @@ export class MovieService {
 
   async create(city: string, dto: CreateMovieDto): Promise<MovieResponseDto> {
     const movie = applyCreateMovie(new Movie(), dto);
+    movie.id = uuidv4();
     const saved = await this.repo.save(movie, city);
     return toMovieResponse(saved);
   }
