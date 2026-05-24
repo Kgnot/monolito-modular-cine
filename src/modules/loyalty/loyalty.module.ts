@@ -10,12 +10,16 @@ import { LOYALTY_REPOSITORY_FACTORY, CUSTOMER_REPOSITORY, REDEEMABLE_POINT_REPOS
 import { LoyaltyRepositoryFactoryImpl } from './persistence/repository/factory';
 import { LoyaltyService } from './service/loyalty.service';
 import { LoyaltyExceptionFilter } from './domain/filters/loyalty.exception.filter';
+import { LoyaltyController } from './controller/loyalty.controller';
+import { EarnPointsUseCase } from './service/usecases/earnPoints.usecase';
+import { GetCustomerPointsBalanceUseCase } from './service/usecases/getCustomerPointsBalance.usecase';
+import { RedeemRewardUseCase } from './service/usecases/redeemReward.usecase';
 
 @Module({
     imports: [
         TypeOrmModule.forFeature([Customer, RedeemablePoint, Reward]),
     ],
-    controllers: [],
+    controllers: [LoyaltyController],
     providers: [
         TypeOrmCustomerRepository,
         TypeOrmRedeemablePointRepository,
@@ -38,6 +42,9 @@ import { LoyaltyExceptionFilter } from './domain/filters/loyalty.exception.filte
         },
         LoyaltyService,
         LoyaltyExceptionFilter,
+        EarnPointsUseCase,
+        GetCustomerPointsBalanceUseCase,
+        RedeemRewardUseCase,
     ],
     exports: [
         LoyaltyService,
