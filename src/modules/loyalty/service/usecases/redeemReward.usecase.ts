@@ -2,6 +2,9 @@ import { Inject } from '@nestjs/common';
 import { Result } from '../../../../shared/utils/Result';
 import { CUSTOMER_REPOSITORY, REDEEMABLE_POINT_REPOSITORY, REWARD_REPOSITORY } from '../../persistence/repository/interface';
 import { createRewardRedeemedEvent } from '../../domain/events/rewardRedeemed.event';
+import { LoyaltyUnitOfWork } from '../../unit-of-work/loyalty.unit-of-work';
+import { City } from '../../../../database/region';
+import { Reward, RedeemablePoint } from '../../persistence/entity';
 
 export interface RedeemRewardCommand {
   customerId: string;
@@ -14,6 +17,7 @@ export class RedeemRewardUseCase {
     @Inject(REDEEMABLE_POINT_REPOSITORY) private readonly pointRepo: any,
     @Inject(REWARD_REPOSITORY) private readonly rewardRepo: any,
     @Inject('EVENT_BUS') private readonly eventBus: any,
+    @Inject('LoyaltyUnitOfWork') private readonly uow: LoyaltyUnitOfWork,
   ) {}
 
   async execute(cmd: RedeemRewardCommand): Promise<Result<void>> {
@@ -25,24 +29,31 @@ export class RedeemRewardUseCase {
     if (!reward.isActive) return Result.error(new Error('Reward inactive'));
 
     const cost = reward.pointsCost;
-    const pointsBatches = await this.pointRepo.findByCustomerId(cmd.customerId);
 
-    pointsBatches.sort((a: any, b: any) => new Date(a.earnedAt).getTime() - new Date(b.earnedAt).getTime());
+    await this.uow.executeTransactional<void>(City.CENTRAL, async (manager) => {
+      // load points batches using transactional manager
+      const pointRepo = manager.getRepository(RedeemablePoint);
+      const batches = await pointRepo.find({ where: { customerId: cmd.customerId } });
+      batches.sort((a: any, b: any) => new Date(a.earnedAt).getTime() - new Date(b.earnedAt).getTime());
 
-    let remaining = cost;
-    for (const batch of pointsBatches) {
-      if (remaining <= 0) break;
-      const available = batch.pointsAvailable || 0;
-      if (available <= 0) continue;
-      const toConsume = Math.min(available, remaining);
-      batch.pointsAvailable = available - toConsume;
-      remaining -= toConsume;
-      await this.pointRepo.save(batch);
-    }
+      let remaining = cost;
+      for (const batch of batches) {
+        if (remaining <= 0) break;
+        const available = batch.pointsAvailable || 0;
+        if (available <= 0) continue;
+        const toConsume = Math.min(available, remaining);
+        batch.pointsAvailable = available - toConsume;
+        remaining -= toConsume;
+        await pointRepo.save(batch);
+      }
 
-    if (remaining > 0) {
-      return Result.error(new Error('Insufficient points'));
-    }
+      if (remaining > 0) {
+        throw new Error('Insufficient points');
+      }
+
+      // persist a redemption record could be added here (not implemented yet)
+      return;
+    });
 
     const evt = createRewardRedeemedEvent({ customerId: cmd.customerId, rewardCode: cmd.rewardCode, pointsConsumed: cost });
     await this.eventBus.publish([evt]);

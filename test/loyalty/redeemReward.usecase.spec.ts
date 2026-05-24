@@ -12,8 +12,10 @@ describe('RedeemRewardUseCase', () => {
     };
     const mockRewardRepo = { findByCode: jest.fn().mockResolvedValue({ id: 1, pointsCost: 80, isActive: true }) };
     const mockEventBus = { publish: jest.fn().mockResolvedValue(true) };
+    const mockManager = { getRepository: jest.fn().mockReturnValue({ find: mockPointRepo.findByCustomerId, save: mockPointRepo.save }) };
+    const mockUow = { executeTransactional: jest.fn().mockImplementation((city: any, cb: any) => cb(mockManager)) };
 
-    const usecase = new RedeemRewardUseCase(mockCustomerRepo as any, mockPointRepo as any, mockRewardRepo as any, mockEventBus as any);
+    const usecase = new RedeemRewardUseCase(mockCustomerRepo as any, mockPointRepo as any, mockRewardRepo as any, mockEventBus as any, mockUow as any);
     const res = await usecase.execute({ customerId: 'c1', rewardCode: 'R1' });
     expect(res.isSuccess()).toBe(true);
     expect(mockPointRepo.save).toHaveBeenCalled();
@@ -30,8 +32,10 @@ describe('RedeemRewardUseCase', () => {
     };
     const mockRewardRepo = { findByCode: jest.fn().mockResolvedValue({ id: 1, pointsCost: 80, isActive: true }) };
     const mockEventBus = { publish: jest.fn() };
+    const mockManager = { getRepository: jest.fn().mockReturnValue({ find: mockPointRepo.findByCustomerId, save: mockPointRepo.save }) };
+    const mockUow = { executeTransactional: jest.fn().mockImplementation((city: any, cb: any) => cb(mockManager)) };
 
-    const usecase = new RedeemRewardUseCase(mockCustomerRepo as any, mockPointRepo as any, mockRewardRepo as any, mockEventBus as any);
+    const usecase = new RedeemRewardUseCase(mockCustomerRepo as any, mockPointRepo as any, mockRewardRepo as any, mockEventBus as any, mockUow as any);
     const res = await usecase.execute({ customerId: 'c1', rewardCode: 'R1' });
     expect(res.isError()).toBe(true);
   });

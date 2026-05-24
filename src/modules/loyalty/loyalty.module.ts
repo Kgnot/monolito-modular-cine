@@ -18,6 +18,7 @@ import { RedemptionController } from './controller/redemption.controller';
 import { EarnPointsUseCase } from './service/usecases/earnPoints.usecase';
 import { GetCustomerPointsBalanceUseCase } from './service/usecases/getCustomerPointsBalance.usecase';
 import { RedeemRewardUseCase } from './service/usecases/redeemReward.usecase';
+import { LoyaltyUnitOfWorkImpl } from './unit-of-work/loyalty.unit-of-work';
 
 @Module({
     imports: [
@@ -49,6 +50,11 @@ import { RedeemRewardUseCase } from './service/usecases/redeemReward.usecase';
         EarnPointsUseCase,
         GetCustomerPointsBalanceUseCase,
         RedeemRewardUseCase,
+        LoyaltyUnitOfWorkImpl,
+        {
+            provide: 'LoyaltyUnitOfWork',
+            useClass: LoyaltyUnitOfWorkImpl,
+        },
         // Controllers' dependencies (provided by module): usecases already registered above
     ],
     exports: [
