@@ -8,6 +8,12 @@ import { Inject } from '@nestjs/common';
 export class RewardController {
   constructor(@Inject(REWARD_REPOSITORY) private readonly rewardRepo: any) {}
 
+  /**
+   * Get reward details by code
+   * @param code - Unique reward code (e.g., "MOVIE_TICKET")
+   * @returns Reward object with points cost and active status
+   * @example GET /rewards/MOVIE_TICKET
+   */
   @Get(':code')
   async getByCode(@Param('code') code: string) {
     try {
@@ -19,6 +25,18 @@ export class RewardController {
     }
   }
 
+  /**
+   * Create a new reward in the catalog
+   * @param body - CreateRewardRequest with code, name, pointsCost, and optional isActive
+   * @returns Created reward object
+   * @example POST /rewards
+   * {
+   *   "code": "MOVIE_TICKET",
+   *   "name": "Free Movie Ticket",
+   *   "pointsCost": 100,
+   *   "isActive": true
+   * }
+   */
   @Post()
   async create(@Body() body: CreateRewardRequest) {
     try {

@@ -7,6 +7,19 @@ import { RedeemRewardUseCase } from '../service/usecases/redeemReward.usecase';
 export class RedemptionController {
   constructor(private readonly redeemUseCase: RedeemRewardUseCase) {}
 
+  /**
+   * Redeem a reward in exchange for points
+   * Atomically consumes points and creates redemption record
+   * @param body - RedeemRewardRequest with customerId and rewardCode
+   * @returns Redemption transaction details
+   * @example POST /redemptions
+   * {
+   *   "customerId": "550e8400-e29b-41d4-a716-446655440000",
+   *   "rewardCode": "MOVIE_TICKET"
+   * }
+   * @throws 400 if customer not found, reward inactive, or insufficient points
+   * @throws 404 if reward not found
+   */
   @Post()
   async redeem(@Body() body: RedeemRewardRequest) {
     try {

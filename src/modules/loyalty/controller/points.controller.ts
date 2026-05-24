@@ -7,6 +7,18 @@ import { EarnPointsUseCase } from '../service/usecases/earnPoints.usecase';
 export class PointsController {
   constructor(private readonly earnPoints: EarnPointsUseCase) {}
 
+  /**
+   * Award loyalty points to a customer
+   * @param body - EarnPointsRequest with customerId, points, optional origin and expiresAt
+   * @returns Success response with batch details
+   * @example POST /points/earn
+   * {
+   *   "customerId": "550e8400-e29b-41d4-a716-446655440000",
+   *   "points": 100,
+   *   "origin": "ticket_purchase",
+   *   "expiresAt": "2026-08-24T00:00:00Z"
+   * }
+   */
   @Post('earn')
   async earn(@Body() body: EarnPointsRequest) {
     try {

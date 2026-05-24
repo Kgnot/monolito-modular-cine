@@ -6,6 +6,12 @@ import { GetCustomerPointsBalanceUseCase } from '../service/usecases/getCustomer
 export class CustomerController {
   constructor(private readonly getBalance: GetCustomerPointsBalanceUseCase) {}
 
+  /**
+   * Get the available loyalty points balance for a customer
+   * @param id - Customer UUID
+   * @returns Customer points balance
+   * @example GET /customers/550e8400-e29b-41d4-a716-446655440000/points
+   */
   @Get(':id/points')
   async getPoints(@Param('id') id: string) {
     try {
