@@ -1,10 +1,12 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Customer, RedeemablePoint, Reward } from './persistence/entity';
+import { Customer, RedeemablePoint, Reward, Redemption, RedemptionDetail } from './persistence/entity';
 import {
     TypeOrmCustomerRepository,
     TypeOrmRedeemablePointRepository,
     TypeOrmRewardRepository,
+    TypeOrmRedemptionRepository,
+    TypeOrmRedemptionDetailRepository,
 } from './persistence/repository/impl';
 import { LOYALTY_REPOSITORY_FACTORY, CUSTOMER_REPOSITORY, REDEEMABLE_POINT_REPOSITORY, REWARD_REPOSITORY } from './persistence/repository/interface';
 import { LoyaltyRepositoryFactoryImpl } from './persistence/repository/factory';
@@ -22,13 +24,15 @@ import { LoyaltyUnitOfWorkImpl } from './unit-of-work/loyalty.unit-of-work';
 
 @Module({
     imports: [
-        TypeOrmModule.forFeature([Customer, RedeemablePoint, Reward]),
+        TypeOrmModule.forFeature([Customer, RedeemablePoint, Reward, Redemption, RedemptionDetail]),
     ],
     controllers: [LoyaltyController, CustomerController, PointsController, RewardController, RedemptionController],
     providers: [
         TypeOrmCustomerRepository,
         TypeOrmRedeemablePointRepository,
         TypeOrmRewardRepository,
+        TypeOrmRedemptionRepository,
+        TypeOrmRedemptionDetailRepository,
         {
             provide: LOYALTY_REPOSITORY_FACTORY,
             useClass: LoyaltyRepositoryFactoryImpl,

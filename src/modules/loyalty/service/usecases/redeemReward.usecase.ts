@@ -4,7 +4,8 @@ import { CUSTOMER_REPOSITORY, REDEEMABLE_POINT_REPOSITORY, REWARD_REPOSITORY } f
 import { createRewardRedeemedEvent } from '../../domain/events/rewardRedeemed.event';
 import { LoyaltyUnitOfWork } from '../../unit-of-work/loyalty.unit-of-work';
 import { City } from '../../../../database/region';
-import { Reward, RedeemablePoint } from '../../persistence/entity';
+import { Reward, RedeemablePoint, Redemption, RedemptionDetail } from '../../persistence/entity';
+import { v4 as uuidv4 } from 'uuid';
 
 export interface RedeemRewardCommand {
   customerId: string;
@@ -29,6 +30,7 @@ export class RedeemRewardUseCase {
     if (!reward.isActive) return Result.error(new Error('Reward inactive'));
 
     const cost = reward.pointsCost;
+    let redemptionId: string = '';
 
     await this.uow.executeTransactional<void>(City.CENTRAL, async (manager) => {
       // load points batches using transactional manager
@@ -36,6 +38,7 @@ export class RedeemRewardUseCase {
       const batches = await pointRepo.find({ where: { customerId: cmd.customerId } });
       batches.sort((a: any, b: any) => new Date(a.earnedAt).getTime() - new Date(b.earnedAt).getTime());
 
+      const consumedBatches: { batchId: string; pointsUsed: number }[] = [];
       let remaining = cost;
       for (const batch of batches) {
         if (remaining <= 0) break;
@@ -44,6 +47,7 @@ export class RedeemRewardUseCase {
         const toConsume = Math.min(available, remaining);
         batch.pointsAvailable = available - toConsume;
         remaining -= toConsume;
+        consumedBatches.push({ batchId: batch.id, pointsUsed: toConsume });
         await pointRepo.save(batch);
       }
 
@@ -51,7 +55,28 @@ export class RedeemRewardUseCase {
         throw new Error('Insufficient points');
       }
 
-      // persist a redemption record could be added here (not implemented yet)
+      // Create and persist Redemption record
+      const redemptionRepo = manager.getRepository(Redemption);
+      const redemption = new Redemption();
+      redemption.id = uuidv4();
+      redemption.customerId = cmd.customerId;
+      redemption.rewardId = reward.id;
+      redemption.branchId = uuidv4(); // TODO: obtain from context/city
+      redemption.redeemedAt = new Date();
+      await redemptionRepo.save(redemption);
+      redemptionId = redemption.id;
+
+      // Create and persist RedemptionDetail records
+      const detailRepo = manager.getRepository(RedemptionDetail);
+      for (const consumed of consumedBatches) {
+        const detail = new RedemptionDetail();
+        detail.id = uuidv4();
+        detail.redemptionId = redemptionId;
+        detail.redeemablePointsId = consumed.batchId;
+        detail.pointsUsed = consumed.pointsUsed;
+        await detailRepo.save(detail);
+      }
+
       return;
     });
 
