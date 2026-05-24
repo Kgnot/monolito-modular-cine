@@ -16,4 +16,5 @@ export interface RedeemablePointRepository {
 export interface RewardRepository {
   findById(id: number): Promise<any | null>;
   findByCode(code: string): Promise<any | null>;
+  save(reward: any): Promise<any>;
 }

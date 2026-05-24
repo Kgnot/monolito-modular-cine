@@ -17,4 +17,8 @@ export class TypeOrmRewardRepository {
   async findByCode(code: string) {
     return this.repo.findOne({ where: { code } });
   }
+
+  async save(reward: Reward) {
+    return this.repo.save(reward);
+  }
 }

@@ -11,6 +11,10 @@ import { LoyaltyRepositoryFactoryImpl } from './persistence/repository/factory';
 import { LoyaltyService } from './service/loyalty.service';
 import { LoyaltyExceptionFilter } from './domain/filters/loyalty.exception.filter';
 import { LoyaltyController } from './controller/loyalty.controller';
+import { CustomerController } from './controller/customer.controller';
+import { PointsController } from './controller/points.controller';
+import { RewardController } from './controller/reward.controller';
+import { RedemptionController } from './controller/redemption.controller';
 import { EarnPointsUseCase } from './service/usecases/earnPoints.usecase';
 import { GetCustomerPointsBalanceUseCase } from './service/usecases/getCustomerPointsBalance.usecase';
 import { RedeemRewardUseCase } from './service/usecases/redeemReward.usecase';
@@ -19,7 +23,7 @@ import { RedeemRewardUseCase } from './service/usecases/redeemReward.usecase';
     imports: [
         TypeOrmModule.forFeature([Customer, RedeemablePoint, Reward]),
     ],
-    controllers: [LoyaltyController],
+    controllers: [LoyaltyController, CustomerController, PointsController, RewardController, RedemptionController],
     providers: [
         TypeOrmCustomerRepository,
         TypeOrmRedeemablePointRepository,
@@ -45,6 +49,7 @@ import { RedeemRewardUseCase } from './service/usecases/redeemReward.usecase';
         EarnPointsUseCase,
         GetCustomerPointsBalanceUseCase,
         RedeemRewardUseCase,
+        // Controllers' dependencies (provided by module): usecases already registered above
     ],
     exports: [
         LoyaltyService,

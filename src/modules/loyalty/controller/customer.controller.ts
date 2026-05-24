@@ -1,0 +1,19 @@
+import { Controller, Get, Param } from '@nestjs/common';
+import { createApiResponse, createApiError } from '../../../shared/infrastructure/http/api.helper';
+import { GetCustomerPointsBalanceUseCase } from '../service/usecases/getCustomerPointsBalance.usecase';
+
+@Controller('customers')
+export class CustomerController {
+  constructor(private readonly getBalance: GetCustomerPointsBalanceUseCase) {}
+
+  @Get(':id/points')
+  async getPoints(@Param('id') id: string) {
+    try {
+      const res = await this.getBalance.execute(id);
+      if (res.isError()) return createApiError('GET_BALANCE_FAILED', res.getError().message, 400);
+      return createApiResponse({ balance: res.getValue() });
+    } catch (err: any) {
+      return createApiError('GET_BALANCE_ERROR', err.message || 'Internal error', 500);
+    }
+  }
+}
