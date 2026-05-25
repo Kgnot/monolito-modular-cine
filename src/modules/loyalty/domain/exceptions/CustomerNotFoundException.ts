@@ -1,4 +1,4 @@
-import { DomainException } from '../../../shared/domain/exceptions/DomainException';
+import { DomainException } from '../../../../shared/domain/exceptions/DomainException';
 
 export class CustomerNotFoundException extends DomainException {
   readonly code = 'CUSTOMER_NOT_FOUND';

@@ -1,4 +1,4 @@
-import { DomainException } from '../../../shared/domain/exceptions/DomainException';
+import { DomainException } from '../../../../shared/domain/exceptions/DomainException';
 
 export class InsufficientPointsException extends DomainException {
   readonly code = 'INSUFFICIENT_POINTS';

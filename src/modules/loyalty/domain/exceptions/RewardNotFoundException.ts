@@ -1,4 +1,4 @@
-import { DomainException } from '../../../shared/domain/exceptions/DomainException';
+import { DomainException } from '../../../../shared/domain/exceptions/DomainException';
 
 export class RewardNotFoundException extends DomainException {
   readonly code = 'REWARD_NOT_FOUND';

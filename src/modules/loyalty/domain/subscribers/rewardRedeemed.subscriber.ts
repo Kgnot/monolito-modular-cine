@@ -13,6 +13,12 @@ export class RewardRedeemedSubscriber implements Subscriber<RewardRedeemedPayloa
 
   async handle(event: DomainEvent<RewardRedeemedPayload>): Promise<void> {
     const payload = event.payload;
+
+    if (!payload) {
+      this.logger.warn(`Received ${event.eventType} without payload`);
+      return;
+    }
+
     this.logger.log(
       `Reward redeemed: customerId=${payload.customerId}, rewardCode=${payload.rewardCode}, pointsConsumed=${payload.pointsConsumed}`,
     );

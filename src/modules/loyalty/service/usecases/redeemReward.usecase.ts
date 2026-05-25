@@ -2,7 +2,7 @@ import { Inject } from '@nestjs/common';
 import { Result } from '../../../../shared/utils/Result';
 import { CUSTOMER_REPOSITORY, REDEEMABLE_POINT_REPOSITORY, REWARD_REPOSITORY } from '../../persistence/repository/interface';
 import { createRewardRedeemedEvent } from '../../domain/events/rewardRedeemed.event';
-import { LoyaltyUnitOfWork } from '../../unit-of-work/loyalty.unit-of-work';
+import type { LoyaltyUnitOfWork } from '../../unit-of-work/loyalty.unit-of-work';
 import { City } from '../../../../database/region';
 import { Reward, RedeemablePoint, Redemption, RedemptionDetail } from '../../persistence/entity';
 import { v4 as uuidv4 } from 'uuid';
@@ -29,11 +29,11 @@ export class RedeemRewardUseCase {
 
   async execute(cmd: RedeemRewardCommand): Promise<Result<void>> {
     const customer = await this.customerRepo.findById(cmd.customerId);
-    if (!customer) return Result.error(new CustomerNotFoundException());
+    if (!customer) return Result.error(new CustomerNotFoundException() as unknown as Error);
 
     const reward = await this.rewardRepo.findByCode(cmd.rewardCode);
-    if (!reward) return Result.error(new RewardNotFoundException());
-    if (!reward.isActive) return Result.error(new RewardInactiveException());
+    if (!reward) return Result.error(new RewardNotFoundException() as unknown as Error);
+    if (!reward.isActive) return Result.error(new RewardInactiveException() as unknown as Error);
 
     const cost = reward.pointsCost;
     let redemptionId: string = '';

@@ -13,6 +13,12 @@ export class PointsEarnedSubscriber implements Subscriber<PointsEarnedPayload> {
 
   async handle(event: DomainEvent<PointsEarnedPayload>): Promise<void> {
     const payload = event.payload;
+
+    if (!payload) {
+      this.logger.warn(`Received ${event.eventType} without payload`);
+      return;
+    }
+
     this.logger.log(
       `Points earned: customerId=${payload.customerId}, points=${payload.points}, origin=${payload.origin}`,
     );

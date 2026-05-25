@@ -1,4 +1,4 @@
-import { DomainException } from '../../../shared/domain/exceptions/DomainException';
+import { DomainException } from '../../../../shared/domain/exceptions/DomainException';
 
 export class RewardInactiveException extends DomainException {
   readonly code = 'REWARD_INACTIVE';

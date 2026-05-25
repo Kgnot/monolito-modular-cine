@@ -11,7 +11,7 @@ export class GetCustomerPointsBalanceUseCase {
 
   async execute(customerId: string): Promise<Result<number>> {
     const customer = await this.customerRepo.findById(customerId);
-    if (!customer) return Result.error(new CustomerNotFoundException());
+    if (!customer) return Result.error(new CustomerNotFoundException() as unknown as Error);
 
     const points = await this.pointRepo.findByCustomerId(customerId);
     const total = (points || []).reduce((acc: number, p: any) => acc + (p.pointsAvailable || 0), 0);

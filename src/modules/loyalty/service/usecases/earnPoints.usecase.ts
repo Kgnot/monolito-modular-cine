@@ -21,7 +21,7 @@ export class EarnPointsUseCase {
 
   async execute(cmd: EarnPointsCommand): Promise<Result<void>> {
     const customer = await this.customerRepo.findById(cmd.customerId);
-    if (!customer) return Result.error(new CustomerNotFoundException());
+    if (!customer) return Result.error(new CustomerNotFoundException() as unknown as Error);
 
     const point = {
       customerId: cmd.customerId,

@@ -1,7 +1,7 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus } from '@nestjs/common';
 import { Response } from 'express';
-import { DomainException } from '../../../shared/domain/exceptions/DomainException';
-import { createApiError } from '../../../shared/infrastructure/http/api.helper';
+import { DomainException } from '../../../../shared/domain/exceptions/DomainException';
+import { createApiError } from '../../../../shared/infrastructure/http/api.helper';
 
 @Catch(DomainException)
 export class LoyaltyExceptionFilter implements ExceptionFilter {
