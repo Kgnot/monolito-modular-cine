@@ -12,6 +12,7 @@ import { LoyaltyRepositoryFactoryImpl } from './persistence/repository/factory';
 import { LoyaltyService } from './service/loyalty.service';
 import { LoyaltyExceptionFilter } from './domain/filters/loyalty.exception.filter';
 import { LoyaltyController } from './controller/loyalty.controller';
+import { LoyaltyDebugController } from './controller/loyalty-debug.controller';
 import { CustomerController } from './controller/customer.controller';
 import { PointsController } from './controller/points.controller';
 import { RewardController } from './controller/reward.controller';
@@ -29,7 +30,7 @@ import { DatabaseModule } from '../../database/database.module';
           DatabaseModule.forFeature([Customer, RedeemablePoint, Reward, Redemption, RedemptionDetail]),
         SharedKernelModule.register('inmemory'),
     ],
-    controllers: [LoyaltyController, CustomerController, PointsController, RewardController, RedemptionController],
+    controllers: [LoyaltyController, LoyaltyDebugController, CustomerController, PointsController, RewardController, RedemptionController],
     providers: [
         TypeOrmCustomerRepository,
         TypeOrmRedeemablePointRepository,
