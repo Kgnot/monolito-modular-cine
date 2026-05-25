@@ -1,10 +1,16 @@
 import { Controller, Get, Param } from '@nestjs/common';
 import { createApiResponse, createApiError } from '../../../shared/infrastructure/http/api.helper';
 import { GetCustomerPointsBalanceUseCase } from '../service/usecases/getCustomerPointsBalance.usecase';
+import { CUSTOMER_REPOSITORY, REDEEMABLE_POINT_REPOSITORY } from '../persistence/repository/interface';
+import { Inject } from '@nestjs/common';
 
 @Controller('customers')
 export class CustomerController {
-  constructor(private readonly getBalance: GetCustomerPointsBalanceUseCase) {}
+  constructor(
+    private readonly getBalance: GetCustomerPointsBalanceUseCase,
+    @Inject(CUSTOMER_REPOSITORY) private readonly customerRepo: any,
+    @Inject(REDEEMABLE_POINT_REPOSITORY) private readonly pointRepo: any,
+  ) {}
 
   /**
    * Get the available loyalty points balance for a customer

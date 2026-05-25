@@ -3,6 +3,7 @@ import { createApiResponse, createApiError } from '../../../shared/infrastructur
 import { CreateRewardRequest } from '../api/dto/createReward.request';
 import { REWARD_REPOSITORY } from '../persistence/repository/interface';
 import { Inject } from '@nestjs/common';
+import { LoyaltyMapper } from '../service/loyalty.mapper';
 
 @Controller('rewards')
 export class RewardController {
@@ -19,7 +20,8 @@ export class RewardController {
     try {
       const reward = await this.rewardRepo.findByCode(code);
       if (!reward) return createApiError('REWARD_NOT_FOUND', `Reward ${code} not found`, 404);
-      return createApiResponse(reward);
+      const dto = LoyaltyMapper.toRewardDto(reward);
+      return createApiResponse(dto);
     } catch (err: any) {
       return createApiError('GET_REWARD_ERROR', err.message || 'Internal error', 500);
     }
@@ -47,7 +49,8 @@ export class RewardController {
         isActive: body.isActive ?? true,
       };
       const saved = await this.rewardRepo.save(reward);
-      return createApiResponse(saved);
+      const dto = LoyaltyMapper.toRewardDto(saved);
+      return createApiResponse(dto);
     } catch (err: any) {
       return createApiError('CREATE_REWARD_ERROR', err.message || 'Internal error', 500);
     }

@@ -6,6 +6,12 @@ import { LoyaltyUnitOfWork } from '../../unit-of-work/loyalty.unit-of-work';
 import { City } from '../../../../database/region';
 import { Reward, RedeemablePoint, Redemption, RedemptionDetail } from '../../persistence/entity';
 import { v4 as uuidv4 } from 'uuid';
+import {
+  CustomerNotFoundException,
+  InsufficientPointsException,
+  RewardInactiveException,
+  RewardNotFoundException,
+} from '../../domain/exceptions';
 
 export interface RedeemRewardCommand {
   customerId: string;
@@ -23,11 +29,11 @@ export class RedeemRewardUseCase {
 
   async execute(cmd: RedeemRewardCommand): Promise<Result<void>> {
     const customer = await this.customerRepo.findById(cmd.customerId);
-    if (!customer) return Result.error(new Error('Customer not found'));
+    if (!customer) return Result.error(new CustomerNotFoundException());
 
     const reward = await this.rewardRepo.findByCode(cmd.rewardCode);
-    if (!reward) return Result.error(new Error('Reward not found'));
-    if (!reward.isActive) return Result.error(new Error('Reward inactive'));
+    if (!reward) return Result.error(new RewardNotFoundException());
+    if (!reward.isActive) return Result.error(new RewardInactiveException());
 
     const cost = reward.pointsCost;
     let redemptionId: string = '';
@@ -52,7 +58,7 @@ export class RedeemRewardUseCase {
       }
 
       if (remaining > 0) {
-        throw new Error('Insufficient points');
+        throw new InsufficientPointsException();
       }
 
       // Create and persist Redemption record

@@ -3,6 +3,7 @@ import { Result } from '../../../../shared/utils/Result';
 import { CUSTOMER_REPOSITORY, REDEEMABLE_POINT_REPOSITORY } from '../../persistence/repository/interface';
 import { DomainEvent } from '../../../../shared/domain/domain.event';
 import { createPointsEarnedEvent } from '../../domain/events/pointsEarned.event';
+import { CustomerNotFoundException } from '../../domain/exceptions';
 
 export interface EarnPointsCommand {
   customerId: string;
@@ -20,7 +21,7 @@ export class EarnPointsUseCase {
 
   async execute(cmd: EarnPointsCommand): Promise<Result<void>> {
     const customer = await this.customerRepo.findById(cmd.customerId);
-    if (!customer) return Result.error(new Error('Customer not found'));
+    if (!customer) return Result.error(new CustomerNotFoundException());
 
     const point = {
       customerId: cmd.customerId,
@@ -32,7 +33,12 @@ export class EarnPointsUseCase {
 
     await this.pointRepo.save(point);
 
-    const evt: DomainEvent = createPointsEarnedEvent({ customerId: cmd.customerId, points: cmd.points, expiresAt: cmd.expiresAt, origin: cmd.origin });
+    const evt: DomainEvent = createPointsEarnedEvent({
+      customerId: cmd.customerId,
+      points: cmd.points,
+      expiresAt: cmd.expiresAt,
+      origin: cmd.origin,
+    });
     await this.eventBus.publish([evt]);
 
     return Result.ok(undefined as void);
