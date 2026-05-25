@@ -1,5 +1,4 @@
 import { Module, OnModuleInit, Inject } from "@nestjs/common";
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { Customer, RedeemablePoint, Reward, Redemption, RedemptionDetail } from './persistence/entity';
 import {
     TypeOrmCustomerRepository,
@@ -23,10 +22,11 @@ import { RedeemRewardUseCase } from './service/usecases/redeemReward.usecase';
 import { LoyaltyUnitOfWorkImpl } from './unit-of-work/loyalty.unit-of-work';
 import { PointsEarnedSubscriber, RewardRedeemedSubscriber } from './domain/subscribers';
 import { SharedKernelModule } from '../../shared/infrastructure/shared-kernel.module';
+import { DatabaseModule } from '../../database/database.module';
 
 @Module({
     imports: [
-        TypeOrmModule.forFeature([Customer, RedeemablePoint, Reward, Redemption, RedemptionDetail]),
+          DatabaseModule.forFeature([Customer, RedeemablePoint, Reward, Redemption, RedemptionDetail]),
         SharedKernelModule.register('inmemory'),
     ],
     controllers: [LoyaltyController, CustomerController, PointsController, RewardController, RedemptionController],

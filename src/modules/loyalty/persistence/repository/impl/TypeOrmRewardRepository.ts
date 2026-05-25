@@ -1,24 +1,25 @@
 import { Injectable } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { InjectRepository } from '@nestjs/typeorm';
+import { GeoDatasourceService } from '../../../../../database/geo-datasource.service';
+import { City } from '../../../../../database/region';
 import { Reward } from '../../entity';
 
 @Injectable()
 export class TypeOrmRewardRepository {
-  constructor(
-    @InjectRepository(Reward)
-    private readonly repo: Repository<Reward>,
-  ) {}
+  constructor(private readonly geoDs: GeoDatasourceService) {}
 
   async findById(id: number) {
-    return this.repo.findOne({ where: { id } });
+    const repo: Repository<Reward> = this.geoDs.getRepository(Reward, City.CENTRAL);
+    return repo.findOne({ where: { id } });
   }
 
   async findByCode(code: string) {
-    return this.repo.findOne({ where: { code } });
+    const repo: Repository<Reward> = this.geoDs.getRepository(Reward, City.CENTRAL);
+    return repo.findOne({ where: { code } });
   }
 
   async save(reward: Reward) {
-    return this.repo.save(reward);
+    const repo: Repository<Reward> = this.geoDs.getRepository(Reward, City.CENTRAL);
+    return repo.save(reward);
   }
 }

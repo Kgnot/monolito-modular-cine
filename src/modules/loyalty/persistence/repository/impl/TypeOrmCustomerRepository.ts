@@ -1,16 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { InjectRepository } from '@nestjs/typeorm';
+import { GeoDatasourceService } from '../../../../../database/geo-datasource.service';
+import { City } from '../../../../../database/region';
 import { Customer } from '../../entity';
 
 @Injectable()
 export class TypeOrmCustomerRepository {
-  constructor(
-    @InjectRepository(Customer)
-    private readonly repo: Repository<Customer>,
-  ) {}
+  constructor(private readonly geoDs: GeoDatasourceService) {}
 
   async findById(id: string) {
-    return this.repo.findOne({ where: { id } });
+    const repo: Repository<Customer> = this.geoDs.getRepository(Customer, City.CENTRAL);
+    return repo.findOne({ where: { id } });
   }
 }
