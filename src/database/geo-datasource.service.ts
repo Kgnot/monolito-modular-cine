@@ -14,8 +14,8 @@ export class GeoDatasourceService implements OnModuleInit {
     private readonly useSsl = (process.env.APP_ENV ?? 'local') === 'production';
 
     constructor(
-        private readonly configService: ConfigService,
-        @Inject(ENTITIES) private readonly entities: GeoEntity[]
+      private readonly configService: ConfigService,
+      @Inject(ENTITIES) private readonly entities: GeoEntity[]
     ) { }
 
     async onModuleInit() {
