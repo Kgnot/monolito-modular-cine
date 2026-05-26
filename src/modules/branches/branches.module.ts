@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { SharedKernelModule } from "@shared/infrastructure/shared-kernel.module";
+import { CoreModule } from "@shared/infrastructure/core.module";
 import { CreateMultiplexUseCase } from "./application/usecase/CreateMultiplex.usecase";
 import { GoogleGeocoderService } from "./infrastructure/geocoder/GoogleGeocoderService";
 import { GEOCODER_SERVICE } from "./domain/service/GeocoderService";
@@ -34,7 +34,7 @@ import { BRANCHES_PORT } from "./api/branches.token";
 
 @Module({
     imports: [
-        SharedKernelModule.register("inmemory"),
+        CoreModule,
         DatabaseModule.forFeature(
             [
                 BranchEntity,
