@@ -1,14 +1,24 @@
 import { DomainEvent } from '@shared/domain/domain.event';
+import { City } from '@database/region';
+import type { PaymentMethod } from '../service/payment-methods';
 
-export interface PaymentProcessedPayload {
-  paymentId: string;
-  saleId: string;
-  invoiceId: string;
+export interface Payment {
+  id: string;
+  sale_id: string;
+  paymentMethod: PaymentMethod;
   amount: number;
-  methodId: number;
-  statusId: number;
-  paidAt: Date;
 }
+
+export interface PaymentConfirmedPayload {
+  customerId: string;
+  payment: Payment;
+  city: City;
+  invoiceId?: string;
+  statusId?: number;
+  paidAt?: Date;
+}
+
+export type PaymentProcessedPayload = PaymentConfirmedPayload;
 
 export class PaymentProcessedEvent implements DomainEvent<PaymentProcessedPayload> {
   eventId: string;
