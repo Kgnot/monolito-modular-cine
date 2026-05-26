@@ -7,7 +7,7 @@ import {
     TypeOrmRedemptionRepository,
     TypeOrmRedemptionDetailRepository,
 } from './persistence/repository/impl';
-import { LOYALTY_REPOSITORY_FACTORY, CUSTOMER_REPOSITORY, REDEEMABLE_POINT_REPOSITORY, REWARD_REPOSITORY } from './persistence/repository/interface';
+import { LOYALTY_REPOSITORY_FACTORY, CUSTOMER_REPOSITORY, REDEEMABLE_POINT_REPOSITORY, REWARD_REPOSITORY, REDEMPTION_REPOSITORY, REDEMPTION_DETAIL_REPOSITORY } from './persistence/repository/interface';
 import { LoyaltyRepositoryFactoryImpl } from './persistence/repository/factory';
 import { LoyaltyService } from './service/loyalty.service';
 import { LoyaltyExceptionFilter } from './domain/filters/loyalty.exception.filter';
@@ -20,6 +20,7 @@ import { RedemptionController } from './controller/redemption.controller';
 import { EarnPointsUseCase } from './service/usecases/earnPoints.usecase';
 import { GetCustomerPointsBalanceUseCase } from './service/usecases/getCustomerPointsBalance.usecase';
 import { RedeemRewardUseCase } from './service/usecases/redeemReward.usecase';
+import { CancelRedemptionUseCase } from './service/usecases/cancelRedemption.usecase';
 import { LoyaltyUnitOfWorkImpl } from './unit-of-work/loyalty.unit-of-work';
 import { PointsEarnedSubscriber, RewardRedeemedSubscriber } from './domain/subscribers';
 import { SharedKernelModule } from '../../shared/infrastructure/shared-kernel.module';
@@ -53,11 +54,20 @@ import { DatabaseModule } from '../../database/database.module';
             provide: REWARD_REPOSITORY,
             useClass: TypeOrmRewardRepository,
         },
+        {
+            provide: REDEMPTION_REPOSITORY,
+            useClass: TypeOrmRedemptionRepository,
+        },
+        {
+            provide: REDEMPTION_DETAIL_REPOSITORY,
+            useClass: TypeOrmRedemptionDetailRepository,
+        },
         LoyaltyService,
         LoyaltyExceptionFilter,
         EarnPointsUseCase,
         GetCustomerPointsBalanceUseCase,
         RedeemRewardUseCase,
+        CancelRedemptionUseCase,
         LoyaltyUnitOfWorkImpl,
         {
             provide: 'LoyaltyUnitOfWork',

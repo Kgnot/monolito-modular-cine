@@ -42,11 +42,15 @@ export class RedeemRewardUseCase {
       // load points batches using transactional manager
       const pointRepo = manager.getRepository(RedeemablePoint);
       const batches = await pointRepo.find({ where: { customerId: cmd.customerId } });
-      batches.sort((a: any, b: any) => new Date(a.earnedAt).getTime() - new Date(b.earnedAt).getTime());
+      
+      // Filter out expired batches
+      const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+      const validBatches = batches.filter((b: any) => !b.expiresAt || b.expiresAt >= today);
+      validBatches.sort((a: any, b: any) => new Date(a.earnedAt).getTime() - new Date(b.earnedAt).getTime());
 
       const consumedBatches: { batchId: string; pointsUsed: number }[] = [];
       let remaining = cost;
-      for (const batch of batches) {
+      for (const batch of validBatches) {
         if (remaining <= 0) break;
         const available = batch.pointsAvailable || 0;
         if (available <= 0) continue;
