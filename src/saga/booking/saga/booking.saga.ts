@@ -41,11 +41,6 @@ export class BookingSaga {
   }
 
   private async _reserveSeats(cmd: BookingCommand): Promise<Result<string>> {
-    this.logger.debug(
-      '[SAGA] _reserveSeats - iniciamos antes del promise - ',
-      (cmd),
-    );
-
     try {
       const reservations = await Promise.all(
         cmd.sagaSeats.map((seat) =>
