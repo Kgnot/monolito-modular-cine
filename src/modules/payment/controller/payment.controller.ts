@@ -1,12 +1,14 @@
 import { Controller, Post, Body, Inject, Logger } from "@nestjs/common";
+import { ApiTags, ApiOperation, ApiResponse, ApiBody } from "@nestjs/swagger";
 import type { PaymentApi, RefundPaymentInput } from "../api/payment.api.interface";
 import { ProcessPaymentRequest } from "./dto/process-payment.request";
 import { RefundPaymentRequest } from "./dto/refund-payment.request";
-import { ApiResponse } from '@shared/infrastructure/http/api/response/ApiResponse';
+import { ApiResponse as ApiResponseInterface } from '@shared/infrastructure/http/api/response/ApiResponse';
 import { ApiErrorResponse } from '@shared/infrastructure/http/api/error/ApiError';
 import { createApiResponse, createApiError } from '@shared/infrastructure/http/api.helper';
 
 @Controller("payments")
+@ApiTags("Payments")
 export class PaymentController {
   private logger = new Logger(PaymentController.name);
 
@@ -15,7 +17,51 @@ export class PaymentController {
   ) {}
 
   @Post("process")
-  async processPayment(@Body() request: ProcessPaymentRequest): Promise<ApiResponse | ApiErrorResponse> {
+  @ApiOperation({
+    summary: "Process a payment",
+    description: "Processes a payment for a sale and invoices. Emits a PaymentProcessedEvent."
+  })
+  @ApiBody({
+    type: ProcessPaymentRequest,
+    description: "Payment processing details"
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Payment processed successfully",
+    schema: {
+      example: {
+        success: true,
+        data: {
+          paymentId: "550e8400-e29b-41d4-a716-446655440000",
+          statusId: 1,
+          paidAt: "2026-05-26T10:30:00.000Z"
+        },
+        metadata: {
+          timestamp: "2026-05-26T10:30:00.000Z"
+        }
+      }
+    }
+  })
+  @ApiResponse({
+    status: 400,
+    description: "Invalid request parameters"
+  })
+  @ApiResponse({
+    status: 500,
+    description: "Payment processing failed",
+    schema: {
+      example: {
+        success: false,
+        error: {
+          code: "PAYMENT_PROCESS_ERROR",
+          message: "Failed to process payment",
+          statusCode: 500,
+          timestamp: "2026-05-26T10:30:00.000Z"
+        }
+      }
+    }
+  })
+  async processPayment(@Body() request: ProcessPaymentRequest): Promise<ApiResponseInterface | ApiErrorResponse> {
     return this.handleAsync(
       async () => {
         this.logger.log(`Processing payment for sale: ${request.saleId}`);
@@ -43,7 +89,52 @@ export class PaymentController {
   }
 
   @Post("refund")
-  async refundPayment(@Body() request: RefundPaymentRequest): Promise<ApiResponse | ApiErrorResponse> {
+  @ApiOperation({
+    summary: "Process a refund",
+    description: "Processes a refund for an existing payment. Emits a PaymentRefundedEvent."
+  })
+  @ApiBody({
+    type: RefundPaymentRequest,
+    description: "Refund processing details"
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Refund processed successfully",
+    schema: {
+      example: {
+        success: true,
+        data: {
+          refundId: "550e8400-e29b-41d4-a716-446655440001",
+          originalPaymentId: "550e8400-e29b-41d4-a716-446655440000",
+          amount: 99.99,
+          refundedAt: "2026-05-26T10:35:00.000Z"
+        },
+        metadata: {
+          timestamp: "2026-05-26T10:35:00.000Z"
+        }
+      }
+    }
+  })
+  @ApiResponse({
+    status: 400,
+    description: "Invalid request parameters"
+  })
+  @ApiResponse({
+    status: 500,
+    description: "Refund processing failed",
+    schema: {
+      example: {
+        success: false,
+        error: {
+          code: "REFUND_PROCESS_ERROR",
+          message: "Failed to process refund",
+          statusCode: 500,
+          timestamp: "2026-05-26T10:35:00.000Z"
+        }
+      }
+    }
+  })
+  async refundPayment(@Body() request: RefundPaymentRequest): Promise<ApiResponseInterface | ApiErrorResponse> {
     return this.handleAsync(
       async () => {
         this.logger.log(`Processing refund for payment: ${request.paymentId}`);
@@ -69,13 +160,7 @@ export class PaymentController {
     );
   }
 
-  /**
-   * Generic handler for async operations with error handling
-   * @param asyncFn The async function to execute
-   * @param errorCode The error code to use if an exception occurs
-   * @param errorMessage The error message to use if an exception occurs
-   * @returns ApiResponse or ApiErrorResponse
-   */
+
   private async handleAsync<T>(
     asyncFn: () => Promise<T>,
     errorCode: string = "INTERNAL_SERVER_ERROR",
