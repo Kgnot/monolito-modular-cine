@@ -1,10 +1,8 @@
 import { Module } from '@nestjs/common';
-import { APP_INTERCEPTOR } from '@nestjs/core';
 import { DatabaseModule } from '@database/database.module';
-import { SharedKernelModule } from '@shared/infrastructure/shared-kernel.module';
+import { CoreModule } from '@shared/infrastructure/core.module';
 import { TicketController } from './controller/ticket.controller';
 import { TicketEntity } from './entity/ticket.entity';
-import { TicketErrorInterceptor } from './errors/ticket-error.interceptor';
 import { TICKET_REPOSITORY } from './repository/ticket-repository.token';
 import { TicketRepositoryImpl } from './repository/impl/ticket.repository.impl';
 import { TicketService } from './service/ticket.service';
@@ -13,7 +11,7 @@ import { TICKET_OFFICE_PORT } from './api/ticket-office.token';
 
 @Module({
   imports: [
-    SharedKernelModule.register('inmemory'),
+    CoreModule,
     DatabaseModule.forFeature([TicketEntity]),
   ],
   controllers: [TicketController],
