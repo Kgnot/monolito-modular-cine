@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { CoreModule } from "../../shared/infrastructure/core.module";
+import { CoreModule } from '@shared/infrastructure/core.module';
 import { PaymentController } from "./controller/payment.controller";
 import { MockPaymentService } from "./service/mock-payment.service";
 import { PaymentApi } from "./api/payment.api";

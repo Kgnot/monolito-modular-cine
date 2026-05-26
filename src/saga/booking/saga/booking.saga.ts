@@ -217,6 +217,7 @@ export class BookingSaga {
       inventoryId: snack.inventoryId,
       unitPrice: snack.unitPrice.toString(),
     }));
+    this.logger.debug('Los snacksItems que intentamos: ', snackItems);
 
     const result = await this.concessions.createOrder(
       saga.data.city,
@@ -305,6 +306,8 @@ export class BookingSaga {
     try {
       const totalSeats =
         saga.data.seat?.reduce((sum, seat) => sum + seat.price, 0) ?? 0;
+
+      this.logger.debug("total seats:",totalSeats);
 
       const ticket = await this.ticketOffice.createTicket(
         saga.data.saleId,

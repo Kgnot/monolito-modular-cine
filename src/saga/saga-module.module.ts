@@ -1,4 +1,4 @@
-import { Inject, Module, OnModuleInit } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { DatabaseModule } from '@database/database.module';
 import { BillingModule } from '@/modules/billing/billing.module';
 import { ConsessionsModule } from '@/modules/consessions/consessions.module';
@@ -9,7 +9,6 @@ import {
   SAGA_GEO_REPOSITORY_FACTORY_TOKEN,
   SagaGeoRepositoryFactoryImpl,
 } from '@/saga/booking/persistence/factory/saga-geo-repository.factory';
-import type { EventBus } from '@shared/domain/EventBus';
 import { BookingSaga } from '@/saga/booking/saga/booking.saga';
 import { PaymentConfirmedSubscriber } from '@/saga/booking/subscribers/payment-confirmed.subscriber';
 import {
@@ -54,7 +53,7 @@ import { SchedulingModule } from '@modules/scheduling/scheduling.module';
     },
     {
       provide: SAGA_SCHEDULING_PORT,
-      useClass: LocalSchedulingPortAdapter,  // TODO | Falta por crear el modulo
+      useClass: LocalSchedulingPortAdapter,
     },
     {
       provide: SAGA_CONCESSIONS_PORT,
@@ -70,15 +69,4 @@ import { SchedulingModule } from '@modules/scheduling/scheduling.module';
     }
   ],
 })
-export class SagaModuleModule implements OnModuleInit {
-  constructor(
-    @Inject("EVENT_BUS") private readonly eventBus: EventBus,
-    private readonly paymentConfirmedSub: PaymentConfirmedSubscriber,
-  ) {
-  }
-
-  async onModuleInit() {
-    await this.eventBus.subscribe(this.paymentConfirmedSub, 'sale.payment.confirmed.*');
-  }
-
-}
+export class SagaModuleModule {}
