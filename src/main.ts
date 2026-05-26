@@ -11,7 +11,9 @@ for (const envFilePath of envByMode[env] ?? ['.env']) {
   dotenv.config({ path: envFilePath, override: false });
 }
 
-require('newrelic');
+if (process.env.NEW_RELIC_LICENSE_KEY) {
+  require('newrelic');
+}
 
 const { NestFactory } = require('@nestjs/core');
 const { AppModule } = require('./app.module');
