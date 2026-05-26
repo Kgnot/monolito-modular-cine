@@ -13,7 +13,7 @@ import { TICKET_OFFICE_PORT } from './api/ticket-office.token';
 
 @Module({
   imports: [
-    SharedKernelModule.register("inmemory"),
+    SharedKernelModule.register('inmemory'),
     DatabaseModule.forFeature([TicketEntity]),
   ],
   controllers: [TicketController],
@@ -28,12 +28,7 @@ import { TICKET_OFFICE_PORT } from './api/ticket-office.token';
       provide: TICKET_OFFICE_PORT,
       useClass: TicketOfficeImplApi,
     },
-    {
-      provide: APP_INTERCEPTOR,
-      useClass: TicketErrorInterceptor,
-    },
   ],
   exports: [TICKET_OFFICE_PORT],
 })
-export class TicketTOfficeModule {
-}
+export class TicketTOfficeModule {}
