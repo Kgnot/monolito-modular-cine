@@ -78,10 +78,7 @@ export class SagaModuleModule implements OnModuleInit {
   }
 
   async onModuleInit() {
-    await this.eventBus.subscribe(
-      this.paymentConfirmedSub,
-      'payment-confirmed',
-    );
+    await this.eventBus.subscribe(this.paymentConfirmedSub, 'sale.payment.confirmed.*');
   }
 
 }
