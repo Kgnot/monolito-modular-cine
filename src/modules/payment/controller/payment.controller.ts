@@ -1,6 +1,6 @@
 import { Controller, Post, Body, Inject, Logger } from "@nestjs/common";
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from "@nestjs/swagger";
-import type { PaymentApi, RefundPaymentInput } from "../api/payment.api.interface";
+import type { PaymentService, RefundServiceInput } from "../service/payment.service.interface";
 import { ProcessPaymentRequest } from "./dto/process-payment.request";
 import { RefundPaymentRequest } from "./dto/refund-payment.request";
 import { ApiResponse as ApiResponseInterface } from '@shared/infrastructure/http/api/response/ApiResponse';
@@ -13,7 +13,7 @@ export class PaymentController {
   private logger = new Logger(PaymentController.name);
 
   constructor(
-    @Inject("PAYMENT_API") private paymentApi: PaymentApi
+    @Inject("PAYMENT_SERVICE") private paymentService: PaymentService
   ) {}
 
   @Post("process")
@@ -66,12 +66,13 @@ export class PaymentController {
       async () => {
         this.logger.log(`Processing payment for sale: ${request.saleId}`);
 
-        // Call the API
-        const paymentResult = await this.paymentApi.processPayment({
+        const paymentResult = await this.paymentService.processPayment({
+          customerId: request.customerId,
           saleId: request.saleId,
           invoiceId: request.invoiceId,
           amount: request.amount,
           methodId: request.methodId,
+          city: request.city,
           token: request.token
         });
 
@@ -139,12 +140,12 @@ export class PaymentController {
       async () => {
         this.logger.log(`Processing refund for payment: ${request.paymentId}`);
 
-        const refundInput: RefundPaymentInput = {
+        const refundInput: RefundServiceInput = {
           paymentId: request.paymentId,
           amount: request.amount
         };
 
-        const refundResult = await this.paymentApi.refundPayment(refundInput);
+        const refundResult = await this.paymentService.refundPayment(refundInput);
 
         this.logger.log(`Refund processed successfully: ${refundResult.refundId}`);
 

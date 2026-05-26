@@ -1,8 +1,12 @@
+import { City } from "@database/region";
+
 export interface ProcessPaymentServiceInput {
+  customerId: string;
   saleId: string;
   invoiceId: string;
   amount: number;
   methodId: number;
+  city: City;
   token?: string;
 }
 

@@ -15,6 +15,7 @@ import {
   PaymentRefundedEvent,
   type PaymentRefundedPayload,
 } from '../events/payment-refunded.event';
+import { resolvePaymentMethod } from './payment-methods';
 
 @Injectable()
 export class MockPaymentService implements PaymentService {
@@ -35,16 +36,21 @@ export class MockPaymentService implements PaymentService {
     const paymentId = crypto.randomUUID();
     const paidAt = new Date();
     const statusId = 1; // PAID/COMPLETED
+    const paymentMethod = resolvePaymentMethod(input.methodId);
 
     this.logger.log(`[MOCK] Payment processed successfully: ${paymentId}`);
 
     // Emit event for billing module to subscribe
     const eventPayload: PaymentProcessedPayload = {
-      paymentId,
-      saleId: input.saleId,
+      customerId: input.customerId,
+      payment: {
+        id: paymentId,
+        sale_id: input.saleId,
+        paymentMethod,
+        amount: input.amount,
+      },
+      city: input.city,
       invoiceId: input.invoiceId,
-      amount: input.amount,
-      methodId: input.methodId,
       statusId,
       paidAt,
     };
