@@ -44,5 +44,5 @@ export interface BookingCommand {
   sagaCustomer: SagaCustomer,
   sagaShow: SagaShow,
   sagaSeats: SagaSeat[],
-  sagaSnacks: SagaSnack[],
+  sagaSnacks?: SagaSnack[],
 }
