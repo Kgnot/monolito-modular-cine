@@ -23,6 +23,7 @@ import { LocalConcessionsPortAdapter } from '@/saga/ports/adapters/local-concess
 import { LocalTicketOfficePortAdapter } from '@/saga/ports/adapters/local-ticket-office-port.adapter';
 import { SagaBookingController } from './booking/controller/saga-booking/saga-booking.controller';
 import { LocalSchedulingPortAdapter } from './ports/adapters/local-sheduling-port.adapter';
+import { SchedulingModule } from '@modules/scheduling/scheduling.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { LocalSchedulingPortAdapter } from './ports/adapters/local-sheduling-por
     BillingModule,
     ConsessionsModule,
     TicketTOfficeModule,
+    SchedulingModule
   ],
   controllers: [
     SagaBookingController,
@@ -62,6 +64,10 @@ import { LocalSchedulingPortAdapter } from './ports/adapters/local-sheduling-por
       provide: SAGA_TICKET_OFFICE_PORT,
       useClass: LocalTicketOfficePortAdapter,
     },
+    {
+      provide: SAGA_SCHEDULING_PORT,
+      useClass: LocalSchedulingPortAdapter
+    }
   ],
 })
 export class SagaModuleModule implements OnModuleInit {

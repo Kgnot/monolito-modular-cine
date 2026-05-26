@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class SagaCustomer {
   @ApiProperty({ format: 'uuid' })
@@ -92,6 +92,6 @@ export class BookingRequest {
   @ApiProperty({ type: () => SagaSeat, isArray: true })
   sagaSeats!: SagaSeat[];
 
-  @ApiProperty({ type: () => SagaSnack, isArray: true, required: false })
-  sagaSnacks!: SagaSnack[];
+  @ApiPropertyOptional({ type: () => SagaSnack, isArray: true })
+  sagaSnacks?: SagaSnack[];
 }

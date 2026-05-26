@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { DomainEvent } from '@shared/domain/domain.event';
 import { PaymentConfirmedPayload } from '@/saga/payload/payment-confirmed.payload';
 import * as ports from '@/saga/ports';
@@ -12,19 +12,27 @@ import {
 import type { City } from '@database/region';
 import { SagaOrderRepository } from '../repository/sagaOrderRepository';
 import { SagaBookingSnacks } from '../entity/saga.types';
+import { SAGA_SCHEDULING_PORT } from '@/saga/ports';
+import { Result } from '@shared/utils/Result';
 
 @Injectable()
 export class BookingSaga {
   private readonly logger = new Logger(BookingSaga.name);
+  private readonly reservationTtlSeconds = 10 * 60;
 
   constructor(
     @Inject('EVENT_BUS') private readonly eventBus: EventBus,
-    @Inject(SAGA_GEO_REPOSITORY_FACTORY_TOKEN) private readonly repositoryFactory: SagaGeoRepositoryFactory,
-    @Inject(ports.SAGA_CONCESSIONS_PORT) private readonly concessions: ports.ConcessionsPort,
-    @Inject(ports.SAGA_BILLING_PORT) private readonly billing: ports.BillingPort,
-    @Inject(ports.SAGA_TICKET_OFFICE_PORT) private readonly ticketOffice: ports.TicketOfficePort,
-    // @Optional() @Inject() private readonly scheduling?: ports.SchedulingPort,
-  ) { }
+    @Inject(SAGA_GEO_REPOSITORY_FACTORY_TOKEN)
+    private readonly repositoryFactory: SagaGeoRepositoryFactory,
+    @Inject(ports.SAGA_CONCESSIONS_PORT)
+    private readonly concessions: ports.ConcessionsPort,
+    @Inject(ports.SAGA_BILLING_PORT)
+    private readonly billing: ports.BillingPort,
+    @Inject(ports.SAGA_TICKET_OFFICE_PORT)
+    private readonly ticketOffice: ports.TicketOfficePort,
+    @Inject(SAGA_SCHEDULING_PORT)
+    private readonly scheduling: ports.SchedulingPort,
+  ) {}
 
   // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -32,46 +40,107 @@ export class BookingSaga {
     return this.repositoryFactory.forCity(city).sagaOrderRepository();
   }
 
+  private async _reserveSeats(cmd: BookingCommand): Promise<Result<string>> {
+    this.logger.debug(
+      '[SAGA] _reserveSeats - iniciamos antes del promise - ',
+      (cmd),
+    );
+
+    try {
+      const reservations = await Promise.all(
+        cmd.sagaSeats.map((seat) =>
+          this.scheduling.holdSeat(cmd.city, {
+            showId: cmd.sagaShow.showId,
+            seatId: seat.seatId,
+            customerId: cmd.sagaCustomer.customerId,
+            holdTtlSeconds: this.reservationTtlSeconds,
+          }),
+        ),
+      );
+      const reservedUntil = reservations.find(
+        (reservation) => reservation.reservedUntil,
+      )?.reservedUntil;
+      return Result.ok(
+        reservedUntil ??
+          new Date(
+            Date.now() + this.reservationTtlSeconds * 1000,
+          ).toISOString(),
+      );
+    } catch (e) {
+      return Result.error(e);
+    }
+  }
+
   // ─── Step 1-3: init saga and save seats ──────────────────────────────
 
   async execute(cmd: BookingCommand): Promise<void> {
+    this.logger.debug('Iniciamos el execute del saga');
     const repo = this.getRepo(cmd.city);
-    const saleId = await this.billing.createSale(cmd.city, cmd.sagaCustomer.customerId);
-    const saga = SagaBookingEntity.create({
-      city: cmd.city,
-      customer: cmd.sagaCustomer,
-      saleId: saleId.saleId,
-    });
-    await repo.save(saga);
-    // TODO: HACER
-    // const reservations = await Promise.all(
-    //   cmd.sagaSeats.map(seat =>
-    //     this.scheduling!.reserveSeat(
-    //       cmd.sagaShow.showId,
-    //       seat.seatId,
-    //       cmd.sagaCustomer.customerId,
-    //       5000,
-    //     ),
-    //   ),
-    // );
 
-    // if (!reservations) {
-    //   throw new Error('Error reserving seats');
-    // }
+    let saleIdValue: string | null = null;
+    let saga: SagaBookingEntity | null = null;
+    // empezamos eun try
+    try {
+      const sale = await this.billing.createSale(
+        cmd.city,
+        cmd.sagaCustomer.customerId,
+      );
+      saleIdValue = sale.saleId;
 
-    await repo.transition(saga.id, 'SEAT_RESERVED', {
-      city: cmd.city,
-      customer: cmd.sagaCustomer,
-      show: cmd.sagaShow,
-      seat: cmd.sagaSeats,
-      reservedUntil: new Date(Date.now() + 5000).toISOString(),
-      snacks: cmd.sagaSnacks,
-    });
+      saga = SagaBookingEntity.create({
+        city: cmd.city,
+        customer: cmd.sagaCustomer,
+        saleId: saleIdValue,
+      });
+
+      await repo.save(saga);
+
+      const reserveResult = await this._reserveSeats(cmd);
+      if (reserveResult.isError()) throw reserveResult.getError();
+
+      const reservedUntil = reserveResult.getValue();
+
+      await repo.transition(saga.id, 'SEAT_RESERVED', {
+        city: cmd.city,
+        customer: cmd.sagaCustomer,
+        show: cmd.sagaShow,
+        seat: cmd.sagaSeats,
+        reservedUntil,
+        snacks: cmd.sagaSnacks,
+      });
+    } catch (error) {
+      // compensar billing (si existe operación)
+      if (saleIdValue) {
+        try {
+          // await this.billing.cancelSale(cmd.city, saleIdValue); // TODO Crearlo
+        } catch (compErr) {
+          this.logger.error('[SAGA] execute - error compensando sale', compErr);
+        }
+      }
+      // 2) marcar saga fallida (si alcanzó a guardarse)
+      if (saga) {
+        try {
+          await repo.transition(saga.id, 'FAILED', {
+            ...saga.data,
+            failureReason:
+              error instanceof Error ? error.message : String(error),
+            failedAt: new Date().toISOString(),
+          });
+        } catch (markErr) {
+          this.logger.error('[SAGA] execute - error marcando FAILED', markErr);
+        }
+      }
+
+      throw error;
+    }
   }
 
   // ─── Step 4-9: Confirmar pago ────────────────────────────────────────────────
 
-  async onPaymentConfirmed(event: DomainEvent<PaymentConfirmedPayload>): Promise<void> {
+  async onPaymentConfirmed(
+    event: DomainEvent<PaymentConfirmedPayload>,
+  ): Promise<void> {
+    this.logger.error('[SAGA] Ticket creation failed AFTER invoice');
     const { customerId, payment, city } = this._guardPayment(event);
     const repo = this.getRepo(city);
 
@@ -93,7 +162,9 @@ export class BookingSaga {
     const { customerId, payment, city } = event.payload!;
 
     if (!payment) {
-      this.logger.warn(`[SAGA] payment.confirmed: no payment info for customer ${customerId}`);
+      this.logger.warn(
+        `[SAGA] payment.confirmed: no payment info for customer ${customerId}`,
+      );
       throw new Error('Payment is required');
     }
 
@@ -111,13 +182,17 @@ export class BookingSaga {
     const saga = await repo.findActiveByCustomerId(customerId);
 
     if (!saga) {
-      this.logger.warn(`[SAGA] payment.confirmed: no active saga for customer ${customerId}`);
+      this.logger.warn(
+        `[SAGA] payment.confirmed: no active saga for customer ${customerId}`,
+      );
       return null;
     }
 
     // idempotencia: ya se procesó
     if (saga.data.invoice) {
-      this.logger.warn(`[SAGA] invoice already created for customer ${customerId}`);
+      this.logger.warn(
+        `[SAGA] invoice already created for customer ${customerId}`,
+      );
       return null;
     }
 
@@ -137,7 +212,7 @@ export class BookingSaga {
 
     const repo = this.getRepo(saga.data.city);
 
-    const snackItems = saga.data.snacks.map(snack => ({
+    const snackItems = saga.data.snacks.map((snack) => ({
       snackId: snack.snackId,
       quantity: snack.quantity,
       inventoryId: snack.inventoryId,
@@ -158,7 +233,7 @@ export class BookingSaga {
 
     const { orderId } = result.getValue();
 
-    const snacksUpdated = saga.data.snacks.map(snack => ({
+    const snacksUpdated = saga.data.snacks.map((snack) => ({
       ...snack,
       snackOrderId: orderId,
     }));
@@ -180,10 +255,13 @@ export class BookingSaga {
   ): Promise<ports.InvoiceResponse> {
     const repo = this.getRepo(saga.data.city);
 
-    const sagaWithSnacks: SagaBookingEntity = SagaBookingEntity.rehydrate(saga.id, {
-      ...saga.data,
-      snacks,
-    });
+    const sagaWithSnacks: SagaBookingEntity = SagaBookingEntity.rehydrate(
+      saga.id,
+      {
+        ...saga.data,
+        snacks,
+      },
+    );
 
     const items = this._buildInvoiceItems(sagaWithSnacks);
 
@@ -221,7 +299,7 @@ export class BookingSaga {
 
   private async _createTicket(
     saga: SagaBookingEntity,
-    invoice: ports.InvoiceResponse,
+    _invoice: ports.InvoiceResponse,
   ): Promise<void> {
     const repo = this.getRepo(saga.data.city);
 
@@ -232,7 +310,8 @@ export class BookingSaga {
       //   saga.data.city,
       // );
 
-      const totalSeats = saga.data.seat?.reduce((sum, seat) => sum + seat.price, 0) ?? 0;
+      const totalSeats =
+        saga.data.seat?.reduce((sum, seat) => sum + seat.price, 0) ?? 0;
 
       const ticket = await this.ticketOffice.createTicket(
         saga.data.saleId,
@@ -261,39 +340,41 @@ export class BookingSaga {
   // ─── Paso 9: Notificación ────────────────────────────────────────────────────
 
   private _publishTicketPurchased(saga: SagaBookingEntity): void {
-    this.eventBus.publish([{
-      eventId: saga.id.value,
-      eventType: 'ticket.purchased',
-      occurredOn: new Date(),
-      payload: {
-        customerId: saga.data.customer.customerId,
-        customerName: saga.data.customer.name,
-        customerEmail: saga.data.customer.email,
-        customerPhone: saga.data.customer.phone ?? '',
-        saleId: saga.data.saleId ?? '',
-        ticketId: saga.data.ticket?.ticketId ?? '',
-        showSeatId: saga.data.seat?.[0]?.seatId ?? '',
-        qrCode: saga.data.ticket?.qrCode ?? '',
-        movieTitle: saga.data.show?.title ?? '',
-        branchName: saga.data.show?.multiplex.name ?? '',
-        startAt: saga.data.show?.date ?? '',
-        total: saga.computeTotalBooking(),
+    this.eventBus.publish([
+      {
+        eventId: saga.id.value,
+        eventType: 'ticket.purchased',
+        occurredOn: new Date(),
+        payload: {
+          customerId: saga.data.customer.customerId,
+          customerName: saga.data.customer.name,
+          customerEmail: saga.data.customer.email,
+          customerPhone: saga.data.customer.phone ?? '',
+          saleId: saga.data.saleId ?? '',
+          ticketId: saga.data.ticket?.ticketId ?? '',
+          showSeatId: saga.data.seat?.[0]?.seatId ?? '',
+          qrCode: saga.data.ticket?.qrCode ?? '',
+          movieTitle: saga.data.show?.title ?? '',
+          branchName: saga.data.show?.multiplex.name ?? '',
+          startAt: saga.data.show?.date ?? '',
+          total: saga.computeTotalBooking(),
+        },
       },
-    }]);
+    ]);
   }
 
   // ─── Helpers de mapeo ────────────────────────────────────────────────────────
 
   private _buildInvoiceItems(saga: SagaBookingEntity): ports.InvoiceItem[] {
     return [
-      ...(saga.data.seat?.map(seat => ({
+      ...(saga.data.seat?.map((seat) => ({
         typeId: 2,
         quantity: 1,
         unitPrice: seat.price,
         totalPrice: seat.price,
         ticketId: seat.seatId,
       })) ?? []),
-      ...(saga.data.snacks?.map(snack => ({
+      ...(saga.data.snacks?.map((snack) => ({
         typeId: 1,
         quantity: snack.quantity,
         unitPrice: snack.unitPrice,
