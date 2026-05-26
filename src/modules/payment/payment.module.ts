@@ -1,14 +1,13 @@
 import { Module } from "@nestjs/common";
-import { SharedKernelModule } from "../../shared/infrastructure/shared-kernel.module";
+import { CoreModule } from "../../shared/infrastructure/core.module";
 import { PaymentController } from "./controller/payment.controller";
 import { MockPaymentService } from "./service/mock-payment.service";
-import { StripePaymentService } from "./service/stripe-payment.service";
 import { PaymentApi } from "./api/payment.api";
 import { PAYMENT_API_TOKEN } from "./api/payment.api.token";
 
 @Module({
     imports: [
-        SharedKernelModule.register("inmemory")
+        CoreModule
     ],
     controllers: [PaymentController],
     providers: [
