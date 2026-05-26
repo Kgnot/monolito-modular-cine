@@ -24,7 +24,7 @@ export class PaymentProcessedEvent implements DomainEvent<PaymentProcessedPayloa
   eventId: string;
   occurredOn: Date;
   payload: PaymentProcessedPayload;
-  eventType: string = "payment.processed.*";
+  eventType: string = "sale.payment.confirmed.*";
   isExternal: boolean = true;
 
   constructor(payload: PaymentProcessedPayload) {

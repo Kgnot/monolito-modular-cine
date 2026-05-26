@@ -14,9 +14,11 @@ export interface Payment {
   amount: number;
 }
 
-// payload
 export interface PaymentConfirmedPayload {
   customerId: string;
   payment: Payment;
   city: City;
+  invoiceId?: string;
+  statusId?: number;
+  paidAt?: Date;
 }

@@ -1,9 +1,9 @@
 import { Inject, Module, OnModuleInit } from '@nestjs/common';
-import { SharedKernelModule } from '@shared/infrastructure/shared-kernel.module';
 import { DatabaseModule } from '@database/database.module';
 import { BillingModule } from '@/modules/billing/billing.module';
 import { ConsessionsModule } from '@/modules/consessions/consessions.module';
 import { TicketTOfficeModule } from '@/modules/ticket_office/ticket.office.module';
+import { CoreModule } from '@shared/infrastructure/core.module';
 import { SagaOrderEntity } from '@/saga/booking/persistence/entity/saga-order.entity';
 import {
   SAGA_GEO_REPOSITORY_FACTORY_TOKEN,
@@ -27,7 +27,7 @@ import { SchedulingModule } from '@modules/scheduling/scheduling.module';
 
 @Module({
   imports: [
-    SharedKernelModule.register('inmemory'),
+    CoreModule,
     DatabaseModule.forFeature([SagaOrderEntity]),
     BillingModule,
     ConsessionsModule,

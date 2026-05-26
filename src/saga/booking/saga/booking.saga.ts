@@ -135,16 +135,20 @@ export class BookingSaga {
   async onPaymentConfirmed(
     event: DomainEvent<PaymentConfirmedPayload>,
   ): Promise<void> {
-    this.logger.error('[SAGA] Ticket creation failed AFTER invoice');
+    this.logger.debug('Entramos al payment');
     const { customerId, payment, city } = this._guardPayment(event);
     const repo = this.getRepo(city);
-
+    this.logger.debug('Obtuvimos el repostorio de la ciudad correctamente');
     const saga = await this._findActiveSaga(repo, customerId);
+    this.logger.debug('Obtuvimos el saga activo correctamente');
     if (!saga) return;
 
     const snacks = await this._createSnackOrder(saga);
+    this.logger.debug('Obtuvimos los snacks correctamente');
     const invoice = await this._createInvoice(saga, payment, snacks);
+    this.logger.debug('Creamos el invoice: ' + invoice.id);
     await this._createTicket(saga, invoice);
+
 
     await repo.transition(saga.id, 'COMPLETED', saga.data);
 
@@ -299,12 +303,6 @@ export class BookingSaga {
     const repo = this.getRepo(saga.data.city);
 
     try {
-      //TODO: HACER PARA CREAR TICKET
-      // const showSeat = await this.scheduling!.getShowById(
-      //   saga.data.show!.showId,
-      //   saga.data.city,
-      // );
-
       const totalSeats =
         saga.data.seat?.reduce((sum, seat) => sum + seat.price, 0) ?? 0;
 
@@ -314,7 +312,7 @@ export class BookingSaga {
         saga.data.customer.customerId,
         totalSeats,
       );
-
+      this.logger.debug("Se creo el tiquete.")
       await repo.transition(saga.id, 'TICKET_CREATED', {
         ...saga.data,
         ticket: {
@@ -324,7 +322,7 @@ export class BookingSaga {
       });
     } catch (err) {
       this.logger.error('[SAGA] Ticket creation failed AFTER invoice', err);
-
+        this.logger.warn("No hay compensacion aun. Cayó en error")
       // TODO: compensación
       // await this.billing.cancelInvoice(invoice.id);
 

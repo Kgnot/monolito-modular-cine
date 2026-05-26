@@ -5,6 +5,7 @@ import { ModulesModule } from './modules/modules.module';
 import { LoggerModulePino } from '@shared/infrastructure/logging/logger_pino.module';
 import { HealthTestController } from './health-test.controller';
 import { SagaModuleModule } from './saga/saga-module.module';
+import { CoreModule } from '@shared/infrastructure/core.module';
 
 const appEnv = process.env.APP_ENV ?? 'local';
 
@@ -20,6 +21,7 @@ const envByMode: Record<string, string[]> = {
       isGlobal: true,
       envFilePath: envByMode[appEnv] ?? ['.env'],
     }),
+    CoreModule,
     DatabaseModule,
     ModulesModule,
     LoggerModulePino,
