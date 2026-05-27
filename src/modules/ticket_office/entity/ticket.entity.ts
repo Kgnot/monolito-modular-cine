@@ -1,5 +1,4 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
-import { City } from '@database/region';
 
 @Entity('ticket', { schema: 'ticketing' })
 export class TicketEntity {
@@ -18,7 +17,5 @@ export class TicketEntity {
   @Column({ type: 'varchar', nullable: false })
   qr_code!: string;
 
-  @Column({ type: 'enum', enum: City, nullable: false })
-  city!: City;
 
 }

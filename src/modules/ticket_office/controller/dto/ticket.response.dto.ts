@@ -1,6 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { TicketEntity } from '../../entity/ticket.entity';
-import { City } from '@database/region';
 
 export class TicketResponseDto {
   @ApiProperty({
@@ -45,13 +44,6 @@ export class TicketResponseDto {
   })
   qr_code!: string;
 
-  @ApiProperty({
-    description: 'City where the ticket is valid',
-    enum: City,
-    example: City.BOGOTA,
-  })
-  city!: City;
-
   static fromEntity(entity: TicketEntity): TicketResponseDto {
     const response = new TicketResponseDto();
     response.id = entity.id;
@@ -60,7 +52,6 @@ export class TicketResponseDto {
     response.customer_id = entity.customer_id;
     response.price_charged = entity.price_charged;
     response.qr_code = entity.qr_code;
-    response.city = entity.city;
     return response;
   }
 }
