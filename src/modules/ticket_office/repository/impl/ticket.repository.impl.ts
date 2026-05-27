@@ -3,20 +3,25 @@ import { GeoDatasourceService } from '@database/geo-datasource.service';
 import { City } from '@database/region';
 import type { QueryRunner } from 'typeorm';
 import { TicketEntity } from '../../entity/ticket.entity';
-import { CreateTicketData, TicketRepository } from '../interface/ticket-repository.interface';
-import { TICKET_QUERY_RUNNER } from '../ticket-repository.token';
+import {
+  CreateTicketData,
+  TicketRepository,
+} from '../interface/ticket-repository.interface';
 
 @Injectable()
 export class TicketRepositoryImpl implements TicketRepository {
   constructor(
     private readonly geoDataSource: GeoDatasourceService,
-    @Optional()
-    @Inject(TICKET_QUERY_RUNNER)
+    private city: City,
     private readonly queryRunner?: QueryRunner,
   ) {}
 
   private get repository() {
-    return this.geoDataSource.getRepository(TicketEntity, City.CENTRAL, this.queryRunner);
+    return this.geoDataSource.getRepository(
+      TicketEntity,
+      City.CENTRAL,
+      this.queryRunner,
+    );
   }
 
   async create(ticket: CreateTicketData): Promise<TicketEntity> {
