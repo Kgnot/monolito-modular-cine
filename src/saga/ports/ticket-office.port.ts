@@ -9,7 +9,6 @@ export interface TicketResponse {
   customer_id: string;
   price_charged: number;
   qr_code: string;
-  city: City;
 }
 
 export interface TicketOfficePort {
