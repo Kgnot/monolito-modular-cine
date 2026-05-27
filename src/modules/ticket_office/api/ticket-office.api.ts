@@ -1,3 +1,5 @@
+import { City } from '@database/region';
+
 export interface TicketResponse {
   id: string;
   sale_id: string;
@@ -5,6 +7,7 @@ export interface TicketResponse {
   customer_id: string;
   price_charged: number;
   qr_code: string;
+  city: City;
 }
 
 export interface TicketOfficePort {
@@ -14,6 +17,7 @@ export interface TicketOfficePort {
     customer_id: string,
     price_charged: number,
     qr_code: string,
+    city: City,
   ): Promise<TicketResponse>;
 
   findTicketById(id: string): Promise<TicketResponse>;

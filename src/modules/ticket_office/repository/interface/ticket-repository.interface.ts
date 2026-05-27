@@ -1,4 +1,5 @@
 import { TicketEntity } from '../../entity/ticket.entity';
+import { City } from '@database/region';
 
 export interface CreateTicketData {
   sale_id: string;
@@ -6,6 +7,7 @@ export interface CreateTicketData {
   customer_id: string;
   price_charged: number;
   qr_code: string;
+  city: City;
 }
 
 export interface TicketRepository {
