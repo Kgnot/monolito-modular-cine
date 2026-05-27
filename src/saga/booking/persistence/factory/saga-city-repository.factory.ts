@@ -2,10 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { GeoDatasourceService } from '@database/geo-datasource.service';
 import { City } from '@database/region';
 import type { QueryRunner } from 'typeorm';
+import type { SagaOrderRepository } from '@/saga/booking/repository/sagaOrderRepository';
 import { SagaOrderRepositoryImpl } from '../repository/impl/saga-order.repository.impl';
 
 export interface SagaCityRepositoryFactory {
-  sagaOrderRepository(): SagaOrderRepositoryImpl;
+  sagaOrderRepository(): SagaOrderRepository;
 }
 
 @Injectable()
@@ -16,7 +17,7 @@ export class SagaCityRepositoryFactoryImpl implements SagaCityRepositoryFactory 
     private readonly queryRunner?: QueryRunner,
   ) {}
 
-  sagaOrderRepository(): SagaOrderRepositoryImpl {
+  sagaOrderRepository(): SagaOrderRepository {
     return new SagaOrderRepositoryImpl(this.geoDataSource, this.city, this.queryRunner);
   }
 }

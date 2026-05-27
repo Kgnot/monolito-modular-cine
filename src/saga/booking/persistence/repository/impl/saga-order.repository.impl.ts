@@ -1,18 +1,51 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { GeoDatasourceService } from '@database/geo-datasource.service';
 import { City } from '@database/region';
-import type { QueryRunner } from 'typeorm';
+import type { EntityTarget, ObjectLiteral, QueryRunner, Repository } from 'typeorm';
 import { SagaOrderEntity } from '@/saga/booking/persistence/entity/saga-order.entity';
-import { SagaLocalRepositoryBase } from './saga-local-repository.base';
 import { SagaBookingEntity, type SagaBookingData } from '@/saga/booking/entity/saga.entity';
 import { SagaIdEntity } from '@/saga/booking/entity/saga-id.entity';
 import type { SagaOrderState } from '@/saga/booking/entity/saga.types';
+import type { SagaOrderRepository } from '@/saga/booking/repository/sagaOrderRepository';
 
 @Injectable()
-export class SagaOrderRepositoryImpl extends SagaLocalRepositoryBase {
+export class SagaOrderRepositoryImpl implements SagaOrderRepository {
     private readonly logger = new Logger(SagaOrderRepositoryImpl.name);
-    constructor(geoDatasource: GeoDatasourceService, city: City, queryRunner?: QueryRunner) {
-        super(geoDatasource, city, queryRunner);
+
+    constructor(
+        private readonly geoDatasource: GeoDatasourceService,
+        private readonly city: City,
+        private readonly queryRunner?: QueryRunner,
+    ) {}
+
+    private repository<T extends ObjectLiteral>(entity: EntityTarget<T>): Repository<T> {
+        if (this.queryRunner) {
+            return this.queryRunner.manager.getRepository(entity);
+        }
+
+        return this.geoDatasource.getRepository(entity, this.city);
+    }
+
+    private async saveEntity<T extends ObjectLiteral>(entity: EntityTarget<T>, value: T): Promise<T> {
+        return this.repository(entity).save(value);
+    }
+
+    private async findOneEntity<T extends ObjectLiteral>(
+        entity: EntityTarget<T>,
+        where: Partial<T>,
+    ): Promise<T | null> {
+        return this.repository(entity).findOne({ where: where as any });
+    }
+
+    private async updateEntity<T extends ObjectLiteral>(
+        entity: EntityTarget<T>,
+        id: string,
+        updatePayload: Partial<T>,
+    ): Promise<void> {
+        const result = await this.repository(entity).update(id, updatePayload);
+        if (!result.affected) {
+            throw new Error(`Saga ${id} not found for state transition`);
+        }
     }
 
     async save(saga: SagaBookingEntity): Promise<SagaBookingEntity> {
@@ -26,20 +59,13 @@ export class SagaOrderRepositoryImpl extends SagaLocalRepositoryBase {
         entity.createdAt = new Date(saga.data.createdAt);
         entity.updatedAt = new Date(saga.data.updatedAt);
 
-        const result = await this.saveEntity(SagaOrderEntity, entity);
-        if (result.isError()) throw result.getError();
-
-        return this.mapToDomain(result.getValue());
+        const saved = await this.saveEntity(SagaOrderEntity, entity);
+        return this.mapToDomain(saved);
     }
 
     async findBySaleId(saleId: string): Promise<SagaBookingEntity | null> {
-        const result = await this.findOneEntity(SagaOrderEntity, { saleId });
-
-        if (result.isError()) {
-            return null;
-        }
-
-        return this.mapToDomain(result.getValue());
+        const entity = await this.findOneEntity(SagaOrderEntity, { saleId });
+        return entity ? this.mapToDomain(entity) : null;
     }
 
     async findActiveByCustomerId(customerId: string): Promise<SagaBookingEntity | null> {
@@ -65,16 +91,13 @@ export class SagaOrderRepositoryImpl extends SagaLocalRepositoryBase {
         newState: SagaOrderState,
         patch: Partial<SagaBookingData>,
     ): Promise<SagaBookingEntity> {
-        const updatePayload: any = {
+        const updatePayload = {
             state: newState,
             data: patch,
             updatedAt: new Date(),
         };
 
-        const result = await this.repository(SagaOrderEntity).update(sagaId.value, updatePayload);
-        if (!result.affected) {
-            throw new Error(`Saga ${sagaId.value} not found for state transition`);
-        }
+        await this.updateEntity(SagaOrderEntity, sagaId.value, updatePayload as any);
 
         const updated = await this.repository(SagaOrderEntity).findOneBy({ id: sagaId.value });
         if (!updated) {

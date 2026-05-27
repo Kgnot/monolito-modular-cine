@@ -44,15 +44,12 @@ import { PublishEventStep } from '@/saga/booking/saga/steps/publish-event.step';
   ],
   providers: [
     BookingSaga,
-    SagaGeoRepositoryFactoryImpl,
+
     {
       provide: SAGA_GEO_REPOSITORY_FACTORY_TOKEN,
       useClass: SagaGeoRepositoryFactoryImpl,
     },
     PaymentConfirmedSubscriber,
-    LocalBillingPortAdapter,
-    LocalConcessionsPortAdapter,
-    LocalTicketOfficePortAdapter,
     {
       provide: SAGA_BILLING_PORT,
       useClass: LocalBillingPortAdapter,
@@ -68,10 +65,6 @@ import { PublishEventStep } from '@/saga/booking/saga/steps/publish-event.step';
     {
       provide: SAGA_TICKET_OFFICE_PORT,
       useClass: LocalTicketOfficePortAdapter,
-    },
-    {
-      provide: SAGA_SCHEDULING_PORT,
-      useClass: LocalSchedulingPortAdapter
     },
     // Steps:
     CreateSaleStep,
