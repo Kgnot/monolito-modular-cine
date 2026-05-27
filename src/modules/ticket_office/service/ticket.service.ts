@@ -3,10 +3,9 @@ import { PinoLogger } from 'nestjs-pino';
 import { CreateTicketRequestDto } from '../controller/dto/create-ticket.request.dto';
 import { TicketResponseDto } from '../controller/dto/ticket.response.dto';
 import { TicketNotFoundException } from '../errors/ticket-not-found.exception';
-import { TICKET_REPOSITORY } from '../repository/ticket-repository.token';
-import type { TicketRepository, CreateTicketData } from '../repository/interface/ticket-repository.interface';
 import type { EventBus } from '@shared/domain/EventBus';
 import { CreateTicket } from '@modules/ticket_office/events/create-ticket.event';
+import { GEO_REPOSITORY_FACTORY_TOKEN, type GeoRepositoryFactory } from '../repository/factory/geo-city-repository.factory';
 
 export type TicketEvent =
   | CreateTicket;
@@ -15,7 +14,7 @@ export type TicketEvent =
 @Injectable()
 export class TicketService {
   constructor(
-    @Inject(TICKET_REPOSITORY) private readonly ticketRepository: TicketRepository,
+    @Inject(GEO_REPOSITORY_FACTORY_TOKEN) private readonly geoRepositoryFactory: GeoRepositoryFactory,
     private readonly logger: PinoLogger,
     @Inject('EVENT_BUS') private readonly eventBus: EventBus,
   ) {
@@ -30,7 +29,11 @@ export class TicketService {
       city: request.city,
     }, 'Creating ticket');
 
-    const ticketData: CreateTicketData = {
+    // Crear el repositorio dinámicamente según la ciudad del request
+    const cityFactory = this.geoRepositoryFactory.forCity(request.city);
+    const ticketRepository = cityFactory.itemRepository();
+
+    const ticketData = {
       sale_id: request.sale_id,
       show_seat_id: request.show_seat_id,
       customer_id: request.customer_id,
@@ -39,7 +42,7 @@ export class TicketService {
       city: request.city,
     };
 
-    const ticket = await this.ticketRepository.create(ticketData);
+    const ticket = await ticketRepository.create(ticketData);
     // send event:
     const createEvent: TicketEvent = {
       eventId: crypto.randomUUID(),
@@ -59,13 +62,19 @@ export class TicketService {
 
   async findAll(): Promise<TicketResponseDto[]> {
     this.logger.debug('Listing tickets');
-    const tickets = await this.ticketRepository.findAll();
+    // Para listar, usar CENTRAL como ciudad por defecto
+    const cityFactory = this.geoRepositoryFactory.forCity('central' as any);
+    const ticketRepository = cityFactory.itemRepository();
+    const tickets = await ticketRepository.findAll();
     return tickets.map((ticket) => TicketResponseDto.fromEntity(ticket));
   }
 
   async findById(id: string): Promise<TicketResponseDto> {
     this.logger.debug({ ticketId: id }, 'Fetching ticket');
-    const ticket = await this.ticketRepository.findById(id);
+    // Para buscar, usar CENTRAL como ciudad por defecto
+    const cityFactory = this.geoRepositoryFactory.forCity('central' as any);
+    const ticketRepository = cityFactory.itemRepository();
+    const ticket = await ticketRepository.findById(id);
     if (!ticket) {
       throw new TicketNotFoundException(id);
     }
