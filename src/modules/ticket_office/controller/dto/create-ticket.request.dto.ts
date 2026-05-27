@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { City } from '@database/region';
 
 export class CreateTicketRequestDto {
   @ApiProperty({
@@ -35,4 +36,11 @@ export class CreateTicketRequestDto {
     example: 'TICKET_QR_CODE_DATA',
   })
   qr_code!: string;
+
+  @ApiProperty({
+    description: 'City where the ticket is valid',
+    enum: City,
+    example: City.BOGOTA,
+  })
+  city!: City;
 }

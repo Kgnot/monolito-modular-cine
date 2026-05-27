@@ -1,4 +1,4 @@
-import { Inject, Injectable, Optional } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { GeoDatasourceService } from '@database/geo-datasource.service';
 import { City } from '@database/region';
 import type { QueryRunner } from 'typeorm';
@@ -19,7 +19,7 @@ export class TicketRepositoryImpl implements TicketRepository {
   private get repository() {
     return this.geoDataSource.getRepository(
       TicketEntity,
-      City.CENTRAL,
+      this.city,
       this.queryRunner,
     );
   }

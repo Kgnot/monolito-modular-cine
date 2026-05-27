@@ -4,7 +4,7 @@ import { CreateTicketRequestDto } from '../controller/dto/create-ticket.request.
 import { TicketResponseDto } from '../controller/dto/ticket.response.dto';
 import { TicketNotFoundException } from '../errors/ticket-not-found.exception';
 import { TICKET_REPOSITORY } from '../repository/ticket-repository.token';
-import type { TicketRepository } from '../repository/interface/ticket-repository.interface';
+import type { TicketRepository, CreateTicketData } from '../repository/interface/ticket-repository.interface';
 import type { EventBus } from '@shared/domain/EventBus';
 import { CreateTicket } from '@modules/ticket_office/events/create-ticket.event';
 
@@ -27,8 +27,19 @@ export class TicketService {
       saleId: request.sale_id,
       showSeatId: request.show_seat_id,
       customerId: request.customer_id,
+      city: request.city,
     }, 'Creating ticket');
-    const ticket = await this.ticketRepository.create(request);
+
+    const ticketData: CreateTicketData = {
+      sale_id: request.sale_id,
+      show_seat_id: request.show_seat_id,
+      customer_id: request.customer_id,
+      price_charged: request.price_charged,
+      qr_code: request.qr_code,
+      city: request.city,
+    };
+
+    const ticket = await this.ticketRepository.create(ticketData);
     // send event:
     const createEvent: TicketEvent = {
       eventId: crypto.randomUUID(),
@@ -39,6 +50,7 @@ export class TicketService {
         show_seat_id: request.show_seat_id,
         customer_id: request.customer_id,
         qr_code: request.qr_code,
+        city: request.city,
       },
     };
     await this.eventBus.publish([createEvent]);
