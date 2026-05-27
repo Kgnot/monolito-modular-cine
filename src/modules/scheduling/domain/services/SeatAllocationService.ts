@@ -7,6 +7,7 @@ import { GeoDatasourceService } from '../../../../database/geo-datasource.servic
 import { SHOW_REPOSITORY } from '../../persistence/repository/tokens';
 import type { ShowSeatStatusRepository } from '../repositories/ShowSeatStatusRepository';
 import { SHOW_SEAT_STATUS_REPOSITORY } from '../../persistence/repository/tokens';
+import { SeatStatus } from '../../persistence/seat-status.enum';
 
 @Injectable()
 export class SeatAllocationService {
@@ -38,7 +39,7 @@ export class SeatAllocationService {
     if (!show) throw new Error('Show not found');
     const seat = show.seats.find(s => s.seatId === seatId);
     if (!seat) throw new Error('Seat not found');
-    if (seat.statusId !== 1) throw new Error('Seat is not available');
+    if (seat.statusId !== SeatStatus.AVAILABLE) throw new Error('Seat is not available');
     const now = new Date();
     seat.reservedUntil = new Date(now.getTime() + ttlSeconds * 1000);
     seat.customerId = customerId;
@@ -54,13 +55,44 @@ export class SeatAllocationService {
       if (!lockedShow) throw new Error('Show disappeared');
       const lockedSeat = lockedShow.seats.find(s => s.seatId === seatId) as any;
       if (!lockedSeat) throw new Error('Seat not found after lock');
-      if (lockedSeat.statusId !== 1) throw new Error('Seat is not available');
+        if (lockedSeat.statusId !== SeatStatus.AVAILABLE) throw new Error('Seat is not available');
       lockedSeat.reservedUntil = seat.reservedUntil;
       lockedSeat.customerId = customerId;
       lockedSeat.statusId = held.id;
       await this.showRepository.save(lockedShow, city, qr);
       await uow.commit();
       return { seatId: lockedSeat.id, reservedUntil: lockedSeat.reservedUntil };
+    } catch (err) {
+      await uow.rollback();
+      throw err;
+    }
+  }
+
+  async releaseSeat(city: string, showId: string, seatId: string): Promise<void> {
+    const uow = new TypeOrmUnitOfWork(this.geoDatasource, city as City);
+    await uow.start();
+    try {
+      const qr = uow.getQueryRunner();
+      const lockedShow = await this.showRepository.findById(showId, city, qr);
+      if (!lockedShow) throw new Error('Show not found');
+      const seat = lockedShow.seats.find(s => s.seatId === seatId) as any;
+      if (!seat) throw new Error('Seat not found');
+
+      // Only release if hold expired or not held
+      const now = new Date();
+      if (seat.reservedUntil && seat.reservedUntil > now) {
+        throw new Error('Seat hold not expired');
+      }
+
+      const available = await this.showSeatStatusRepository.findByCode('AVAILABLE', city);
+      if (!available) throw new Error('AVAILABLE seat status not found');
+
+      seat.statusId = available.id;
+      seat.customerId = null;
+      seat.reservedUntil = null;
+
+      await this.showRepository.save(lockedShow, city, qr);
+      await uow.commit();
     } catch (err) {
       await uow.rollback();
       throw err;
