@@ -23,6 +23,12 @@ import { LocalTicketOfficePortAdapter } from '@/saga/ports/adapters/local-ticket
 import { SagaBookingController } from './booking/controller/saga-booking/saga-booking.controller';
 import { LocalSchedulingPortAdapter } from './ports/adapters/local-sheduling-port.adapter';
 import { SchedulingModule } from '@modules/scheduling/scheduling.module';
+import { CreateSaleStep } from '@/saga/booking/saga/steps/create-sale.step';
+import { ReserveSeatsStep } from '@/saga/booking/saga/steps/reserve-seat.step';
+import { CreateSnackOrderStep } from '@/saga/booking/saga/steps/create-snack-order.step';
+import { CreateInvoiceStep } from '@/saga/booking/saga/steps/create-invoice.step';
+import { CreateTicketStep } from '@/saga/booking/saga/steps/create-ticket.step';
+import { PublishEventStep } from '@/saga/booking/saga/steps/publish-event.step';
 
 @Module({
   imports: [
@@ -66,7 +72,14 @@ import { SchedulingModule } from '@modules/scheduling/scheduling.module';
     {
       provide: SAGA_SCHEDULING_PORT,
       useClass: LocalSchedulingPortAdapter
-    }
+    },
+    // Steps:
+    CreateSaleStep,
+    ReserveSeatsStep,
+    CreateSnackOrderStep,
+    CreateInvoiceStep,
+    CreateTicketStep,
+    PublishEventStep,
   ],
 })
 export class SagaModuleModule {}

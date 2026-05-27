@@ -57,8 +57,13 @@ export class SagaBookingEntity {
   }
 
   // --- Factory: reconstruir desde persistencia ---
-  public static rehydrate(id: SagaIdEntity, data: SagaBookingData): SagaBookingEntity {
+  public static rehydrate(id: SagaIdEntity| string, data: SagaBookingData): SagaBookingEntity {
+    if (typeof id === 'string') {
+      const newId = SagaIdEntity.rehydrate(id as string);
+      return new SagaBookingEntity(newId,data)
+    }
     return new SagaBookingEntity(id, data);
+
   }
 
   public computeTotalBooking(): number {
@@ -67,3 +72,5 @@ export class SagaBookingEntity {
     return totalSeats + totalSnacks;
   }
 }
+
+// util:
