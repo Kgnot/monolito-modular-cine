@@ -4,6 +4,7 @@ import { SCHEDULING_API } from '../persistence/repository/tokens';
 import { ScheduleShowRequestDto } from '../application/dto/scheduleShow.request';
 import { HoldSeatRequestDto } from '../application/dto/holdSeat.request';
 import { ConfirmSeatRequestDto } from '../application/dto/confirmSeat.request';
+import { ReleaseSeatRequestDto } from '../application/dto/releaseSeat.request';
 
 @Controller('scheduling/:city')
 @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
@@ -23,5 +24,10 @@ export class SchedulingController {
   @Post('confirm')
   async confirmSeat(@Param('city') city: string, @Body() dto: ConfirmSeatRequestDto) {
     return this.api.confirmSeat(city, dto);
+  }
+
+  @Post('release')
+  async releaseSeat(@Param('city') city: string, @Body() dto: ReleaseSeatRequestDto) {
+    return this.api.releaseSeat(city, dto);
   }
 }

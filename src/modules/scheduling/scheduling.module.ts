@@ -12,6 +12,7 @@ import { SeatAllocationService } from './domain/services/SeatAllocationService';
 import { ScheduleShowUseCase } from './application/use-cases/scheduleShow.usecase';
 import { HoldSeatUseCase } from './application/use-cases/holdSeat.usecase';
 import { ConfirmSeatUseCase } from './application/use-cases/confirmSeat.usecase';
+import { ReleaseSeatUseCase } from './application/use-cases/releaseSeat.usecase';
 import { SCHEDULING_API } from './persistence/repository/tokens';
 import { SchedulingApiImpl } from './api/impl/scheduling.api.impl';
 import { SchedulingController } from './controller/scheduling.controller';
@@ -67,6 +68,7 @@ import { ShowSeatStatusService } from './service/showSeatStatus.service';
 		ScheduleShowUseCase,
 		HoldSeatUseCase,
 		ConfirmSeatUseCase,
+		ReleaseSeatUseCase,
 		MovieService,
 		FormatService,
 		LanguageService,
