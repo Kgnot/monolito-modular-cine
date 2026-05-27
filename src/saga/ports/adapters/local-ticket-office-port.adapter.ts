@@ -7,6 +7,7 @@ import type {
   TicketOfficePort as ModuleTicketOfficePort,
 } from '@/modules/ticket_office/api/ticket-office.api';
 import type { TicketOfficePort, TicketResponse } from '../ticket-office.port';
+import { City } from '@database/region';
 
 @Injectable()
 export class LocalTicketOfficePortAdapter implements TicketOfficePort {
@@ -20,6 +21,7 @@ export class LocalTicketOfficePortAdapter implements TicketOfficePort {
     show_seat_id: string,
     customer_id: string,
     price_charged: number,
+    city:City
   ): Promise<TicketResponse> {
     return this.api.createTicket(
       sale_id,
@@ -27,6 +29,7 @@ export class LocalTicketOfficePortAdapter implements TicketOfficePort {
       customer_id,
       price_charged,
       randomUUID(),
+      city
     );
   }
 }

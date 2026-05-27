@@ -1,3 +1,5 @@
+import { City } from '@database/region';
+
 export const SAGA_TICKET_OFFICE_PORT = Symbol('SAGA_TICKET_OFFICE_PORT');
 
 export interface TicketResponse {
@@ -7,6 +9,7 @@ export interface TicketResponse {
   customer_id: string;
   price_charged: number;
   qr_code: string;
+  city: City;
 }
 
 export interface TicketOfficePort {
@@ -15,6 +18,6 @@ export interface TicketOfficePort {
     show_seat_id: string,
     customer_id: string,
     price_charged: number,
-  )
-    : Promise<TicketResponse>;
+    city: City,
+  ): Promise<TicketResponse>;
 }

@@ -149,7 +149,6 @@ export class BookingSaga {
     this.logger.debug('Creamos el invoice: ' + invoice.id);
     await this._createTicket(saga, invoice);
 
-
     await repo.transition(saga.id, 'COMPLETED', saga.data);
 
     this._publishTicketPurchased(saga);
@@ -307,15 +306,16 @@ export class BookingSaga {
       const totalSeats =
         saga.data.seat?.reduce((sum, seat) => sum + seat.price, 0) ?? 0;
 
-      this.logger.debug("total seats:",totalSeats);
+      this.logger.debug('total seats:', totalSeats);
 
       const ticket = await this.ticketOffice.createTicket(
         saga.data.saleId,
         saga.data.show!.showId,
         saga.data.customer.customerId,
         totalSeats,
+        saga.data.city,
       );
-      this.logger.debug("Se creo el tiquete.")
+      this.logger.debug('Se creo el tiquete.');
       await repo.transition(saga.id, 'TICKET_CREATED', {
         ...saga.data,
         ticket: {
@@ -325,7 +325,7 @@ export class BookingSaga {
       });
     } catch (err) {
       this.logger.error('[SAGA] Ticket creation failed AFTER invoice', err);
-        this.logger.warn("No hay compensacion aun. Cayó en error")
+      this.logger.warn('No hay compensacion aun. Cayó en error');
       // TODO: compensación
       // await this.billing.cancelInvoice(invoice.id);
 
