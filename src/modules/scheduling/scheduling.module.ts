@@ -69,6 +69,10 @@ import { ShowSeatStatusService } from './service/showSeatStatus.service';
 		HoldSeatUseCase,
 		ConfirmSeatUseCase,
 		ReleaseSeatUseCase,
+		{
+			provide: 'SCHEDULING_RELEASE_EXPIRED_SERVICE',
+			useClass: (require('./domain/services/release-expired.service').ReleaseExpiredService),
+		},
 		MovieService,
 		FormatService,
 		LanguageService,
