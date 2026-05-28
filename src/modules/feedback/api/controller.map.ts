@@ -14,10 +14,10 @@ import {
 @Injectable()
 export class FeedbackControllerMap {
     resolveCity(rawCity?: string): City {
-        const normalized = (rawCity ?? City.CENTRAL).trim().toLowerCase();
+        const normalized = (rawCity ?? City.BOGOTA).trim().toLowerCase();
         return Object.values(City).includes(normalized as City)
             ? (normalized as City)
-            : City.CENTRAL;
+            : City.BOGOTA;
     }
 
     createMovieFeedbackRequestToEntity(dto: CreateMovieFeedbackRequestDto): MovieFeedback {

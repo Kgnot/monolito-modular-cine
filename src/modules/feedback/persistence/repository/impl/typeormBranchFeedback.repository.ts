@@ -13,19 +13,19 @@ export class BranchFeedbackRepositoryImpl implements BranchFeedbackRepository {
         return this.feedbackDatasource.getRepository(BranchFeedback, city, manager);
     }
 
-    findById(id: string, city: City = City.CENTRAL, manager?: EntityManager): Promise<BranchFeedback | null> {
+    findById(id: string, city: City = City.BOGOTA, manager?: EntityManager): Promise<BranchFeedback | null> {
         return this.repository(city, manager).findOne({ where: { id } });
     }
 
-    findByCustomerId(customerId: string, city: City = City.CENTRAL, manager?: EntityManager): Promise<BranchFeedback[]> {
+    findByCustomerId(customerId: string, city: City = City.BOGOTA, manager?: EntityManager): Promise<BranchFeedback[]> {
         return this.repository(city, manager).find({ where: { customerId }, order: { createdAt: "DESC" } });
     }
 
-    findByBranchId(branchId: string, city: City = City.CENTRAL, manager?: EntityManager): Promise<BranchFeedback[]> {
+    findByBranchId(branchId: string, city: City = City.BOGOTA, manager?: EntityManager): Promise<BranchFeedback[]> {
         return this.repository(city, manager).find({ where: { branchId }, order: { createdAt: "DESC" } });
     }
 
-    save(entity: BranchFeedback, city: City = City.CENTRAL, manager?: EntityManager): Promise<BranchFeedback> {
+    save(entity: BranchFeedback, city: City = City.BOGOTA, manager?: EntityManager): Promise<BranchFeedback> {
         return this.repository(city, manager).save(entity);
     }
 }

@@ -13,7 +13,7 @@ export class FeedbackRepositoryFactoryImpl implements FeedbackRepositoryFactory 
         private readonly branchFeedbackRepository: BranchFeedbackRepositoryImpl,
     ) {}
 
-    movie(city: City = City.CENTRAL, manager?: EntityManager): MovieFeedbackRepository {
+    movie(city: City = City.BOGOTA, manager?: EntityManager): MovieFeedbackRepository {
         return {
             findById: (id, targetCity = city, targetManager = manager) => this.movieFeedbackRepository.findById(id, targetCity, targetManager),
             findByTicketId: (ticketId, targetCity = city, targetManager = manager) => this.movieFeedbackRepository.findByTicketId(ticketId, targetCity, targetManager),
@@ -23,7 +23,7 @@ export class FeedbackRepositoryFactoryImpl implements FeedbackRepositoryFactory 
         };
     }
 
-    branch(city: City = City.CENTRAL, manager?: EntityManager): BranchFeedbackRepository {
+    branch(city: City = City.BOGOTA, manager?: EntityManager): BranchFeedbackRepository {
         return {
             findById: (id, targetCity = city, targetManager = manager) => this.branchFeedbackRepository.findById(id, targetCity, targetManager),
             findByCustomerId: (customerId, targetCity = city, targetManager = manager) => this.branchFeedbackRepository.findByCustomerId(customerId, targetCity, targetManager),

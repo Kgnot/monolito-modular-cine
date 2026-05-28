@@ -13,23 +13,23 @@ export class MovieFeedbackRepositoryImpl implements MovieFeedbackRepository {
         return this.feedbackDatasource.getRepository(MovieFeedback, city, manager);
     }
 
-    findById(id: string, city: City = City.CENTRAL, manager?: EntityManager): Promise<MovieFeedback | null> {
+    findById(id: string, city: City = City.BOGOTA, manager?: EntityManager): Promise<MovieFeedback | null> {
         return this.repository(city, manager).findOne({ where: { id } });
     }
 
-    findByTicketId(ticketId: string, city: City = City.CENTRAL, manager?: EntityManager): Promise<MovieFeedback | null> {
+    findByTicketId(ticketId: string, city: City = City.BOGOTA, manager?: EntityManager): Promise<MovieFeedback | null> {
         return this.repository(city, manager).findOne({ where: { ticketId } });
     }
 
-    findByCustomerId(customerId: string, city: City = City.CENTRAL, manager?: EntityManager): Promise<MovieFeedback[]> {
+    findByCustomerId(customerId: string, city: City = City.BOGOTA, manager?: EntityManager): Promise<MovieFeedback[]> {
         return this.repository(city, manager).find({ where: { customerId }, order: { createdAt: "DESC" } });
     }
 
-    findByMovieId(movieId: string, city: City = City.CENTRAL, manager?: EntityManager): Promise<MovieFeedback[]> {
+    findByMovieId(movieId: string, city: City = City.BOGOTA, manager?: EntityManager): Promise<MovieFeedback[]> {
         return this.repository(city, manager).find({ where: { movieId }, order: { createdAt: "DESC" } });
     }
 
-    save(entity: MovieFeedback, city: City = City.CENTRAL, manager?: EntityManager): Promise<MovieFeedback> {
+    save(entity: MovieFeedback, city: City = City.BOGOTA, manager?: EntityManager): Promise<MovieFeedback> {
         return this.repository(city, manager).save(entity);
     }
 }
