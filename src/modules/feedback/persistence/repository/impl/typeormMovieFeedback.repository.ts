@@ -21,6 +21,10 @@ export class MovieFeedbackRepositoryImpl implements MovieFeedbackRepository {
         return this.repository(city, manager).findOne({ where: { ticketId } });
     }
 
+    findByTicketAndCustomerId(ticketId: string, customerId: string, city: City = City.BOGOTA, manager?: EntityManager): Promise<MovieFeedback | null> {
+        return this.repository(city, manager).findOne({ where: { ticketId, customerId } });
+    }
+
     findByCustomerId(customerId: string, city: City = City.BOGOTA, manager?: EntityManager): Promise<MovieFeedback[]> {
         return this.repository(city, manager).find({ where: { customerId }, order: { createdAt: "DESC" } });
     }

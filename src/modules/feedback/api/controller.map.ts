@@ -27,7 +27,7 @@ export class FeedbackControllerMap {
         feedback.movieId = dto.movieId;
         feedback.showId = dto.showId;
         feedback.rating = dto.rating;
-        feedback.comment = dto.comment ?? null;
+        feedback.comment = dto.comment ? dto.comment.trim() : null;
         return feedback;
     }
 
@@ -53,7 +53,7 @@ export class FeedbackControllerMap {
         feedback.ratingSeats = dto.ratingSeats ?? null;
         feedback.ratingSnacks = dto.ratingSnacks ?? null;
         feedback.ratingService = dto.ratingService ?? null;
-        feedback.comment = dto.comment ?? null;
+        feedback.comment = dto.comment ? dto.comment.trim() : null;
         return feedback;
     }
 

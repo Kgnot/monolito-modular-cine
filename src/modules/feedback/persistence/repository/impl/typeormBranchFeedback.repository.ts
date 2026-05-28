@@ -21,6 +21,10 @@ export class BranchFeedbackRepositoryImpl implements BranchFeedbackRepository {
         return this.repository(city, manager).find({ where: { customerId }, order: { createdAt: "DESC" } });
     }
 
+    findByCustomerBranchAndDate(customerId: string, branchId: string, visitDate: Date, city: City = City.BOGOTA, manager?: EntityManager): Promise<BranchFeedback | null> {
+        return this.repository(city, manager).findOne({ where: { customerId, branchId, visitDate } });
+    }
+
     findByBranchId(branchId: string, city: City = City.BOGOTA, manager?: EntityManager): Promise<BranchFeedback[]> {
         return this.repository(city, manager).find({ where: { branchId }, order: { createdAt: "DESC" } });
     }
