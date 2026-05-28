@@ -1,0 +1,69 @@
+import { DomainException } from "../../../shared/domain/exceptions/DomainException";
+
+export abstract class FeedbackDomainException extends DomainException {
+    abstract readonly code: string;
+    abstract readonly statusCode: number;
+}
+
+export class FeedbackRatingOutOfRangeException extends FeedbackDomainException {
+    readonly code = "FEEDBACK_RATING_OUT_OF_RANGE";
+    readonly statusCode = 400;
+
+    constructor(field: string, min: number, max: number) {
+        super(`${field} must be between ${min} and ${max}`);
+    }
+}
+
+export class FeedbackShowEndedAtInvalidException extends FeedbackDomainException {
+    readonly code = "FEEDBACK_SHOW_ENDED_AT_INVALID";
+    readonly statusCode = 400;
+
+    constructor() {
+        super("showEndedAt must be a valid date");
+    }
+}
+
+export class FeedbackMovieWindowExpiredException extends FeedbackDomainException {
+    readonly code = "FEEDBACK_MOVIE_WINDOW_EXPIRED";
+    readonly statusCode = 409;
+
+    constructor(showEndedAt: Date, currentDate: Date) {
+        super(`Movie feedback window expired. Show ended at ${showEndedAt.toISOString()} and current time is ${currentDate.toISOString()}`);
+    }
+}
+
+export class FeedbackCommentTooLongException extends FeedbackDomainException {
+    readonly code = "FEEDBACK_COMMENT_TOO_LONG";
+    readonly statusCode = 400;
+
+    constructor(maxLength: number) {
+        super(`Comment cannot exceed ${maxLength} characters`);
+    }
+}
+
+export class FeedbackBranchRatingRequiredException extends FeedbackDomainException {
+    readonly code = "FEEDBACK_BRANCH_RATING_REQUIRED";
+    readonly statusCode = 400;
+
+    constructor() {
+        super("At least one branch rating must be provided");
+    }
+}
+
+export class FeedbackVisitDateInvalidException extends FeedbackDomainException {
+    readonly code = "FEEDBACK_VISIT_DATE_INVALID";
+    readonly statusCode = 400;
+
+    constructor() {
+        super("visitDate cannot be in the future");
+    }
+}
+
+export class FeedbackNotFoundException extends FeedbackDomainException {
+    readonly code = "FEEDBACK_NOT_FOUND";
+    readonly statusCode = 404;
+
+    constructor(resource: string, id: string) {
+        super(`${resource} with id ${id} not found`);
+    }
+}

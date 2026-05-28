@@ -1,0 +1,4 @@
+export const FEEDBACK_MIN_RATING = 1;
+export const FEEDBACK_MAX_RATING = 5;
+export const FEEDBACK_MAX_COMMENT_LENGTH = 2000;
+export const FEEDBACK_MOVIE_WINDOW_HOURS = 24;
