@@ -1,6 +1,6 @@
 import { Inject, Injectable, Optional } from "@nestjs/common";
 import { City } from "../../../database/region";
-import { EventBus } from "../../../shared/domain/EventBus";
+import type { EventBus } from "../../../shared/domain/EventBus";
 import { DomainEvent } from "../../../shared/domain/domain.event";
 import { Result } from "../../../shared/utils/Result";
 import { FeedbackControllerMap } from "../api";
@@ -16,20 +16,21 @@ import {
     FeedbackExternalMovieNotFoundException,
     FeedbackExternalBranchNotFoundException,
 } from "./feedback.errors";
-import { FeedbackRepositoryFactory, FEEDBACK_REPOSITORY_FACTORY } from "../persistence/repository";
+import { FEEDBACK_REPOSITORY_FACTORY } from "../persistence/repository";
+import type { FeedbackRepositoryFactory } from "../persistence/repository";
 import { FeedbackPolicyService } from "./feedback.policy";
 import { FeedbackUnitOfWorkImpl } from "../unit-of-work";
 import {
-    ExternalCustomerPort,
-    ExternalTicketPort,
-    ExternalShowPort,
-    ExternalMoviePort,
-    ExternalBranchPort,
     EXTERNAL_CUSTOMER_PORT,
     EXTERNAL_TICKET_PORT,
     EXTERNAL_SHOW_PORT,
     EXTERNAL_MOVIE_PORT,
     EXTERNAL_BRANCH_PORT,
+    type ExternalCustomerPort,
+    type ExternalTicketPort,
+    type ExternalShowPort,
+    type ExternalMoviePort,
+    type ExternalBranchPort,
 } from "../ports/external-entities.port";
 
 @Injectable()

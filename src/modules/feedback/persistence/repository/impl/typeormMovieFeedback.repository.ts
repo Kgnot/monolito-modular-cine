@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { EntityManager } from "typeorm";
-import { City } from "../../../../database/region";
+import { City } from "../../../../../database/region";
 import { FeedbackDatasource } from "../../datasource";
 import { MovieFeedback } from "../../entity";
 import { MovieFeedbackRepository } from "../interface";

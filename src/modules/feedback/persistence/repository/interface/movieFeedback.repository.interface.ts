@@ -1,5 +1,5 @@
 import { EntityManager } from "typeorm";
-import { City } from "../../../../database/region";
+import { City } from "../../../../../database/region";
 import { MovieFeedback } from "../../entity";
 
 export interface MovieFeedbackRepository {

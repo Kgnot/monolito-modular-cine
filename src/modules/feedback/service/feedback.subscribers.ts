@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, OnModuleInit } from "@nestjs/common";
-import { EventBus } from "../../../shared/domain/EventBus";
+import type { EventBus } from "../../../shared/domain/EventBus";
 import { DomainEvent } from "../../../shared/domain/domain.event";
 import { Subscriber } from "../../../shared/domain/Subscriber";
 
