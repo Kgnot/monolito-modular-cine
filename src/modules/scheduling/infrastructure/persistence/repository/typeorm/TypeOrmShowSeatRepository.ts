@@ -27,6 +27,26 @@ export class TypeOrmShowSeatRepository implements ShowSeatRepository {
     return seats.map(seat => this.toDomain(seat));
   }
 
+  async save(domain: DomainShowSeat, city: string): Promise<void> {
+    const dsCity = city as City;
+    const repo = this.repo(dsCity);
+    const orm = repo.create({
+      id: domain.id,
+      showId: domain.showId,
+      seatId: domain.seatId,
+      statusId: domain.statusId,
+      reservedUntil: domain.reservedUntil,
+      customerId: domain.customerId,
+    } as any);
+    await repo.save(orm);
+  }
+
+  async delete(id: string, city: string): Promise<void> {
+    const dsCity = city as City;
+    const repo = this.repo(dsCity);
+    await repo.delete({ id });
+  }
+
   private toDomain(seat: ShowSeatEntity): DomainShowSeat {
     return new DomainShowSeat(
       seat.id,

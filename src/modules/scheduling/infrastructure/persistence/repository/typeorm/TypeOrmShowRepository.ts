@@ -117,4 +117,15 @@ export class TypeOrmShowRepository implements ShowRepository {
       .getMany();
     return results.map(r => new DomainShow(r.id, r.movieId, r.formatId, r.languageId, r.auditoriumId, r.startTime, r.durationMin, r.basePrice, []));
   }
+
+  async delete(id: string, city: string, queryRunner?: any): Promise<void> {
+    const dsCity = city as City;
+    const repo = this.repo(dsCity, queryRunner);
+
+    if (queryRunner) {
+      await queryRunner.manager.delete(Show, { id });
+    } else {
+      await repo.delete({ id });
+    }
+  }
 }

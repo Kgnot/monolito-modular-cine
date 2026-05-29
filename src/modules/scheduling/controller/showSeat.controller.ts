@@ -1,6 +1,7 @@
-import { Controller, Get, Param, Query, UsePipes, ValidationPipe } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Post, Put, Delete, Param, Query, Body, UsePipes, ValidationPipe } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags, ApiBody, ApiCreatedResponse } from '@nestjs/swagger';
 import { ShowSeatService } from '../service/showSeat.service';
+import { CreateShowSeatDto, UpdateShowSeatDto } from '../application/dto/create-show-seat.dto';
 
 @ApiTags('scheduling/show-seat')
 @Controller('scheduling/:city/show-seat')
@@ -24,5 +25,34 @@ export class ShowSeatController {
   @ApiOkResponse({ description: 'Show seats list' })
   async list(@Param('city') city: string, @Query('showId') showId?: string) {
     return this.service.findAll(city, showId);
+  }
+
+  @Post()
+  @ApiOperation({ summary: 'Create show seat' })
+  @ApiParam({ name: 'city', description: 'City code', example: 'bogota' })
+  @ApiBody({ type: CreateShowSeatDto })
+  @ApiCreatedResponse({ description: 'Show seat created' })
+  async create(@Param('city') city: string, @Body() dto: CreateShowSeatDto) {
+    return this.service.create(dto, city);
+  }
+
+  @Put(':id')
+  @ApiOperation({ summary: 'Update show seat' })
+  @ApiParam({ name: 'city', description: 'City code', example: 'bogota' })
+  @ApiParam({ name: 'id', description: 'Show seat UUID' })
+  @ApiBody({ type: UpdateShowSeatDto })
+  @ApiOkResponse({ description: 'Show seat updated' })
+  async update(@Param('city') city: string, @Param('id') id: string, @Body() dto: UpdateShowSeatDto) {
+    return this.service.update(id, dto, city);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Delete show seat' })
+  @ApiParam({ name: 'city', description: 'City code', example: 'bogota' })
+  @ApiParam({ name: 'id', description: 'Show seat UUID' })
+  @ApiOkResponse({ description: 'Show seat deleted' })
+  async delete(@Param('city') city: string, @Param('id') id: string) {
+    await this.service.delete(id, city);
+    return { message: 'Show seat deleted successfully' };
   }
 }

@@ -5,4 +5,5 @@ export interface ShowRepository {
   findAll(city: string, queryRunner?: any): Promise<Show[]>;
   findById(id: string, city: string, queryRunner?: any): Promise<Show | null>;
   findConflictingShows(auditoriumId: string, startTime: Date, durationMin: number, city: string): Promise<Show[]>;
+  delete(id: string, city: string, queryRunner?: any): Promise<void>;
 }
