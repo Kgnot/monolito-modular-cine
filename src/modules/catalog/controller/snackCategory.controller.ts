@@ -1,29 +1,25 @@
-import { Controller, Post, Get, Put, Delete, Body, Param } from '@nestjs/common';
+import { Controller, Post, Get, Put, Delete, Body, Param, Inject } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
-import { CreateSnackCategoryDto, SnackCategoryResponseDto } from '../api';
-import { CatalogControllerMap } from '../api';
-import { CatalogService } from '../service/catalog.service';
+import { CreateSnackCategoryDto, SnackCategoryResponseDto, CATALOG_API } from '../api';
+import type { CatalogApi as ICatalogApi } from '../api';
 
 @ApiTags('Snacks')
 @Controller('catalog/snack-categories')
 export class SnackCategoryController {
-  constructor(
-    private readonly catalogService: CatalogService,
-    private readonly controllerMap: CatalogControllerMap,
-  ) {}
+  constructor(@Inject(CATALOG_API) private readonly catalogApi: ICatalogApi) {}
 
   @Post()
   @ApiOperation({ summary: 'Crear una nueva categoría de snacks' })
   @ApiResponse({ status: 201, description: 'Categoría creada exitosamente', type: SnackCategoryResponseDto })
   async create(@Body() dto: CreateSnackCategoryDto): Promise<SnackCategoryResponseDto> {
-    return this.controllerMap.snackCategoryEntityToResponseDto(await this.catalogService.createSnackCategory(dto));
+    return this.catalogApi.createSnackCategory(dto);
   }
 
   @Get()
   @ApiOperation({ summary: 'Listar todas las categorías de snacks' })
   @ApiResponse({ status: 200, description: 'Lista de categorías', type: [SnackCategoryResponseDto] })
   async list(): Promise<SnackCategoryResponseDto[]> {
-    return (await this.catalogService.listSnackCategories()).map(c => this.controllerMap.snackCategoryEntityToResponseDto(c));
+    return this.catalogApi.listSnackCategories();
   }
 
   @Get(':id')
@@ -31,7 +27,7 @@ export class SnackCategoryController {
   @ApiParam({ name: 'id', type: 'string', description: 'ID de la categoría' })
   @ApiResponse({ status: 200, description: 'Categoría encontrada', type: SnackCategoryResponseDto })
   async getById(@Param('id') id: string): Promise<SnackCategoryResponseDto> {
-    return this.controllerMap.snackCategoryEntityToResponseDto(await this.catalogService.getSnackCategory(id));
+    return this.catalogApi.getSnackCategory(id);
   }
 
   @Put(':id')
@@ -42,7 +38,7 @@ export class SnackCategoryController {
     @Param('id') id: string,
     @Body() dto: CreateSnackCategoryDto,
   ): Promise<SnackCategoryResponseDto> {
-    return this.controllerMap.snackCategoryEntityToResponseDto(await this.catalogService.updateSnackCategory(id, dto));
+    return this.catalogApi.updateSnackCategory(id, dto);
   }
 
   @Delete(':id')
@@ -50,6 +46,6 @@ export class SnackCategoryController {
   @ApiParam({ name: 'id', type: 'string', description: 'ID de la categoría' })
   @ApiResponse({ status: 204, description: 'Categoría eliminada' })
   async delete(@Param('id') id: string): Promise<void> {
-    return this.catalogService.deleteSnackCategory(id);
+    return this.catalogApi.deleteSnackCategory(id);
   }
 }

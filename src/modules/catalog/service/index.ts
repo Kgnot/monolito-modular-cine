@@ -6,3 +6,4 @@ export { MovieUseCase } from './movie.use-case';
 export { SnackCategoryService } from './snackCategory.service';
 export { SnackService } from './snack.service';
 export { SeatTypeService } from './seatType.service';
+export { SnackUseCase } from './snack.use-case';

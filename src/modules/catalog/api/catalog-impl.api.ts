@@ -16,6 +16,7 @@ export class CatalogApiImpl implements CatalogApi {
     private readonly directorService: FilmDirectorService,
     private readonly movieService: MovieService,
     private readonly movieUseCase: import('../service').MovieUseCase,
+    private readonly snackUseCase: import('../service').SnackUseCase,
     private readonly catalogApiSnack: import('../service').SnackService,
     private readonly catalogApiSeat: import('../service').SeatTypeService,
     private readonly catalogApiSnackCategory: import('../service').SnackCategoryService,
@@ -111,7 +112,7 @@ export class CatalogApiImpl implements CatalogApi {
   }
 
   createSnack(dto: CreateSnackDto): Promise<SnackResponseDto> {
-    return this.catalogApiSnack.createSnack(dto);
+    return this.snackUseCase.createSnack(dto);
   }
 
   listSnacks(): Promise<SnackResponseDto[]> {
@@ -123,7 +124,7 @@ export class CatalogApiImpl implements CatalogApi {
   }
 
   updateSnack(id: string, dto: UpdateSnackDto): Promise<SnackResponseDto> {
-    return this.catalogApiSnack.updateSnack(id, dto);
+    return this.snackUseCase.updateSnack(id, dto);
   }
 
   deleteSnack(id: string): Promise<void> {

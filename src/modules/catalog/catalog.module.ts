@@ -36,8 +36,7 @@ import {
     SnackController,
     SeatTypeController,
 } from './controller';
-import { CatalogService } from './service';
-import { GenreService, FilmDirectorService, MovieService, SnackCategoryService, SnackService, SeatTypeService, MovieUseCase } from './service';
+import { GenreService, FilmDirectorService, MovieService, SnackCategoryService, SnackService, SeatTypeService, MovieUseCase, SnackUseCase } from './service';
 import { CatalogControllerMap, CATALOG_API, CatalogApiImpl } from './api';
 import { DatabaseModule } from '../../database/database.module';
 import { CatalogUnitOfWork } from './persistence/catalog-unit-of-work';
@@ -110,7 +109,6 @@ import { CATALOG_UNIT_OF_WORK } from './persistence/unit-of-work.interface';
             useClass: CatalogApiImpl,
         },
         CatalogControllerMap,
-        CatalogService,
         // per-entity services
         GenreService,
         FilmDirectorService,
@@ -118,6 +116,7 @@ import { CATALOG_UNIT_OF_WORK } from './persistence/unit-of-work.interface';
         SnackCategoryService,
         SnackService,
         SeatTypeService,
+        SnackUseCase,
         MovieUseCase,
     ],
     exports: [
@@ -132,7 +131,7 @@ import { CATALOG_UNIT_OF_WORK } from './persistence/unit-of-work.interface';
         CATALOG_UNIT_OF_WORK,
         CATALOG_REPOSITORY_FACTORY,
         CATALOG_API,
-        CatalogService,
+        // CatalogService removed: use per-entity services and UseCases
         // per-entity services
         GenreService,
         FilmDirectorService,
@@ -140,6 +139,7 @@ import { CATALOG_UNIT_OF_WORK } from './persistence/unit-of-work.interface';
         SnackCategoryService,
         SnackService,
         SeatTypeService,
+        SnackUseCase,
         MovieUseCase,
     ]
 })
