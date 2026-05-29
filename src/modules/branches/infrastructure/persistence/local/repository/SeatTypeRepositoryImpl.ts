@@ -1,0 +1,33 @@
+import { SeatTypeRepository } from "@/modules/branches/application/port/out/local/SeatTypeRepository";
+import { GeoDatasourceService } from "@database/geo-datasource.service";
+import { City } from "@database/region";
+import { BaseRepositoryImpl } from "../../BaseRepositoryImpl";
+import { SeatTypeEntity } from "../entity/seat_type.entity";
+import { SeatType } from "@/modules/branches/domain/vo/SeatType";
+import { Result } from "@shared/utils/Result";
+import type { QueryRunner } from "typeorm";
+
+export class SeatTypeRepositoryImpl extends BaseRepositoryImpl implements SeatTypeRepository {
+    constructor(
+        private readonly geoDataSource: GeoDatasourceService,
+        private readonly city: City,
+        private readonly queryRunner?: QueryRunner
+    ) { super(); }
+
+    async findByName(name: string): Promise<Result<SeatType | null>> {
+        return this.tryCatch(async () => {
+            const repo = this.geoDataSource.getRepository(SeatTypeEntity, this.city, this.queryRunner);
+            const entity = await repo.findOne({ where: { name } });
+            if (!entity) return null as any;
+            return SeatType.rehydratate(entity.name as any);
+        });
+    }
+
+    async findAll(): Promise<Result<SeatType[]>> {
+        return this.tryCatch(async () => {
+            const repo = this.geoDataSource.getRepository(SeatTypeEntity, this.city, this.queryRunner);
+            const entities = await repo.find();
+            return entities.map(e => SeatType.rehydratate(e.name as any));
+        });
+    }
+}

@@ -1,5 +1,19 @@
 {
   "compilerOptions": {
+    "paths": {
+      "@shared/*": [
+        "./src/shared/*"
+      ],
+      "@database/*": [
+        "./src/database/*"
+      ],
+      "@/*": [
+        "./src/*"
+      ],
+      "@modules/*": [
+        "./src/modules/*"
+      ]
+    },
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "resolvePackageJsonExports": true,

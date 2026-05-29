@@ -1,6 +1,8 @@
+import { log } from "console";
 import { DomainEvent } from "../domain/domain.event";
 import { EventBus } from "../domain/EventBus";
 import { Subscriber } from "../domain/Subscriber";
+import { Logger } from "@nestjs/common";
 
 export class InMemoryEventBus implements EventBus {
     /**
@@ -8,9 +10,11 @@ export class InMemoryEventBus implements EventBus {
     * 
     */
     private handlers: Map<string, Subscriber[]> = new Map();
-
+    private logger: Logger = new Logger(InMemoryEventBus.name);
     public async publish(events: DomainEvent[]): Promise<void> {
+        this.logger.log(`Publishing ${events.length} event(s)`);
         for (const event of events) {
+            this.logger.debug(`Processing event: ${event.eventType}`);
             const matchedSubscribers: Subscriber[] = []
             for (const [pattern, subscriber] of this.handlers.entries()) {
                 if (this.matches(pattern, event.eventType)) {

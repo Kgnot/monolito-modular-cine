@@ -1,0 +1,1 @@
+export const CONSESSIONS_PORT = Symbol('CONSESSIONS_PORT');
