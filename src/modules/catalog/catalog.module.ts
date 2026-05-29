@@ -37,7 +37,7 @@ import {
     SeatTypeController,
 } from './controller';
 import { CatalogService } from './service';
-import { CatalogControllerMap } from './api';
+import { CatalogControllerMap, CATALOG_API, CatalogApiImpl } from './api';
 import { DatabaseModule } from '../../database/database.module';
 import { CatalogUnitOfWork } from './persistence/catalog-unit-of-work';
 import { CATALOG_UNIT_OF_WORK } from './persistence/unit-of-work.interface';
@@ -104,6 +104,10 @@ import { CATALOG_UNIT_OF_WORK } from './persistence/unit-of-work.interface';
             provide: CATALOG_REPOSITORY_FACTORY,
             useClass: CatalogRepositoryFactoryImpl,
         },
+        {
+            provide: CATALOG_API,
+            useClass: CatalogApiImpl,
+        },
         CatalogControllerMap,
         CatalogService,
     ],
@@ -118,6 +122,7 @@ import { CATALOG_UNIT_OF_WORK } from './persistence/unit-of-work.interface';
         TypeOrmSeatTypePriceHistoryRepository,
         CATALOG_UNIT_OF_WORK,
         CATALOG_REPOSITORY_FACTORY,
+        CATALOG_API,
         CatalogService,
     ]
 })
