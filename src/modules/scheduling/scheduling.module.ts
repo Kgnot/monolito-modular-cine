@@ -44,6 +44,7 @@ import { ReleaseExpiredService } from './domain/services/release-expired.service
 	controllers: [
 		 SchedulingController,
 			 ShowController,
+		 ShowSeatController,
 		 MovieController,
 		 FormatController,
 		 LanguageController,
