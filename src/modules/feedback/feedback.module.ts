@@ -28,6 +28,10 @@ import {
     FeedbackService,
     GetBranchFeedbackUseCase,
     GetMovieFeedbackUseCase,
+    UpdateBranchFeedbackUseCase,
+    UpdateMovieFeedbackUseCase,
+    DeleteBranchFeedbackUseCase,
+    DeleteMovieFeedbackUseCase,
     SubmitBranchFeedbackUseCase,
     SubmitMovieFeedbackUseCase,
 } from "./service";
@@ -76,6 +80,10 @@ import {
         SubmitBranchFeedbackUseCase,
         GetMovieFeedbackUseCase,
         GetBranchFeedbackUseCase,
+        UpdateMovieFeedbackUseCase,
+        UpdateBranchFeedbackUseCase,
+        DeleteMovieFeedbackUseCase,
+        DeleteBranchFeedbackUseCase,
         FeedbackExceptionFilter,
     ],
     exports: [

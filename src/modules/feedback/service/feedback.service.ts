@@ -4,7 +4,7 @@ import type { EventBus } from "../../../shared/domain/EventBus";
 import { DomainEvent } from "../../../shared/domain/domain.event";
 import { Result } from "../../../shared/utils/Result";
 import { FeedbackControllerMap } from "../api";
-import { CreateBranchFeedbackRequestDto, CreateMovieFeedbackRequestDto, BranchFeedbackResponseDto, MovieFeedbackResponseDto } from "../api/dto";
+import { CreateBranchFeedbackRequestDto, CreateMovieFeedbackRequestDto, UpdateBranchFeedbackRequestDto, UpdateMovieFeedbackRequestDto, BranchFeedbackResponseDto, MovieFeedbackResponseDto } from "../api/dto";
 import { FeedbackCreatedEvent, FeedbackReviewSubmittedEvent } from "./feedback.events";
 import {
     FeedbackNotFoundException,
@@ -15,6 +15,7 @@ import {
     FeedbackExternalShowNotFoundException,
     FeedbackExternalMovieNotFoundException,
     FeedbackExternalBranchNotFoundException,
+    FeedbackUpdateNoChangesException,
 } from "./feedback.errors";
 import { FEEDBACK_REPOSITORY_FACTORY } from "../persistence/repository";
 import type { FeedbackRepositoryFactory } from "../persistence/repository";
@@ -151,6 +152,45 @@ export class FeedbackService {
         return this.mapper.movieFeedbackEntityToResponseDto(entity);
     }
 
+    async updateMovieFeedback(city: City, id: string, dto: UpdateMovieFeedbackRequestDto): Promise<MovieFeedbackResponseDto> {
+        const hasChanges = dto.rating !== undefined || dto.comment !== undefined;
+        if (!hasChanges) {
+            throw new FeedbackUpdateNoChangesException("movie feedback");
+        }
+
+        return this.unitOfWork.execute(city, async (manager) => {
+            const repository = this.repositoryFactory.movie(city, manager);
+            const entity = await repository.findById(id, city, manager);
+            if (!entity) {
+                throw new FeedbackNotFoundException("Movie feedback", id);
+            }
+
+            if (dto.rating !== undefined) {
+                entity.rating = this.unwrap(this.policy.validateRating(dto.rating, "rating"));
+            }
+
+            if (dto.comment !== undefined) {
+                entity.comment = this.unwrap(this.policy.validateComment(dto.comment));
+            }
+
+            const saved = await repository.save(entity, city, manager);
+            return this.mapper.movieFeedbackEntityToResponseDto(saved);
+        });
+    }
+
+    async deleteMovieFeedback(city: City, id: string): Promise<{ id: string; deleted: true }> {
+        return this.unitOfWork.execute(city, async (manager) => {
+            const repository = this.repositoryFactory.movie(city, manager);
+            const entity = await repository.findById(id, city, manager);
+            if (!entity) {
+                throw new FeedbackNotFoundException("Movie feedback", id);
+            }
+
+            await repository.deleteById(id, city, manager);
+            return { id, deleted: true as const };
+        });
+    }
+
     async submitBranchFeedback(city: City, dto: CreateBranchFeedbackRequestDto): Promise<BranchFeedbackResponseDto> {
         const comment = this.unwrap(this.policy.validateComment(dto.comment));
         this.unwrap(this.policy.validateVisitDate(new Date(dto.visitDate)));
@@ -218,5 +258,62 @@ export class FeedbackService {
         }
 
         return this.mapper.branchFeedbackEntityToResponseDto(entity);
+    }
+
+    async updateBranchFeedback(city: City, id: string, dto: UpdateBranchFeedbackRequestDto): Promise<BranchFeedbackResponseDto> {
+        const hasChanges =
+            dto.ratingAuditorium !== undefined ||
+            dto.ratingSeats !== undefined ||
+            dto.ratingSnacks !== undefined ||
+            dto.ratingService !== undefined ||
+            dto.comment !== undefined;
+
+        if (!hasChanges) {
+            throw new FeedbackUpdateNoChangesException("branch feedback");
+        }
+
+        return this.unitOfWork.execute(city, async (manager) => {
+            const repository = this.repositoryFactory.branch(city, manager);
+            const entity = await repository.findById(id, city, manager);
+            if (!entity) {
+                throw new FeedbackNotFoundException("Branch feedback", id);
+            }
+
+            if (dto.ratingAuditorium !== undefined) {
+                entity.ratingAuditorium = this.unwrap(this.policy.validateRating(dto.ratingAuditorium, "ratingAuditorium"));
+            }
+
+            if (dto.ratingSeats !== undefined) {
+                entity.ratingSeats = this.unwrap(this.policy.validateRating(dto.ratingSeats, "ratingSeats"));
+            }
+
+            if (dto.ratingSnacks !== undefined) {
+                entity.ratingSnacks = this.unwrap(this.policy.validateRating(dto.ratingSnacks, "ratingSnacks"));
+            }
+
+            if (dto.ratingService !== undefined) {
+                entity.ratingService = this.unwrap(this.policy.validateRating(dto.ratingService, "ratingService"));
+            }
+
+            if (dto.comment !== undefined) {
+                entity.comment = this.unwrap(this.policy.validateComment(dto.comment));
+            }
+
+            const saved = await repository.save(entity, city, manager);
+            return this.mapper.branchFeedbackEntityToResponseDto(saved);
+        });
+    }
+
+    async deleteBranchFeedback(city: City, id: string): Promise<{ id: string; deleted: true }> {
+        return this.unitOfWork.execute(city, async (manager) => {
+            const repository = this.repositoryFactory.branch(city, manager);
+            const entity = await repository.findById(id, city, manager);
+            if (!entity) {
+                throw new FeedbackNotFoundException("Branch feedback", id);
+            }
+
+            await repository.deleteById(id, city, manager);
+            return { id, deleted: true as const };
+        });
     }
 }

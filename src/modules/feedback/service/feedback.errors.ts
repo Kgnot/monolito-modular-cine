@@ -130,3 +130,12 @@ export class FeedbackExternalBranchNotFoundException extends FeedbackDomainExcep
         super(`Branch ${branchId} not found`);
     }
 }
+
+export class FeedbackUpdateNoChangesException extends FeedbackDomainException {
+    readonly code = "FEEDBACK_UPDATE_NO_CHANGES";
+    readonly statusCode = 400;
+
+    constructor(resource: string) {
+        super(`No update fields were provided for ${resource}`);
+    }
+}

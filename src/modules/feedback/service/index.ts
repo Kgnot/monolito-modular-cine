@@ -8,3 +8,7 @@ export * from "./submit-movie-feedback.usecase";
 export * from "./submit-branch-feedback.usecase";
 export * from "./get-movie-feedback.usecase";
 export * from "./get-branch-feedback.usecase";
+export * from "./update-movie-feedback.usecase";
+export * from "./update-branch-feedback.usecase";
+export * from "./delete-movie-feedback.usecase";
+export * from "./delete-branch-feedback.usecase";

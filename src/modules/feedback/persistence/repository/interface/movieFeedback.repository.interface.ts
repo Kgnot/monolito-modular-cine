@@ -9,6 +9,7 @@ export interface MovieFeedbackRepository {
     findByCustomerId(customerId: string, city?: City, manager?: EntityManager): Promise<MovieFeedback[]>;
     findByMovieId(movieId: string, city?: City, manager?: EntityManager): Promise<MovieFeedback[]>;
     save(entity: MovieFeedback, city?: City, manager?: EntityManager): Promise<MovieFeedback>;
+    deleteById(id: string, city?: City, manager?: EntityManager): Promise<void>;
 }
 
 export const MOVIE_FEEDBACK_REPOSITORY = Symbol("MOVIE_FEEDBACK_REPOSITORY");

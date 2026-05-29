@@ -32,4 +32,8 @@ export class BranchFeedbackRepositoryImpl implements BranchFeedbackRepository {
     save(entity: BranchFeedback, city: City = City.BOGOTA, manager?: EntityManager): Promise<BranchFeedback> {
         return this.repository(city, manager).save(entity);
     }
+
+    async deleteById(id: string, city: City = City.BOGOTA, manager?: EntityManager): Promise<void> {
+        await this.repository(city, manager).delete({ id });
+    }
 }

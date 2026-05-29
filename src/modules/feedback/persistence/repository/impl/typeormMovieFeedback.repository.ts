@@ -36,4 +36,8 @@ export class MovieFeedbackRepositoryImpl implements MovieFeedbackRepository {
     save(entity: MovieFeedback, city: City = City.BOGOTA, manager?: EntityManager): Promise<MovieFeedback> {
         return this.repository(city, manager).save(entity);
     }
+
+    async deleteById(id: string, city: City = City.BOGOTA, manager?: EntityManager): Promise<void> {
+        await this.repository(city, manager).delete({ id });
+    }
 }

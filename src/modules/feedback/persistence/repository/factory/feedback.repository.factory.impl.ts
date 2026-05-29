@@ -21,6 +21,7 @@ export class FeedbackRepositoryFactoryImpl implements FeedbackRepositoryFactory 
             findByCustomerId: (customerId, targetCity = city, targetManager = manager) => this.movieFeedbackRepository.findByCustomerId(customerId, targetCity, targetManager),
             findByMovieId: (movieId, targetCity = city, targetManager = manager) => this.movieFeedbackRepository.findByMovieId(movieId, targetCity, targetManager),
             save: (entity, targetCity = city, targetManager = manager) => this.movieFeedbackRepository.save(entity, targetCity, targetManager),
+            deleteById: (id, targetCity = city, targetManager = manager) => this.movieFeedbackRepository.deleteById(id, targetCity, targetManager),
         };
     }
 
@@ -31,6 +32,7 @@ export class FeedbackRepositoryFactoryImpl implements FeedbackRepositoryFactory 
             findByCustomerBranchAndDate: (customerId, branchId, visitDate, targetCity = city, targetManager = manager) => this.branchFeedbackRepository.findByCustomerBranchAndDate(customerId, branchId, visitDate, targetCity, targetManager),
             findByBranchId: (branchId, targetCity = city, targetManager = manager) => this.branchFeedbackRepository.findByBranchId(branchId, targetCity, targetManager),
             save: (entity, targetCity = city, targetManager = manager) => this.branchFeedbackRepository.save(entity, targetCity, targetManager),
+            deleteById: (id, targetCity = city, targetManager = manager) => this.branchFeedbackRepository.deleteById(id, targetCity, targetManager),
         };
     }
 }
