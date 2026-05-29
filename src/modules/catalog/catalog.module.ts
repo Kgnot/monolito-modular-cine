@@ -39,6 +39,8 @@ import {
 import { CatalogService } from './service';
 import { CatalogControllerMap } from './api';
 import { DatabaseModule } from '../../database/database.module';
+import { CatalogUnitOfWork } from './persistence/catalog-unit-of-work';
+import { CATALOG_UNIT_OF_WORK } from './persistence/unit-of-work.interface';
 
 @Module({
     imports: [
@@ -95,6 +97,10 @@ import { DatabaseModule } from '../../database/database.module';
             useClass: TypeOrmSeatTypeRepository,
         },
         {
+            provide: CATALOG_UNIT_OF_WORK,
+            useClass: CatalogUnitOfWork,
+        },
+        {
             provide: CATALOG_REPOSITORY_FACTORY,
             useClass: CatalogRepositoryFactoryImpl,
         },
@@ -110,6 +116,7 @@ import { DatabaseModule } from '../../database/database.module';
         TypeOrmSnackPriceHistoryRepository,
         TypeOrmSeatTypeRepository,
         TypeOrmSeatTypePriceHistoryRepository,
+        CATALOG_UNIT_OF_WORK,
         CATALOG_REPOSITORY_FACTORY,
         CatalogService,
     ]
