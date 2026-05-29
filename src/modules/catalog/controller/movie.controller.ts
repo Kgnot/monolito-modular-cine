@@ -1,25 +1,29 @@
 import { Controller, Post, Get, Put, Delete, Body, Param } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { CreateMovieDto, UpdateMovieDto, MovieResponseDto } from '../api';
+import { CatalogControllerMap } from '../api';
 import { CatalogService } from '../service/catalog.service';
 
 @ApiTags('Películas')
 @Controller('catalog/movies')
 export class MovieController {
-  constructor(private readonly catalogService: CatalogService) {}
+  constructor(
+    private readonly catalogService: CatalogService,
+    private readonly controllerMap: CatalogControllerMap,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Crear una nueva película' })
   @ApiResponse({ status: 201, description: 'Película creada exitosamente', type: MovieResponseDto })
   async create(@Body() dto: CreateMovieDto): Promise<MovieResponseDto> {
-    return this.catalogService.createMovie(dto);
+    return this.controllerMap.movieEntityToResponseDto(await this.catalogService.createMovie(dto));
   }
 
   @Get()
   @ApiOperation({ summary: 'Listar todas las películas' })
   @ApiResponse({ status: 200, description: 'Lista de películas', type: [MovieResponseDto] })
   async list(): Promise<MovieResponseDto[]> {
-    return this.catalogService.listMovies();
+    return (await this.catalogService.listMovies()).map(m => this.controllerMap.movieEntityToResponseDto(m));
   }
 
   @Get(':id')
@@ -27,7 +31,7 @@ export class MovieController {
   @ApiParam({ name: 'id', type: 'string', description: 'ID de la película' })
   @ApiResponse({ status: 200, description: 'Película encontrada', type: MovieResponseDto })
   async getById(@Param('id') id: string): Promise<MovieResponseDto> {
-    return this.catalogService.getMovie(id);
+    return this.controllerMap.movieEntityToResponseDto(await this.catalogService.getMovie(id));
   }
 
   @Put(':id')
@@ -38,7 +42,7 @@ export class MovieController {
     @Param('id') id: string,
     @Body() dto: UpdateMovieDto,
   ): Promise<MovieResponseDto> {
-    return this.catalogService.updateMovie(id, dto);
+    return this.controllerMap.movieEntityToResponseDto(await this.catalogService.updateMovie(id, dto));
   }
 
   @Delete(':id')
@@ -54,7 +58,7 @@ export class MovieController {
   @ApiParam({ name: 'genreId', type: 'string', description: 'ID del género' })
   @ApiResponse({ status: 200, description: 'Lista de películas del género', type: [MovieResponseDto] })
   async getByGenre(@Param('genreId') genreId: string): Promise<MovieResponseDto[]> {
-    return this.catalogService.getMoviesByGenre(genreId);
+    return (await this.catalogService.getMoviesByGenre(genreId)).map(m => this.controllerMap.movieEntityToResponseDto(m));
   }
 
   @Get('byDirector/:directorId')
@@ -62,6 +66,6 @@ export class MovieController {
   @ApiParam({ name: 'directorId', type: 'string', description: 'ID del director' })
   @ApiResponse({ status: 200, description: 'Lista de películas del director', type: [MovieResponseDto] })
   async getByDirector(@Param('directorId') directorId: string): Promise<MovieResponseDto[]> {
-    return this.catalogService.getMoviesByDirector(directorId);
+    return (await this.catalogService.getMoviesByDirector(directorId)).map(m => this.controllerMap.movieEntityToResponseDto(m));
   }
 }

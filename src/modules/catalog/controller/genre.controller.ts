@@ -1,26 +1,30 @@
 import { Controller, Post, Get, Put, Delete, Body, Param } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { CreateGenreDto, GenreResponseDto } from '../api';
+import { CatalogControllerMap } from '../api';
 import { CatalogService } from '../service/catalog.service';
 
 @ApiTags('Géneros')
 @Controller('catalog/genres')
 export class GenreController {
-  constructor(private readonly catalogService: CatalogService) {}
+  constructor(
+    private readonly catalogService: CatalogService,
+    private readonly controllerMap: CatalogControllerMap,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Crear un nuevo género' })
   @ApiResponse({ status: 201, description: 'Género creado exitosamente', type: GenreResponseDto })
   @ApiResponse({ status: 400, description: 'Datos inválidos' })
   async create(@Body() dto: CreateGenreDto): Promise<GenreResponseDto> {
-    return this.catalogService.createGenre(dto);
+    return this.controllerMap.genreEntityToResponseDto(await this.catalogService.createGenre(dto));
   }
 
   @Get()
   @ApiOperation({ summary: 'Listar todos los géneros' })
   @ApiResponse({ status: 200, description: 'Lista de géneros', type: [GenreResponseDto] })
   async list(): Promise<GenreResponseDto[]> {
-    return this.catalogService.listGenres();
+    return (await this.catalogService.listGenres()).map(g => this.controllerMap.genreEntityToResponseDto(g));
   }
 
   @Get(':id')
@@ -29,7 +33,7 @@ export class GenreController {
   @ApiResponse({ status: 200, description: 'Género encontrado', type: GenreResponseDto })
   @ApiResponse({ status: 404, description: 'Género no encontrado' })
   async getById(@Param('id') id: string): Promise<GenreResponseDto> {
-    return this.catalogService.getGenre(id);
+    return this.controllerMap.genreEntityToResponseDto(await this.catalogService.getGenre(id));
   }
 
   @Put(':id')
@@ -41,7 +45,7 @@ export class GenreController {
     @Param('id') id: string,
     @Body() dto: CreateGenreDto,
   ): Promise<GenreResponseDto> {
-    return this.catalogService.updateGenre(id, dto);
+    return this.controllerMap.genreEntityToResponseDto(await this.catalogService.updateGenre(id, dto));
   }
 
   @Delete(':id')
