@@ -1,10 +1,12 @@
 import {
   Column,
+  CreateDateColumn,
   Entity,
   Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
 import { SeatType } from './seatType.entity';
 
@@ -31,6 +33,9 @@ export class SeatTypePriceHistory {
   @Column({ name: 'seat_type_id', type: 'int', nullable: false })
   seatTypeId: number;
 
-  createdAt?: Date;
-  updatedAt?: Date;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamp', nullable: true })
+  updatedAt: Date;
 }

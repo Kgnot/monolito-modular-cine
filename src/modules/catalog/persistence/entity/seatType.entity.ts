@@ -1,8 +1,10 @@
 import {
   Column,
+  CreateDateColumn,
   Entity,
   Index,
   PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
 
 @Entity('seat_type')
@@ -17,6 +19,9 @@ export class SeatType {
   @Column({ type: 'numeric', precision: 10, scale: 2, nullable: false })
   price: string;
 
-  createdAt?: Date;
-  updatedAt?: Date;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamp', nullable: true })
+  updatedAt: Date;
 }

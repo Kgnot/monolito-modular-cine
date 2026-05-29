@@ -1,10 +1,12 @@
 import {
   Column,
+  CreateDateColumn,
   Entity,
   Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
 import { Snack } from './snack.entity';
 
@@ -31,6 +33,9 @@ export class SnackPriceHistory {
   @Column({ name: 'snack_id', type: 'uuid', nullable: false })
   snackId: string;
 
-  createdAt?: Date;
-  updatedAt?: Date;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamp', nullable: true })
+  updatedAt: Date;
 }
