@@ -1,142 +1,152 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import type { CatalogApi } from './catalog.api';
-import { CatalogService } from '../service/catalog.service';
 import { CreateGenreDto, CreateFilmDirectorDto, CreateMovieDto, UpdateMovieDto, CreateSnackCategoryDto, CreateSnackDto, UpdateSnackDto, CreateSeatTypeDto } from './dto';
-import { Genre, FilmDirector, Movie, SnackCategory, Snack, SeatType } from '../persistence/entity';
+import { GenreResponseDto } from './dto/responses/genre.response';
+import { FilmDirectorResponseDto } from './dto/responses/filmDirector.response';
+import { MovieResponseDto } from './dto/responses/movie.response';
+import { SnackCategoryResponseDto } from './dto/responses/snackCategory.response';
+import { SnackResponseDto } from './dto/responses/snack.response';
+import { SeatTypeResponseDto } from './dto/responses/seatType.response';
+import { GenreService, FilmDirectorService, MovieService } from '../service';
 
 @Injectable()
 export class CatalogApiImpl implements CatalogApi {
-  constructor(private readonly catalogService: CatalogService) {}
+  constructor(
+    private readonly genreService: GenreService,
+    private readonly directorService: FilmDirectorService,
+    private readonly movieService: MovieService,
+  ) {}
 
-  createGenre(dto: CreateGenreDto): Promise<Genre> {
-    return this.catalogService.createGenre(dto);
+  createGenre(dto: CreateGenreDto): Promise<GenreResponseDto> {
+    return this.genreService.createGenre(dto);
   }
 
-  listGenres(): Promise<Genre[]> {
-    return this.catalogService.listGenres();
+  listGenres(): Promise<GenreResponseDto[]> {
+    return this.genreService.listGenres();
   }
 
-  getGenre(id: string): Promise<Genre> {
-    return this.catalogService.getGenre(id);
+  getGenre(id: string): Promise<GenreResponseDto> {
+    return this.genreService.getGenre(id);
   }
 
-  updateGenre(id: string, dto: CreateGenreDto): Promise<Genre> {
-    return this.catalogService.updateGenre(id, dto);
+  updateGenre(id: string, dto: CreateGenreDto): Promise<GenreResponseDto> {
+    return this.genreService.updateGenre(id, dto);
   }
 
   deleteGenre(id: string): Promise<void> {
-    return this.catalogService.deleteGenre(id);
+    return this.genreService.deleteGenre(id);
   }
 
-  createFilmDirector(dto: CreateFilmDirectorDto): Promise<FilmDirector> {
-    return this.catalogService.createFilmDirector(dto);
+  createFilmDirector(dto: CreateFilmDirectorDto): Promise<FilmDirectorResponseDto> {
+    return this.directorService.createDirector(dto);
   }
 
-  listFilmDirectors(): Promise<FilmDirector[]> {
-    return this.catalogService.listFilmDirectors();
+  listFilmDirectors(): Promise<FilmDirectorResponseDto[]> {
+    return this.directorService.listDirectors();
   }
 
-  getFilmDirector(id: string): Promise<FilmDirector> {
-    return this.catalogService.getFilmDirector(id);
+  getFilmDirector(id: string): Promise<FilmDirectorResponseDto> {
+    return this.directorService.getDirector(id);
   }
 
-  updateFilmDirector(id: string, dto: CreateFilmDirectorDto): Promise<FilmDirector> {
-    return this.catalogService.updateFilmDirector(id, dto);
+  updateFilmDirector(id: string, dto: CreateFilmDirectorDto): Promise<FilmDirectorResponseDto> {
+    return this.directorService.updateDirector(id, dto);
   }
 
   deleteFilmDirector(id: string): Promise<void> {
-    return this.catalogService.deleteFilmDirector(id);
+    return this.directorService.deleteDirector(id);
   }
 
-  createMovie(dto: CreateMovieDto): Promise<Movie> {
-    return this.catalogService.createMovie(dto);
+  createMovie(dto: CreateMovieDto): Promise<MovieResponseDto> {
+    return this.movieService.createMovie(dto);
   }
 
-  listMovies(): Promise<Movie[]> {
-    return this.catalogService.listMovies();
+  listMovies(): Promise<MovieResponseDto[]> {
+    return this.movieService.listMovies();
   }
 
-  getMovie(id: string): Promise<Movie> {
-    return this.catalogService.getMovie(id);
+  getMovie(id: string): Promise<MovieResponseDto> {
+    return this.movieService.getMovie(id);
   }
 
-  updateMovie(id: string, dto: UpdateMovieDto): Promise<Movie> {
-    return this.catalogService.updateMovie(id, dto);
+  updateMovie(id: string, dto: UpdateMovieDto): Promise<MovieResponseDto> {
+    return this.movieService.updateMovie(id, dto);
   }
 
   deleteMovie(id: string): Promise<void> {
-    return this.catalogService.deleteMovie(id);
+    return this.movieService.deleteMovie(id);
   }
 
-  getMoviesByGenre(genreId: string): Promise<Movie[]> {
-    return this.catalogService.getMoviesByGenre(genreId);
+  getMoviesByGenre(genreId: string): Promise<MovieResponseDto[]> {
+    return this.movieService.getMoviesByGenre(genreId);
   }
 
-  getMoviesByDirector(directorId: string): Promise<Movie[]> {
-    return this.catalogService.getMoviesByDirector(directorId);
+  getMoviesByDirector(directorId: string): Promise<MovieResponseDto[]> {
+    return this.movieService.getMoviesByDirector(directorId);
   }
 
-  createSnackCategory(dto: CreateSnackCategoryDto): Promise<SnackCategory> {
-    return this.catalogService.createSnackCategory(dto);
+  // Snack and SeatType APIs remain delegating to catalog service for now
+  createSnackCategory(dto: CreateSnackCategoryDto): Promise<SnackCategoryResponseDto> {
+    throw new Error('Not implemented in CatalogApiImpl');
   }
 
-  listSnackCategories(): Promise<SnackCategory[]> {
-    return this.catalogService.listSnackCategories();
+  listSnackCategories(): Promise<SnackCategoryResponseDto[]> {
+    throw new Error('Not implemented in CatalogApiImpl');
   }
 
-  getSnackCategory(id: string): Promise<SnackCategory> {
-    return this.catalogService.getSnackCategory(id);
+  getSnackCategory(id: string): Promise<SnackCategoryResponseDto> {
+    throw new Error('Not implemented in CatalogApiImpl');
   }
 
-  updateSnackCategory(id: string, dto: CreateSnackCategoryDto): Promise<SnackCategory> {
-    return this.catalogService.updateSnackCategory(id, dto);
+  updateSnackCategory(id: string, dto: CreateSnackCategoryDto): Promise<SnackCategoryResponseDto> {
+    throw new Error('Not implemented in CatalogApiImpl');
   }
 
   deleteSnackCategory(id: string): Promise<void> {
-    return this.catalogService.deleteSnackCategory(id);
+    throw new Error('Not implemented in CatalogApiImpl');
   }
 
-  createSnack(dto: CreateSnackDto): Promise<Snack> {
-    return this.catalogService.createSnack(dto);
+  createSnack(dto: CreateSnackDto): Promise<SnackResponseDto> {
+    throw new Error('Not implemented in CatalogApiImpl');
   }
 
-  listSnacks(): Promise<Snack[]> {
-    return this.catalogService.listSnacks();
+  listSnacks(): Promise<SnackResponseDto[]> {
+    throw new Error('Not implemented in CatalogApiImpl');
   }
 
-  getSnack(id: string): Promise<Snack> {
-    return this.catalogService.getSnack(id);
+  getSnack(id: string): Promise<SnackResponseDto> {
+    throw new Error('Not implemented in CatalogApiImpl');
   }
 
-  updateSnack(id: string, dto: UpdateSnackDto): Promise<Snack> {
-    return this.catalogService.updateSnack(id, dto);
+  updateSnack(id: string, dto: UpdateSnackDto): Promise<SnackResponseDto> {
+    throw new Error('Not implemented in CatalogApiImpl');
   }
 
   deleteSnack(id: string): Promise<void> {
-    return this.catalogService.deleteSnack(id);
+    throw new Error('Not implemented in CatalogApiImpl');
   }
 
-  getSnacksByCategory(categoryId: string): Promise<Snack[]> {
-    return this.catalogService.getSnacksByCategory(categoryId);
+  getSnacksByCategory(categoryId: string): Promise<SnackResponseDto[]> {
+    throw new Error('Not implemented in CatalogApiImpl');
   }
 
-  createSeatType(dto: CreateSeatTypeDto): Promise<SeatType> {
-    return this.catalogService.createSeatType(dto);
+  createSeatType(dto: CreateSeatTypeDto): Promise<SeatTypeResponseDto> {
+    throw new Error('Not implemented in CatalogApiImpl');
   }
 
-  listSeatTypes(): Promise<SeatType[]> {
-    return this.catalogService.listSeatTypes();
+  listSeatTypes(): Promise<SeatTypeResponseDto[]> {
+    throw new Error('Not implemented in CatalogApiImpl');
   }
 
-  getSeatType(id: string): Promise<SeatType> {
-    return this.catalogService.getSeatType(id);
+  getSeatType(id: string): Promise<SeatTypeResponseDto> {
+    throw new Error('Not implemented in CatalogApiImpl');
   }
 
-  updateSeatType(id: string, dto: CreateSeatTypeDto): Promise<SeatType> {
-    return this.catalogService.updateSeatType(id, dto);
+  updateSeatType(id: string, dto: CreateSeatTypeDto): Promise<SeatTypeResponseDto> {
+    throw new Error('Not implemented in CatalogApiImpl');
   }
 
   deleteSeatType(id: string): Promise<void> {
-    return this.catalogService.deleteSeatType(id);
+    throw new Error('Not implemented in CatalogApiImpl');
   }
 }

@@ -2,7 +2,7 @@ import { Injectable, Inject, BadRequestException, NotFoundException, ConflictExc
 import { MOVIE_REPOSITORY, GENRE_REPOSITORY, FILM_DIRECTOR_REPOSITORY, type MovieRepository, type GenreRepository, type FilmDirectorRepository } from '../persistence/repository/interface';
 import { CreateMovieDto, UpdateMovieDto } from '../api';
 import { MovieResponseDto } from '../api/dto/responses/movie.response';
-
+import { Movie } from '../persistence/entity';
 @Injectable()
 export class MovieService {
   constructor(
@@ -56,8 +56,7 @@ export class MovieService {
       }
     }
 
-    const MovieEntity = (await import('../persistence/entity')).Movie;
-    const movie = new MovieEntity();
+    const movie = new Movie();
     movie.title = title;
     movie.durationMin = durationMin;
     movie.rating = rating;
@@ -73,6 +72,16 @@ export class MovieService {
 
   async listMovies(): Promise<MovieResponseDto[]> {
     const list = await this.movieRepo.findAll();
+    return list.map(m => this.mapMovie(m));
+  }
+
+  async getMoviesByGenre(genreId: string): Promise<MovieResponseDto[]> {
+    const list = await this.movieRepo.findByGenreId(genreId);
+    return list.map(m => this.mapMovie(m));
+  }
+
+  async getMoviesByDirector(directorId: string): Promise<MovieResponseDto[]> {
+    const list = await this.movieRepo.findByDirectorId(directorId);
     return list.map(m => this.mapMovie(m));
   }
 

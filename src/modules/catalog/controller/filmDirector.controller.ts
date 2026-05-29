@@ -1,29 +1,25 @@
-import { Controller, Post, Get, Put, Delete, Body, Param } from '@nestjs/common';
+import { Controller, Post, Get, Put, Delete, Body, Param, Inject } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
-import { CreateFilmDirectorDto, FilmDirectorResponseDto } from '../api';
-import { CatalogControllerMap } from '../api';
-import { CatalogService } from '../service/catalog.service';
+import { CreateFilmDirectorDto, FilmDirectorResponseDto, CATALOG_API } from '../api';
+import type { CatalogApi } from '../api';
 
 @ApiTags('Directores')
 @Controller('catalog/film-directors')
 export class FilmDirectorController {
-  constructor(
-    private readonly catalogService: CatalogService,
-    private readonly controllerMap: CatalogControllerMap,
-  ) {}
+  constructor(@Inject(CATALOG_API) private readonly catalogApi: CatalogApi) {}
 
   @Post()
   @ApiOperation({ summary: 'Crear un nuevo director' })
   @ApiResponse({ status: 201, description: 'Director creado exitosamente', type: FilmDirectorResponseDto })
   async create(@Body() dto: CreateFilmDirectorDto): Promise<FilmDirectorResponseDto> {
-    return this.controllerMap.filmDirectorEntityToResponseDto(await this.catalogService.createFilmDirector(dto));
+    return this.catalogApi.createFilmDirector(dto);
   }
 
   @Get()
   @ApiOperation({ summary: 'Listar todos los directores' })
   @ApiResponse({ status: 200, description: 'Lista de directores', type: [FilmDirectorResponseDto] })
   async list(): Promise<FilmDirectorResponseDto[]> {
-    return (await this.catalogService.listFilmDirectors()).map(d => this.controllerMap.filmDirectorEntityToResponseDto(d));
+    return this.catalogApi.listFilmDirectors();
   }
 
   @Get(':id')
@@ -31,18 +27,15 @@ export class FilmDirectorController {
   @ApiParam({ name: 'id', type: 'string', description: 'ID del director' })
   @ApiResponse({ status: 200, description: 'Director encontrado', type: FilmDirectorResponseDto })
   async getById(@Param('id') id: string): Promise<FilmDirectorResponseDto> {
-    return this.controllerMap.filmDirectorEntityToResponseDto(await this.catalogService.getFilmDirector(id));
+    return this.catalogApi.getFilmDirector(id);
   }
 
   @Put(':id')
   @ApiOperation({ summary: 'Actualizar un director' })
   @ApiParam({ name: 'id', type: 'string', description: 'ID del director' })
   @ApiResponse({ status: 200, description: 'Director actualizado', type: FilmDirectorResponseDto })
-  async update(
-    @Param('id') id: string,
-    @Body() dto: CreateFilmDirectorDto,
-  ): Promise<FilmDirectorResponseDto> {
-    return this.controllerMap.filmDirectorEntityToResponseDto(await this.catalogService.updateFilmDirector(id, dto));
+  async update(@Param('id') id: string, @Body() dto: CreateFilmDirectorDto): Promise<FilmDirectorResponseDto> {
+    return this.catalogApi.updateFilmDirector(id, dto);
   }
 
   @Delete(':id')
@@ -50,6 +43,6 @@ export class FilmDirectorController {
   @ApiParam({ name: 'id', type: 'string', description: 'ID del director' })
   @ApiResponse({ status: 204, description: 'Director eliminado' })
   async delete(@Param('id') id: string): Promise<void> {
-    return this.catalogService.deleteFilmDirector(id);
+    return this.catalogApi.deleteFilmDirector(id);
   }
 }

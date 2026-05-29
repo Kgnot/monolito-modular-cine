@@ -2,7 +2,7 @@ import { Injectable, Inject, BadRequestException, ConflictException, NotFoundExc
 import { GENRE_REPOSITORY, type GenreRepository } from '../persistence/repository/interface';
 import { CreateGenreDto } from '../api';
 import { GenreResponseDto } from '../api/dto/responses/genre.response';
-
+import { Genre } from '../persistence/entity';
 @Injectable()
 export class GenreService {
   constructor(@Inject(GENRE_REPOSITORY) private readonly genreRepository: GenreRepository) {}
@@ -22,7 +22,7 @@ export class GenreService {
       throw new ConflictException(`Genre '${name}' already exists`);
     }
 
-    const entity = new (await import('../persistence/entity')).Genre();
+    const entity = new Genre();
     entity.name = name;
     const saved = await this.genreRepository.save(entity);
     return {

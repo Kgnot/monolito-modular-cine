@@ -2,7 +2,7 @@ import { Injectable, Inject, BadRequestException, ConflictException, NotFoundExc
 import { FILM_DIRECTOR_REPOSITORY, type FilmDirectorRepository } from '../persistence/repository/interface';
 import { CreateFilmDirectorDto } from '../api';
 import { FilmDirectorResponseDto } from '../api/dto/responses/filmDirector.response';
-
+import { FilmDirector } from '../persistence/entity';
 @Injectable()
 export class FilmDirectorService {
   constructor(@Inject(FILM_DIRECTOR_REPOSITORY) private readonly repo: FilmDirectorRepository) {}
@@ -20,7 +20,7 @@ export class FilmDirectorService {
     const existing = await this.repo.findByName(name);
     if (existing) throw new ConflictException(`Director '${name}' already exists`);
 
-    const entity = new (await import('../persistence/entity')).FilmDirector();
+    const entity = new FilmDirector();
     entity.name = name;
     const saved = await this.repo.save(entity);
     return {
