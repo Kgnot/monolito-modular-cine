@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Post, Put, UsePipes, ValidationPipe } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiParam, ApiTags, ApiCreatedResponse } from '@nestjs/swagger';
 import { LanguageService } from '../service/language.service';
-import { CreateLanguageDto, UpdateLanguageDto } from '../application/dto/language.dto';
+import { CreateLanguageDto, UpdateLanguageDto } from './dto/language.dto';
 
 @ApiTags('scheduling/languages')
 @Controller('scheduling/:city/language')

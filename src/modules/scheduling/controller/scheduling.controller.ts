@@ -2,10 +2,10 @@ import { Controller, Post, Body, Param, Inject, UsePipes, ValidationPipe } from 
 import { ApiTags, ApiOperation, ApiParam, ApiBody, ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
 import type { SchedulingApi } from '../api/scheduling.api';
 import { SCHEDULING_API } from '../persistence/repository/tokens';
-import { ScheduleShowRequestDto } from '../application/dto/scheduleShow.request';
-import { HoldSeatRequestDto } from '../application/dto/holdSeat.request';
-import { ConfirmSeatRequestDto } from '../application/dto/confirmSeat.request';
-import { ReleaseSeatRequestDto } from '../application/dto/releaseSeat.request';
+import { ScheduleShowRequestDto } from './dto/scheduleShow.request';
+import { HoldSeatRequestDto } from './dto/holdSeat.request';
+import { ConfirmSeatRequestDto } from './dto/confirmSeat.request';
+import { ReleaseSeatRequestDto } from './dto/releaseSeat.request';
 
 @ApiTags('scheduling')
 @Controller('scheduling/:city')

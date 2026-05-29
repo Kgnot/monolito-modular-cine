@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Post, Put, UsePipes, ValidationPipe } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiParam, ApiTags, ApiCreatedResponse } from '@nestjs/swagger';
 import { MovieService } from '../service/movie.service';
-import { CreateMovieDto, UpdateMovieDto } from '../application/dto/movie.dto';
+import { CreateMovieDto, UpdateMovieDto } from './dto/movie.dto';
 
 @ApiTags('scheduling/movies')
 @Controller('scheduling/:city/movie')

@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Post, Put, UsePipes, ValidationPipe } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiParam, ApiTags, ApiCreatedResponse } from '@nestjs/swagger';
 import { FormatService } from '../service/format.service';
-import { CreateFormatDto, UpdateFormatDto } from '../application/dto/format.dto';
+import { CreateFormatDto, UpdateFormatDto } from './dto/format.dto';
 
 @ApiTags('scheduling/formats')
 @Controller('scheduling/:city/format')

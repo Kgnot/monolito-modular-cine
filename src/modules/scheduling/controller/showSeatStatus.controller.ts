@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Post, Put, UsePipes, ValidationPipe } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiParam, ApiTags, ApiCreatedResponse } from '@nestjs/swagger';
 import { ShowSeatStatusService } from '../service/showSeatStatus.service';
-import { CreateShowSeatStatusDto, UpdateShowSeatStatusDto } from '../application/dto/showSeatStatus.dto';
+import { CreateShowSeatStatusDto, UpdateShowSeatStatusDto } from './dto/showSeatStatus.dto';
 
 @ApiTags('scheduling/show-seat-status')
 @Controller('scheduling/:city/show-seat-status')
