@@ -17,12 +17,14 @@ import { SCHEDULING_API } from './persistence/repository/tokens';
 import { SchedulingApiImpl } from './api/impl/scheduling.api.impl';
 import { SchedulingController } from './controller/scheduling.controller';
 import { ShowController } from './controller/show.controller';
+import { ShowSeatController } from './controller/showSeat.controller';
 import { MovieController } from './controller/movie.controller';
 import { FormatController } from './controller/format.controller';
 import { LanguageController } from './controller/language.controller';
 import { ShowSeatStatusController } from './controller/showSeatStatus.controller';
 import { MovieService } from './service/movie.service';
 import { ShowService } from './service/show.service';
+import { ShowSeatService } from './service/showSeat.service';
 import { FormatService } from './service/format.service';
 import { LanguageService } from './service/language.service';
 import { ShowSeatStatusService } from './service/showSeatStatus.service';
@@ -53,6 +55,10 @@ import { ReleaseExpiredService } from './domain/services/release-expired.service
 			useClass: (require('./infrastructure/persistence/repository/typeorm/TypeOrmShowRepository').TypeOrmShowRepository),
 		},
 		{
+			provide: 'SCHEDULING_SHOW_SEAT_REPOSITORY',
+			useClass: (require('./infrastructure/persistence/repository/typeorm/TypeOrmShowSeatRepository').TypeOrmShowSeatRepository),
+		},
+		{
 			provide: 'SCHEDULING_MOVIE_READONLY_REPOSITORY',
 			useClass: (require('./infrastructure/persistence/repository/typeorm/TypeOrmReadonlyMovieRepository').TypeOrmReadonlyMovieRepository),
 		},
@@ -76,6 +82,7 @@ import { ReleaseExpiredService } from './domain/services/release-expired.service
 		ReleaseExpiredService,
 		MovieService,
 		ShowService,
+		ShowSeatService,
 		FormatService,
 		LanguageService,
 		ShowSeatStatusService,
@@ -86,6 +93,7 @@ import { ReleaseExpiredService } from './domain/services/release-expired.service
 	],
 	exports: [
 		'SCHEDULING_SHOW_REPOSITORY',
+		'SCHEDULING_SHOW_SEAT_REPOSITORY',
 		'SCHEDULING_MOVIE_READONLY_REPOSITORY',
 		'SCHEDULING_FORMAT_REPOSITORY',
 		'SCHEDULING_LANGUAGE_REPOSITORY',
