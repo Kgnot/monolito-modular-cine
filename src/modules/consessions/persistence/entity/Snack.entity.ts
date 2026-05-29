@@ -14,4 +14,7 @@ export class SnackEntity {
 
   @Column({ type: 'varchar', length: 80 })
   category!: string;
+
+  @Column({ type: 'varchar', length: 255, name: 'img_url', nullable: true })
+  img_url?: string | null;
 }

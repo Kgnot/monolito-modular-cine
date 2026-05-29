@@ -21,6 +21,7 @@ import { SnackOrderStatusEntity } from './persistence/entity/SnackOrderStatus.en
 import { SnackOrderController } from './controller/snack-order.controller';
 import { SnackOrderItemController } from './controller/snack-order-item.controller';
 import { InventoryMovementController } from './controller/inventory-movement.controller';
+import { SnackController } from './controller/snack.controller';
 import { ConcessionsImplApi } from './api/consessions-impl.api';
 import { CONSESSIONS_PORT } from './api/consessions.token';
 
@@ -40,6 +41,7 @@ import { CONSESSIONS_PORT } from './api/consessions.token';
     SnackOrderController,
     SnackOrderItemController,
     InventoryMovementController,
+    SnackController,
   ],
   providers: [
     TypeOrmUnitWork,
