@@ -1,19 +1,21 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { GeoDatasourceService } from '../../../../../database/geo-datasource.service';
 import { Movie } from '../../entity/movie.entity';
 import { MovieRepository } from '../interface/movie.repository.interface';
 import { City } from '../../../../../database/region';
+import type { QueryRunner } from 'typeorm';
 
 @Injectable()
 export class TypeOrmMovieRepository implements MovieRepository {
-  private readonly city: City = City.CENTRAL; // TODO: Make city context aware
 
   constructor(
     private readonly geoDatasourceService: GeoDatasourceService,
+    @Optional() private readonly city: City = City.CENTRAL,
+    @Optional() private readonly queryRunner?: QueryRunner,
   ) {}
 
   private getRepository() {
-    return this.geoDatasourceService.getRepository(Movie, this.city);
+    return this.geoDatasourceService.getRepository(Movie, this.city, this.queryRunner);
   }
 
   async save(movie: Movie): Promise<Movie> {

@@ -1,20 +1,22 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { GeoDatasourceService } from '../../../../../database/geo-datasource.service';
 import { IsNull } from 'typeorm';
 import { SeatTypePriceHistory } from '../../entity/seatTypePriceHistory.entity';
 import { SeatTypePriceHistoryRepository } from '../interface/seatTypePriceHistory.repository.interface';
 import { City } from '../../../../../database/region';
+import type { QueryRunner } from 'typeorm';
 
 @Injectable()
 export class TypeOrmSeatTypePriceHistoryRepository implements SeatTypePriceHistoryRepository {
-  private readonly city: City = City.CENTRAL; // TODO: Make city context aware
 
   constructor(
     private readonly geoDatasourceService: GeoDatasourceService,
+    @Optional() private readonly city: City = City.CENTRAL,
+    @Optional() private readonly queryRunner?: QueryRunner,
   ) {}
 
   private getRepository() {
-    return this.geoDatasourceService.getRepository(SeatTypePriceHistory, this.city);
+    return this.geoDatasourceService.getRepository(SeatTypePriceHistory, this.city, this.queryRunner);
   }
 
   async save(seatTypePriceHistory: SeatTypePriceHistory): Promise<SeatTypePriceHistory> {

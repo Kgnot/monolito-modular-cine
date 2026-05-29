@@ -1,19 +1,21 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { GeoDatasourceService } from '../../../../../database/geo-datasource.service';
 import { SnackCategory } from '../../entity/snackCategory.entity';
 import { SnackCategoryRepository } from '../interface/snackCategory.repository.interface';
 import { City } from '../../../../../database/region';
+import type { QueryRunner } from 'typeorm';
 
 @Injectable()
 export class TypeOrmSnackCategoryRepository implements SnackCategoryRepository {
-  private readonly city: City = City.CENTRAL; // TODO: Make city context aware
 
   constructor(
     private readonly geoDatasourceService: GeoDatasourceService,
+    @Optional() private readonly city: City = City.CENTRAL,
+    @Optional() private readonly queryRunner?: QueryRunner,
   ) {}
 
   private getRepository() {
-    return this.geoDatasourceService.getRepository(SnackCategory, this.city);
+    return this.geoDatasourceService.getRepository(SnackCategory, this.city, this.queryRunner);
   }
 
   async save(snackCategory: SnackCategory): Promise<SnackCategory> {
