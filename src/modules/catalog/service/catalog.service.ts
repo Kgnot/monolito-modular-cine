@@ -37,7 +37,7 @@ import {
   CreateSeatTypeDto,
   SeatTypeResponseDto,
 } from '../api';
-import { CatalogControllerMap } from '../api/controller.map';
+import { CatalogControllerMap } from '@modules/catalog/api';
 
 @Injectable()
 export class CatalogService {
