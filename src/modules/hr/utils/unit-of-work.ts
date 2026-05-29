@@ -1,13 +1,11 @@
 import { City } from '@database/region';
 import { Injectable } from '@nestjs/common';
-import { CityRepositoryFactory } from '@modules/hr/persistence/repository/factory/geo-city-repository.factory';
 import { GeoDatasourceService } from '@database/geo-datasource.service';
-import { CityRepositoryFactoryImpl } from '@modules/hr/persistence/repository/factory/city-repository.factory';
+import type { QueryRunner } from 'typeorm';
 
 export interface UnitOfWork {
   execute<T>(
-    city: City,
-    work: (factory: CityRepositoryFactory) => Promise<T>,
+    work: (queryRunner: QueryRunner) => Promise<T>,
   ): Promise<T>;
 }
 
@@ -16,19 +14,13 @@ export class TypeOrmUnitOfWork implements UnitOfWork {
   constructor(private readonly geoDataSource: GeoDatasourceService) {}
 
   async execute<T>(
-    city: City,
-    work: (factory: CityRepositoryFactory) => Promise<T>,
+    work: (queryRunner: QueryRunner) => Promise<T>,
   ): Promise<T> {
-    const qr = await this.geoDataSource.createQueryRunner(city);
+    const qr = await this.geoDataSource.createQueryRunner(City.CENTRAL);
     await qr.startTransaction();
 
     try {
-      const factory = new CityRepositoryFactoryImpl(
-        this.geoDataSource,
-        city,
-        qr,
-      );
-      const result = await work(factory);
+      const result = await work(qr);
       await qr.commitTransaction();
       return result;
     } catch (error) {

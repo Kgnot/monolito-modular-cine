@@ -23,8 +23,6 @@ import { SalaryHistoryService } from '@modules/hr/service/salary-history.service
 import { UserService } from '@modules/hr/service/user.service';
 
 import { DatabaseModule } from '@database/database.module';
-import { GeoDatasourceService } from '@database/geo-datasource.service';
-import { City } from '@database/region';
 import { ApprovalRequestRepositoryImpl } from '@modules/hr/persistence/repository/impl/approval-request.repository.impl';
 import { ApprovalRequestTypeRepositoryImpl } from '@modules/hr/persistence/repository/impl/approval-request-type.repository.impl';
 import { ApprovalStatusRepositoryImpl } from '@modules/hr/persistence/repository/impl/approval-status.repository.impl';
@@ -91,69 +89,47 @@ import { City as CityEntity } from '@modules/hr/persistence/entity/city.entity';
   providers: [
     {
       provide: APPROVAL_REQUEST_REPOSITORY_TOKEN,
-      useFactory: (geoDataSource: GeoDatasourceService) =>
-        new ApprovalRequestRepositoryImpl(geoDataSource, City.CENTRAL),
-      inject: [GeoDatasourceService],
+      useClass: ApprovalRequestRepositoryImpl,
     },
     {
       provide: APPROVAL_REQUEST_TYPE_REPOSITORY_TOKEN,
-      useFactory: (geoDataSource: GeoDatasourceService) =>
-        new ApprovalRequestTypeRepositoryImpl(geoDataSource, City.CENTRAL),
-      inject: [GeoDatasourceService],
+      useClass: ApprovalRequestTypeRepositoryImpl,
     },
     {
       provide: APPROVAL_STATUS_REPOSITORY_TOKEN,
-      useFactory: (geoDataSource: GeoDatasourceService) =>
-        new ApprovalStatusRepositoryImpl(geoDataSource, City.CENTRAL),
-      inject: [GeoDatasourceService],
+      useClass: ApprovalStatusRepositoryImpl,
     },
     {
       provide: CITY_REPOSITORY_TOKEN,
-      useFactory: (geoDataSource: GeoDatasourceService) =>
-        new CityRepositoryImpl(geoDataSource, City.CENTRAL),
-      inject: [GeoDatasourceService],
+      useClass: CityRepositoryImpl,
     },
     {
       provide: EMPLOYEE_REPOSITORY_TOKEN,
-      useFactory: (geoDataSource: GeoDatasourceService) =>
-        new EmployeeRepositoryImpl(geoDataSource, City.CENTRAL),
-      inject: [GeoDatasourceService],
+      useClass: EmployeeRepositoryImpl,
     },
     {
       provide: EMPLOYEE_HIERARCHY_REPOSITORY_TOKEN,
-      useFactory: (geoDataSource: GeoDatasourceService) =>
-        new EmployeeHierarchyRepositoryImpl(geoDataSource, City.CENTRAL),
-      inject: [GeoDatasourceService],
+      useClass: EmployeeHierarchyRepositoryImpl,
     },
     {
       provide: MOBILITY_HISTORY_REPOSITORY_TOKEN,
-      useFactory: (geoDataSource: GeoDatasourceService) =>
-        new MobilityHistoryRepositoryImpl(geoDataSource, City.CENTRAL),
-      inject: [GeoDatasourceService],
+      useClass: MobilityHistoryRepositoryImpl,
     },
     {
       provide: ROLE_ASSIGNMENT_REPOSITORY_TOKEN,
-      useFactory: (geoDataSource: GeoDatasourceService) =>
-        new RoleAssignmentRepositoryImpl(geoDataSource, City.CENTRAL),
-      inject: [GeoDatasourceService],
+      useClass: RoleAssignmentRepositoryImpl,
     },
     {
       provide: ROLE_REPOSITORY_TOKEN,
-      useFactory: (geoDataSource: GeoDatasourceService) =>
-        new RoleRepositoryImpl(geoDataSource, City.CENTRAL),
-      inject: [GeoDatasourceService],
+      useClass: RoleRepositoryImpl,
     },
     {
       provide: SALARY_HISTORY_REPOSITORY_TOKEN,
-      useFactory: (geoDataSource: GeoDatasourceService) =>
-        new SalaryHistoryRepositoryImpl(geoDataSource, City.CENTRAL),
-      inject: [GeoDatasourceService],
+      useClass: SalaryHistoryRepositoryImpl,
     },
     {
       provide: USER_REPOSITORY_TOKEN,
-      useFactory: (geoDataSource: GeoDatasourceService) =>
-        new UserRepositoryImpl(geoDataSource, City.CENTRAL),
-      inject: [GeoDatasourceService],
+      useClass: UserRepositoryImpl,
     },
     ApprovalRequestService,
     ApprovalRequestTypeService,
