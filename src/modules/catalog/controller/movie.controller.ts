@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Put, Delete, Body, Param, Inject } from '@nestjs/common';
+import { Controller, Post, Get, Put, Delete, Body, Param, Inject, HttpCode } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { CreateMovieDto, UpdateMovieDto, MovieResponseDto, CATALOG_API } from '../api';
 import type { CatalogApi } from '../api';
@@ -39,6 +39,7 @@ export class MovieController {
   }
 
   @Delete(':id')
+  @HttpCode(204)
   @ApiOperation({ summary: 'Eliminar una película' })
   @ApiParam({ name: 'id', type: 'string', description: 'ID de la película' })
   @ApiResponse({ status: 204, description: 'Película eliminada' })

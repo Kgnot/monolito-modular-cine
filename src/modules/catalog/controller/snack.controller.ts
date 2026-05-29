@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Put, Delete, Body, Param, Inject } from '@nestjs/common';
+import { Controller, Post, Get, Put, Delete, Body, Param, Inject, HttpCode } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { CreateSnackDto, UpdateSnackDto, SnackResponseDto, CatalogApi, CATALOG_API } from '../api';
 import type { CatalogApi as ICatalogApi } from '../api';
@@ -39,6 +39,7 @@ export class SnackController {
   }
 
   @Delete(':id')
+  @HttpCode(204)
   @ApiOperation({ summary: 'Eliminar un snack' })
   @ApiParam({ name: 'id', type: 'string', description: 'ID del snack' })
   @ApiResponse({ status: 204, description: 'Snack eliminado' })

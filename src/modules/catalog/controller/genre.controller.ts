@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Put, Delete, Body, Param, Inject } from '@nestjs/common';
+import { Controller, Post, Get, Put, Delete, Body, Param, Inject, HttpCode } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { CreateGenreDto, GenreResponseDto, CATALOG_API } from '../api';
 import type { CatalogApi } from '../api';
@@ -42,6 +42,7 @@ export class GenreController {
   }
 
   @Delete(':id')
+  @HttpCode(204)
   @ApiOperation({ summary: 'Eliminar un género' })
   @ApiParam({ name: 'id', type: 'string', description: 'ID del género' })
   @ApiResponse({ status: 204, description: 'Género eliminado' })
