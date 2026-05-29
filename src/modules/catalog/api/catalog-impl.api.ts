@@ -15,6 +15,7 @@ export class CatalogApiImpl implements CatalogApi {
     private readonly genreService: GenreService,
     private readonly directorService: FilmDirectorService,
     private readonly movieService: MovieService,
+    private readonly movieUseCase: import('../service').MovieUseCase,
     private readonly catalogApiSnack: import('../service').SnackService,
     private readonly catalogApiSeat: import('../service').SeatTypeService,
     private readonly catalogApiSnackCategory: import('../service').SnackCategoryService,
@@ -61,7 +62,7 @@ export class CatalogApiImpl implements CatalogApi {
   }
 
   createMovie(dto: CreateMovieDto): Promise<MovieResponseDto> {
-    return this.movieService.createMovie(dto);
+    return this.movieUseCase.createMovie(dto);
   }
 
   listMovies(): Promise<MovieResponseDto[]> {
@@ -73,7 +74,7 @@ export class CatalogApiImpl implements CatalogApi {
   }
 
   updateMovie(id: string, dto: UpdateMovieDto): Promise<MovieResponseDto> {
-    return this.movieService.updateMovie(id, dto);
+    return this.movieUseCase.updateMovie(id, dto);
   }
 
   deleteMovie(id: string): Promise<void> {

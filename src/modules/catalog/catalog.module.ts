@@ -37,7 +37,7 @@ import {
     SeatTypeController,
 } from './controller';
 import { CatalogService } from './service';
-import { GenreService, FilmDirectorService, MovieService, SnackCategoryService, SnackService, SeatTypeService } from './service';
+import { GenreService, FilmDirectorService, MovieService, SnackCategoryService, SnackService, SeatTypeService, MovieUseCase } from './service';
 import { CatalogControllerMap, CATALOG_API, CatalogApiImpl } from './api';
 import { DatabaseModule } from '../../database/database.module';
 import { CatalogUnitOfWork } from './persistence/catalog-unit-of-work';
@@ -118,6 +118,7 @@ import { CATALOG_UNIT_OF_WORK } from './persistence/unit-of-work.interface';
         SnackCategoryService,
         SnackService,
         SeatTypeService,
+        MovieUseCase,
     ],
     exports: [
         TypeOrmGenreRepository,
@@ -139,6 +140,7 @@ import { CATALOG_UNIT_OF_WORK } from './persistence/unit-of-work.interface';
         SnackCategoryService,
         SnackService,
         SeatTypeService,
+        MovieUseCase,
     ]
 })
 export class CatalogModule { }
