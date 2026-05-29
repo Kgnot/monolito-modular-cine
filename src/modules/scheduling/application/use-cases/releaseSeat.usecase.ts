@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { SeatAllocationService } from '../../../domain/services/SeatAllocationService';
+import { SeatAllocationService } from '../../domain/services/SeatAllocationService';
 
 @Injectable()
 export class ReleaseSeatUseCase {
