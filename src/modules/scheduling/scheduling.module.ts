@@ -24,6 +24,7 @@ import { MovieService } from './service/movie.service';
 import { FormatService } from './service/format.service';
 import { LanguageService } from './service/language.service';
 import { ShowSeatStatusService } from './service/showSeatStatus.service';
+import { ReleaseExpiredService } from './domain/services/release-expired.service';
 
 @Module({
 	imports: [
@@ -69,10 +70,7 @@ import { ShowSeatStatusService } from './service/showSeatStatus.service';
 		HoldSeatUseCase,
 		ConfirmSeatUseCase,
 		ReleaseSeatUseCase,
-		{
-			provide: 'SCHEDULING_RELEASE_EXPIRED_SERVICE',
-			useClass: (require('./domain/services/release-expired.service').ReleaseExpiredService),
-		},
+		ReleaseExpiredService,
 		MovieService,
 		FormatService,
 		LanguageService,
