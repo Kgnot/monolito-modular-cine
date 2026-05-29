@@ -76,7 +76,7 @@ export class CatalogControllerMap {
     movie.rating = dto.rating;
     movie.releaseDate = dto.releaseDate;
     movie.genreId = dto.genreId;
-    movie.isActive = dto.isActive;
+    movie.isActive = dto.isActive ?? true;
     if (dto.directorIds && Array.isArray(dto.directorIds)) {
       movie.directors = dto.directorIds.map(id => {
         const d = new FilmDirector();
@@ -161,7 +161,7 @@ export class CatalogControllerMap {
     snack.description = dto.description;
     snack.basePrice = dto.basePrice;
     snack.categoryId = Number(dto.categoryId);
-    snack.isActive = dto.isActive;
+    snack.isActive = dto.isActive ?? true;
     return snack;
   }
 
@@ -204,7 +204,7 @@ export class CatalogControllerMap {
     history.snackId = dto.snackId;
     history.price = dto.price;
     history.startDate = dto.startDate;
-    history.endDate = dto.endDate;
+    history.endDate = dto.endDate ?? null;
     return history;
   }
 
@@ -245,7 +245,7 @@ export class CatalogControllerMap {
     history.seatTypeId = Number(dto.seatTypeId);
     history.price = dto.price;
     history.startDate = dto.startDate;
-    history.endDate = dto.endDate;
+    history.endDate = dto.endDate ?? null;
     return history;
   }
 

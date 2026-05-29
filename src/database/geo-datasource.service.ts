@@ -23,7 +23,7 @@ export class GeoDatasourceService implements OnModuleInit {
     @Inject(ENTITIES) private readonly entities: GeoEntity[],
   ) {}
 
-  async onModuleInit() {
+    async onModuleInit() {
     for (const city of Object.values(City)) {
       const ds = new DataSource({
         type: 'postgres',
