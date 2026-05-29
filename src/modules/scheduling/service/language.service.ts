@@ -1,41 +1,64 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import type { LanguageRepository } from '../domain/repositories/LanguageRepository';
-import { LANGUAGE_REPOSITORY } from '../persistence/repository/tokens';
+import { GEO_REPOSITORY_FACTORY_TOKEN } from '../persistence/repository/tokens';
+import type { GeoRepositoryFactory } from '../persistence/factory/geo-city-repository.factory';
 import { Language } from '../persistence/entity/language.entity';
-import { CreateLanguageDto, LanguageResponseDto, UpdateLanguageDto } from '../application/dto/language.dto';
-import { applyCreateLanguage, applyUpdateLanguage, toLanguageResponse } from '../application/mappers/language.mapper';
+import { City } from '@database/region';
+import { CreateLanguageDto, LanguageResponseDto, UpdateLanguageDto } from '../controller/dto/language.dto';
+import { applyCreateLanguage, applyUpdateLanguage, toLanguageResponse } from '../controller/mappers/language.mapper';
 
 @Injectable()
 export class LanguageService {
-  constructor(@Inject(LANGUAGE_REPOSITORY) private readonly repo: LanguageRepository) {}
+  constructor(
+    @Inject(GEO_REPOSITORY_FACTORY_TOKEN)
+    private readonly geoFactory: GeoRepositoryFactory,
+  ) {}
 
   async findById(id: string, city: string): Promise<LanguageResponseDto | null> {
-    const language = await this.repo.findById(Number(id), city);
-    return language ? toLanguageResponse(language) : null;
+    const result = await this.geoFactory
+      .forCity(city as City)
+      .languageRepository()
+      .findById(Number(id));
+    if (result.isError()) return null;
+    return toLanguageResponse(result.getValue());
   }
 
   async findAll(city: string): Promise<LanguageResponseDto[]> {
-    const languages = await this.repo.findAll(city);
-    return languages.map(toLanguageResponse);
+    const result = await this.geoFactory
+      .forCity(city as City)
+      .languageRepository()
+      .findAll();
+    if (result.isError()) return [];
+    return result.getValue().map(toLanguageResponse);
   }
 
   async create(city: string, dto: CreateLanguageDto): Promise<LanguageResponseDto> {
     const language = applyCreateLanguage(new Language(), dto);
-    const saved = await this.repo.save(language, city);
-    return toLanguageResponse(saved);
+    const result = await this.geoFactory
+      .forCity(city as City)
+      .languageRepository()
+      .save(language);
+    if (result.isError()) throw result.getError();
+    return toLanguageResponse(result.getValue());
   }
 
   async update(city: string, id: string, dto: UpdateLanguageDto): Promise<LanguageResponseDto> {
-    const language = await this.repo.findById(Number(id), city);
-    if (!language) throw new NotFoundException('Language not found');
+    const repo = this.geoFactory.forCity(city as City).languageRepository();
+    const findResult = await repo.findById(Number(id));
+    if (findResult.isError() || !findResult.getValue()) throw new NotFoundException('Language not found');
+
+    const language = findResult.getValue();
     const updated = applyUpdateLanguage(language, dto);
-    const saved = await this.repo.save(updated, city);
-    return toLanguageResponse(saved);
+    const result = await repo.save(updated);
+    if (result.isError()) throw result.getError();
+    return toLanguageResponse(result.getValue());
   }
 
   async delete(city: string, id: string): Promise<void> {
-    const language = await this.repo.findById(Number(id), city);
-    if (!language) throw new NotFoundException('Language not found');
-    await this.repo.deleteById(Number(id), city);
+    const repo = this.geoFactory.forCity(city as City).languageRepository();
+    const findResult = await repo.findById(Number(id));
+    if (findResult.isError() || !findResult.getValue()) throw new NotFoundException('Language not found');
+
+    const deleteResult = await repo.deleteById(Number(id));
+    if (deleteResult.isError()) throw deleteResult.getError();
   }
 }

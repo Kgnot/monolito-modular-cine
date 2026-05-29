@@ -1,0 +1,75 @@
+import { Injectable } from '@nestjs/common';
+import { GeoDatasourceService } from '@database/geo-datasource.service';
+import { City } from '@database/region';
+import { ShowSeat } from '../../entity/showSeat.entity';
+import type { ShowSeatRepository } from '../i/ShowSeatRepository';
+import { Result } from '@shared/utils/Result';
+import { BaseRepository } from '@modules/scheduling/persistence/repository/base.repository';
+import type { QueryRunner } from 'typeorm';
+
+@Injectable()
+export class TypeOrmShowSeatRepository
+  extends BaseRepository
+  implements ShowSeatRepository
+{
+  constructor(
+    private readonly geoDataSource: GeoDatasourceService,
+    private readonly city: City,
+    private readonly queryRunner?: QueryRunner,
+  ) {
+    super();
+  }
+
+  async findById(id: string): Promise<Result<ShowSeat>> {
+    return this.tryCatch(async () => {
+      const repo = this.geoDataSource.getRepository(
+        ShowSeat,
+        this.city,
+        this.queryRunner,
+      );
+      const seat = await repo.findOneBy({ id });
+      if (!seat) throw new Error('ShowSeat not found');
+      return seat;
+    });
+  }
+
+  async findAll(showId?: string): Promise<Result<ShowSeat[]>> {
+    return this.tryCatch(async () => {
+      const repo = this.geoDataSource.getRepository(
+        ShowSeat,
+        this.city,
+        this.queryRunner,
+      );
+      return showId
+        ? repo.find({ where: { showId } })
+        : repo.find();
+    });
+  }
+
+  async save(seat: ShowSeat): Promise<Result<void>> {
+    return this.tryCatch(async () => {
+      const repo = this.geoDataSource.getRepository(
+        ShowSeat,
+        this.city,
+        this.queryRunner,
+      );
+      if (this.queryRunner) {
+        await this.queryRunner.manager.save(ShowSeat, seat);
+      } else {
+        await repo.save(seat);
+      }
+    });
+  }
+
+  async delete(id: string): Promise<Result<void>> {
+    return this.tryCatch(async () => {
+      const repo = this.geoDataSource.getRepository(
+        ShowSeat,
+        this.city,
+        this.queryRunner,
+      );
+      const result = await repo.delete({ id });
+      if ((result.affected ?? 0) === 0) throw new Error('ShowSeat not found');
+    });
+  }
+}

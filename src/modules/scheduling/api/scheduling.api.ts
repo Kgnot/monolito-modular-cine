@@ -1,11 +1,11 @@
-import { ScheduleShowRequestDto } from '../application/dto/scheduleShow.request';
-import { ScheduleShowResponseDto } from '../application/dto/scheduleShow.response';
-import { HoldSeatRequestDto } from '../application/dto/holdSeat.request';
-import { HoldSeatResponseDto } from '../application/dto/holdSeat.response';
-import { ConfirmSeatRequestDto } from '../application/dto/confirmSeat.request';
+import { ScheduleShowRequest, ScheduleShowResponse } from './dto/scheduleShow.dto';
+import { HoldSeatRequest, HoldSeatResponse } from './dto/holdSeat.dto';
+import { ConfirmSeatRequest, ConfirmSeatResponse } from './dto/confirmSeat.dto';
+import { ReleaseSeatRequest, ReleaseSeatResponse } from './dto/releaseSeat.dto';
 
 export interface SchedulingApi {
-  scheduleShow(city: string, dto: ScheduleShowRequestDto): Promise<ScheduleShowResponseDto>;
-  holdSeat(city: string, dto: HoldSeatRequestDto): Promise<HoldSeatResponseDto>;
-  confirmSeat(city: string, dto: ConfirmSeatRequestDto): Promise<{ success: boolean }>;
+  scheduleShow(city: string, dto: ScheduleShowRequest): Promise<ScheduleShowResponse>;
+  holdSeat(city: string, dto: HoldSeatRequest): Promise<HoldSeatResponse>;
+  confirmSeat(city: string, dto: ConfirmSeatRequest): Promise<ConfirmSeatResponse>;
+  releaseSeat(city: string, dto: ReleaseSeatRequest): Promise<ReleaseSeatResponse>;
 }
