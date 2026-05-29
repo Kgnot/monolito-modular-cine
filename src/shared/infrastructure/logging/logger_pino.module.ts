@@ -15,6 +15,10 @@ import { LoggerModule } from 'nestjs-pino';
                     }
                 } : undefined,
                 mixin() {
+                    if (!process.env.NEW_RELIC_LICENSE_KEY) {
+                        return {};
+                    }
+
                     const newrelic = require('newrelic');
                     return {
                         traceId: newrelic.getTraceMetadata()?.traceId,
