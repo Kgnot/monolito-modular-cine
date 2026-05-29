@@ -1,7 +1,7 @@
 import { Controller, Post, Get, Put, Delete, Body, Param } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { CreateSnackDto, UpdateSnackDto, SnackResponseDto } from '../api';
-import { CatalogService } from '../service/catalog.service';
+import { CatalogService } from '@modules/catalog/service';
 
 @ApiTags('Snacks')
 @Controller('catalog/snacks')

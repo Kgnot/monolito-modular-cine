@@ -94,6 +94,9 @@ export class CatalogService {
     const entity = this.controllerMap.createGenreDtoToEntity(dto);
     entity.name = name;
     const saved = await this.genreRepository.save(entity);
+    // una vez guardado debemos hacer una "peticion a las demás"
+
+
     return this.controllerMap.genreEntityToResponseDto(saved);
   }
 
