@@ -8,7 +8,7 @@
   "scripts": {
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
-    "start": "nest start",
+    "start": "node dist/main",
     "start:dev": "cross-env APP_ENV=local nest start --watch",
     "start:testing": "cross-env APP_ENV=testing nest start --watch",
     "start:prod:local": "cross-env APP_ENV=production node dist/main",
