@@ -90,7 +90,8 @@ export class TypeOrmMovieRepository implements MovieRepository {
     return this.getRepository()
       .createQueryBuilder('movie')
       .leftJoinAndSelect('movie.genre', 'genre')
-      .where('movie.genreId IS NOT NULL')
+      .leftJoinAndSelect('movie.directors', 'directors')
+      .innerJoin('movie.directors', 'filterDirector', 'filterDirector.id = :directorId', { directorId })
       .orderBy('movie.releaseDate', 'DESC')
       .addOrderBy('movie.title', 'ASC')
       .getMany();
