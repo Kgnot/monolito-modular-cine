@@ -15,6 +15,9 @@ export class CatalogApiImpl implements CatalogApi {
     private readonly genreService: GenreService,
     private readonly directorService: FilmDirectorService,
     private readonly movieService: MovieService,
+    private readonly catalogApiSnack: import('../service').SnackService,
+    private readonly catalogApiSeat: import('../service').SeatTypeService,
+    private readonly catalogApiSnackCategory: import('../service').SnackCategoryService,
   ) {}
 
   createGenre(dto: CreateGenreDto): Promise<GenreResponseDto> {
@@ -87,66 +90,66 @@ export class CatalogApiImpl implements CatalogApi {
 
   // Snack and SeatType APIs remain delegating to catalog service for now
   createSnackCategory(dto: CreateSnackCategoryDto): Promise<SnackCategoryResponseDto> {
-    throw new Error('Not implemented in CatalogApiImpl');
+    return this.catalogApiSnackCategory.createCategory(dto);
   }
 
   listSnackCategories(): Promise<SnackCategoryResponseDto[]> {
-    throw new Error('Not implemented in CatalogApiImpl');
+    return this.catalogApiSnackCategory.listCategories();
   }
 
   getSnackCategory(id: string): Promise<SnackCategoryResponseDto> {
-    throw new Error('Not implemented in CatalogApiImpl');
+    return this.catalogApiSnackCategory.getCategory(id);
   }
 
   updateSnackCategory(id: string, dto: CreateSnackCategoryDto): Promise<SnackCategoryResponseDto> {
-    throw new Error('Not implemented in CatalogApiImpl');
+    return this.catalogApiSnackCategory.updateCategory(id, dto);
   }
 
   deleteSnackCategory(id: string): Promise<void> {
-    throw new Error('Not implemented in CatalogApiImpl');
+    return this.catalogApiSnackCategory.deleteCategory(id);
   }
 
   createSnack(dto: CreateSnackDto): Promise<SnackResponseDto> {
-    throw new Error('Not implemented in CatalogApiImpl');
+    return this.catalogApiSnack.createSnack(dto);
   }
 
   listSnacks(): Promise<SnackResponseDto[]> {
-    throw new Error('Not implemented in CatalogApiImpl');
+    return this.catalogApiSnack.listSnacks();
   }
 
   getSnack(id: string): Promise<SnackResponseDto> {
-    throw new Error('Not implemented in CatalogApiImpl');
+    return this.catalogApiSnack.getSnack(id);
   }
 
   updateSnack(id: string, dto: UpdateSnackDto): Promise<SnackResponseDto> {
-    throw new Error('Not implemented in CatalogApiImpl');
+    return this.catalogApiSnack.updateSnack(id, dto);
   }
 
   deleteSnack(id: string): Promise<void> {
-    throw new Error('Not implemented in CatalogApiImpl');
+    return this.catalogApiSnack.deleteSnack(id);
   }
 
   getSnacksByCategory(categoryId: string): Promise<SnackResponseDto[]> {
-    throw new Error('Not implemented in CatalogApiImpl');
+    return this.catalogApiSnack.getSnacksByCategory(categoryId);
   }
 
   createSeatType(dto: CreateSeatTypeDto): Promise<SeatTypeResponseDto> {
-    throw new Error('Not implemented in CatalogApiImpl');
+    return this.catalogApiSeat.createSeatType(dto);
   }
 
   listSeatTypes(): Promise<SeatTypeResponseDto[]> {
-    throw new Error('Not implemented in CatalogApiImpl');
+    return this.catalogApiSeat.listSeatTypes();
   }
 
   getSeatType(id: string): Promise<SeatTypeResponseDto> {
-    throw new Error('Not implemented in CatalogApiImpl');
+    return this.catalogApiSeat.getSeatType(id);
   }
 
   updateSeatType(id: string, dto: CreateSeatTypeDto): Promise<SeatTypeResponseDto> {
-    throw new Error('Not implemented in CatalogApiImpl');
+    return this.catalogApiSeat.updateSeatType(id, dto);
   }
 
   deleteSeatType(id: string): Promise<void> {
-    throw new Error('Not implemented in CatalogApiImpl');
+    return this.catalogApiSeat.deleteSeatType(id);
   }
 }

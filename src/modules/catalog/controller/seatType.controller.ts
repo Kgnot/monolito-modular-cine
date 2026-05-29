@@ -1,29 +1,25 @@
-import { Controller, Post, Get, Put, Delete, Body, Param } from '@nestjs/common';
+import { Controller, Post, Get, Put, Delete, Body, Param, Inject } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
-import { CreateSeatTypeDto, SeatTypeResponseDto } from '../api';
-import { CatalogControllerMap } from '../api';
-import { CatalogService } from '../service/catalog.service';
+import { CreateSeatTypeDto, SeatTypeResponseDto, CatalogApi, CATALOG_API } from '../api';
+import type { CatalogApi as ICatalogApi } from '../api';
 
 @ApiTags('Tipos de Asientos')
 @Controller('catalog/seat-types')
 export class SeatTypeController {
-  constructor(
-    private readonly catalogService: CatalogService,
-    private readonly controllerMap: CatalogControllerMap,
-  ) {}
+  constructor(@Inject(CATALOG_API) private readonly catalogApi: ICatalogApi) {}
 
   @Post()
   @ApiOperation({ summary: 'Crear un nuevo tipo de asiento' })
   @ApiResponse({ status: 201, description: 'Tipo de asiento creado exitosamente', type: SeatTypeResponseDto })
   async create(@Body() dto: CreateSeatTypeDto): Promise<SeatTypeResponseDto> {
-    return this.controllerMap.seatTypeEntityToResponseDto(await this.catalogService.createSeatType(dto));
+    return this.catalogApi.createSeatType(dto);
   }
 
   @Get()
   @ApiOperation({ summary: 'Listar todos los tipos de asientos' })
   @ApiResponse({ status: 200, description: 'Lista de tipos de asientos', type: [SeatTypeResponseDto] })
   async list(): Promise<SeatTypeResponseDto[]> {
-    return (await this.catalogService.listSeatTypes()).map(st => this.controllerMap.seatTypeEntityToResponseDto(st));
+    return this.catalogApi.listSeatTypes();
   }
 
   @Get(':id')
@@ -31,18 +27,15 @@ export class SeatTypeController {
   @ApiParam({ name: 'id', type: 'string', description: 'ID del tipo de asiento' })
   @ApiResponse({ status: 200, description: 'Tipo de asiento encontrado', type: SeatTypeResponseDto })
   async getById(@Param('id') id: string): Promise<SeatTypeResponseDto> {
-    return this.controllerMap.seatTypeEntityToResponseDto(await this.catalogService.getSeatType(id));
+    return this.catalogApi.getSeatType(id);
   }
 
   @Put(':id')
   @ApiOperation({ summary: 'Actualizar un tipo de asiento' })
   @ApiParam({ name: 'id', type: 'string', description: 'ID del tipo de asiento' })
   @ApiResponse({ status: 200, description: 'Tipo de asiento actualizado', type: SeatTypeResponseDto })
-  async update(
-    @Param('id') id: string,
-    @Body() dto: CreateSeatTypeDto,
-  ): Promise<SeatTypeResponseDto> {
-    return this.controllerMap.seatTypeEntityToResponseDto(await this.catalogService.updateSeatType(id, dto));
+  async update(@Param('id') id: string, @Body() dto: CreateSeatTypeDto): Promise<SeatTypeResponseDto> {
+    return this.catalogApi.updateSeatType(id, dto);
   }
 
   @Delete(':id')
@@ -50,6 +43,6 @@ export class SeatTypeController {
   @ApiParam({ name: 'id', type: 'string', description: 'ID del tipo de asiento' })
   @ApiResponse({ status: 204, description: 'Tipo de asiento eliminado' })
   async delete(@Param('id') id: string): Promise<void> {
-    return this.catalogService.deleteSeatType(id);
+    return this.catalogApi.deleteSeatType(id);
   }
 }
