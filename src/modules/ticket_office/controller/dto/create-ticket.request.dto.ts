@@ -1,0 +1,46 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { City } from '@database/region';
+
+export class CreateTicketRequestDto {
+  @ApiProperty({
+    description: 'Sale ID',
+    format: 'uuid',
+    example: 'e5f6a7b8-c9d0-4e1f-2a3b-4c5d6e7f8a9b',
+  })
+  sale_id!: string;
+
+  @ApiProperty({
+    description: 'Show seat ID',
+    format: 'uuid',
+    example: 'ab381c61-7eea-4877-bff1-5c76ef2dcadd',
+  })
+  show_seat_id!: string;
+
+  @ApiProperty({
+    description: 'Customer ID',
+    format: 'uuid',
+    example: '11111111-2222-3333-4444-555555555555',
+  })
+  customer_id!: string;
+
+  @ApiProperty({
+    description: 'Price charged for the ticket',
+    type: Number,
+    example: 18.5,
+  })
+  price_charged!: number;
+
+  @ApiProperty({
+    description: 'QR code for the ticket',
+    type: String,
+    example: 'TICKET_QR_CODE_DATA',
+  })
+  qr_code!: string;
+
+  @ApiProperty({
+    description: 'City where the ticket is valid',
+    enum: City,
+    example: City.BOGOTA,
+  })
+  city!: City;
+}

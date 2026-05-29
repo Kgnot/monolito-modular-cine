@@ -11,9 +11,13 @@ import { NotificationModule } from "./notification/notification.module";
 import { PaymentModule } from "./payment/payment.module";
 import { ReportModule } from "./reports/reports.module";
 import { TicketTOfficeModule } from "./ticket_office/ticket.office.module";
+import { SchedulingModule } from "./scheduling/scheduling.module";
+import { CoreModule } from "@shared/infrastructure/core.module";
 
 @Module({
     imports: [
+        CoreModule,
+        SchedulingModule,
         BillingModule,
         BranchesModule,
         CatalogModule,
