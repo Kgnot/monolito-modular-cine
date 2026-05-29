@@ -7,48 +7,55 @@ import { SeatStatus } from '../../persistence/seat-status.enum';
 
 @Injectable()
 export class ReleaseExpiredService implements OnModuleInit, OnModuleDestroy {
+  private readonly intervalMs = Number.parseInt(process.env.SEAT_RELEASE_CHECK_MS ?? '60000', 10);
   private intervalId: NodeJS.Timeout | null = null;
 
-  constructor(private readonly geoDatasource: GeoDatasourceService, private readonly seatService: SeatAllocationService) {}
+  constructor(
+    private readonly geoDatasource: GeoDatasourceService,
+    private readonly seatService: SeatAllocationService,
+  ) {}
 
   async onModuleInit() {
-    const intervalMs = parseInt(process.env.SEAT_RELEASE_CHECK_MS || '60000', 10);
-    this.intervalId = setInterval(() => void this.checkAndRelease(), intervalMs);
-    // run once at startup
-    void this.checkAndRelease();
+    this.intervalId = setInterval(() => void this.releaseExpiredSeats(), this.intervalMs);
+    void this.releaseExpiredSeats();
   }
 
   onModuleDestroy() {
     if (this.intervalId) clearInterval(this.intervalId);
   }
 
-  private async checkAndRelease() {
-    try {
-      const now = new Date();
-      for (const city of Object.values(City)) {
-        try {
-          const repo = this.geoDatasource.getRepository(ShowSeat as any, city as City);
-          const rows: any[] = await repo
-            .createQueryBuilder('ss')
-            .where('ss.status_id = :held', { held: SeatStatus.HELD })
-            .andWhere('ss.reserved_until IS NOT NULL')
-            .andWhere('ss.reserved_until <= :now', { now })
-            .getMany();
+  private async releaseExpiredSeats() {
+    const now = new Date();
 
-          for (const row of rows) {
-            try {
-              await this.seatService.releaseSeat(city as string, row.showId, row.seatId);
-            } catch (err) {
-              // continue on errors for individual seats
-              console.error('Failed releasing seat', { city, showId: row.showId, seatId: row.seatId, err });
-            }
-          }
+    for (const city of Object.values(City)) {
+      await this.releaseExpiredSeatsForCity(city, now);
+    }
+  }
+
+  private async releaseExpiredSeatsForCity(city: City, now: Date) {
+    try {
+      const repo = this.geoDatasource.getRepository(ShowSeat, city);
+      const seatsToRelease = await repo
+        .createQueryBuilder('ss')
+        .where('ss.status_id = :held', { held: SeatStatus.HELD })
+        .andWhere('ss.reserved_until IS NOT NULL')
+        .andWhere('ss.reserved_until <= :now', { now })
+        .getMany();
+
+      for (const seat of seatsToRelease) {
+        try {
+          await this.seatService.releaseSeat(city, seat.showId, seat.seatId);
         } catch (err) {
-          console.error('Error checking seats for city', city, err);
+          console.error('Failed releasing seat', {
+            city,
+            showId: seat.showId,
+            seatId: seat.seatId,
+            err,
+          });
         }
       }
     } catch (err) {
-      console.error('Error in release expired check', err);
+      console.error('Error checking seats for city', city, err);
     }
   }
 }
