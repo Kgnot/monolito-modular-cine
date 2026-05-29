@@ -16,11 +16,13 @@ import { ReleaseSeatUseCase } from './application/use-cases/releaseSeat.usecase'
 import { SCHEDULING_API } from './persistence/repository/tokens';
 import { SchedulingApiImpl } from './api/impl/scheduling.api.impl';
 import { SchedulingController } from './controller/scheduling.controller';
+import { ShowController } from './controller/show.controller';
 import { MovieController } from './controller/movie.controller';
 import { FormatController } from './controller/format.controller';
 import { LanguageController } from './controller/language.controller';
 import { ShowSeatStatusController } from './controller/showSeatStatus.controller';
 import { MovieService } from './service/movie.service';
+import { ShowService } from './service/show.service';
 import { FormatService } from './service/format.service';
 import { LanguageService } from './service/language.service';
 import { ShowSeatStatusService } from './service/showSeatStatus.service';
@@ -39,6 +41,7 @@ import { ReleaseExpiredService } from './domain/services/release-expired.service
 	],
 	controllers: [
 		 SchedulingController,
+			 ShowController,
 		 MovieController,
 		 FormatController,
 		 LanguageController,
@@ -72,6 +75,7 @@ import { ReleaseExpiredService } from './domain/services/release-expired.service
 		ReleaseSeatUseCase,
 		ReleaseExpiredService,
 		MovieService,
+		ShowService,
 		FormatService,
 		LanguageService,
 		ShowSeatStatusService,

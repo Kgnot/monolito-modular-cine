@@ -18,6 +18,16 @@ export class TypeOrmShowRepository implements ShowRepository {
     return this.geoDatasource.getRepository(ShowSeat, city as City, queryRunner);
   }
 
+  async findAll(city: string, queryRunner?: any): Promise<DomainShow[]> {
+    const dsCity = city as City;
+    const repo = this.repo(dsCity, queryRunner);
+    const results = queryRunner
+      ? await repo.createQueryBuilder('s').setLock('pessimistic_read').getMany()
+      : await repo.find();
+
+    return results.map(r => new DomainShow(r.id, r.movieId, r.formatId, r.languageId, r.auditoriumId, r.startTime, r.durationMin, r.basePrice, []));
+  }
+
   async save(domain: DomainShow, city: string, queryRunner?: any): Promise<void> {
     const dsCity = city as City;
     const repo = this.repo(dsCity, queryRunner);
