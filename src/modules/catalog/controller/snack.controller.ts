@@ -48,7 +48,7 @@ export class SnackController {
     return this.catalogApi.deleteSnack(id);
   }
 
-  @Get('byCategory/:categoryId')
+  @Get('category/:categoryId')
   @ApiOperation({ summary: 'Listar snacks por categoría' })
   @ApiParam({ name: 'categoryId', type: 'string', description: 'ID de la categoría' })
   @ApiResponse({ status: 200, description: 'Lista de snacks de la categoría', type: [SnackResponseDto] })

@@ -48,7 +48,7 @@ export class MovieController {
     return this.catalogApi.deleteMovie(id);
   }
 
-  @Get('byGenre/:genreId')
+  @Get('genre/:genreId')
   @ApiOperation({ summary: 'Listar películas por género' })
   @ApiParam({ name: 'genreId', type: 'string', description: 'ID del género' })
   @ApiResponse({ status: 200, description: 'Lista de películas del género', type: [MovieResponseDto] })
@@ -56,7 +56,7 @@ export class MovieController {
     return this.catalogApi.getMoviesByGenre(genreId);
   }
 
-  @Get('byDirector/:directorId')
+  @Get('director/:directorId')
   @ApiOperation({ summary: 'Listar películas por director' })
   @ApiParam({ name: 'directorId', type: 'string', description: 'ID del director' })
   @ApiResponse({ status: 200, description: 'Lista de películas del director', type: [MovieResponseDto] })
