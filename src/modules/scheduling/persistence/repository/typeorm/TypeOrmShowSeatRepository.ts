@@ -33,6 +33,19 @@ export class TypeOrmShowSeatRepository
     });
   }
 
+  async findBySeatId(seatId: string): Promise<Result<ShowSeat>> {
+    return this.tryCatch(async () => {
+      const repo = this.geoDataSource.getRepository(
+        ShowSeat,
+        this.city,
+        this.queryRunner,
+      );
+      const seat = await repo.findOneBy({ seatId });
+      if (!seat) throw new Error('ShowSeat not found');
+      return seat;
+    });
+  }
+
   async findAll(showId?: string): Promise<Result<ShowSeat[]>> {
     return this.tryCatch(async () => {
       const repo = this.geoDataSource.getRepository(

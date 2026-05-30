@@ -44,6 +44,15 @@ export class ShowSeatService {
     return toShowSeatResponse(result.getValue());
   }
 
+  async findBySeatId(seatId: string, city: string): Promise<ShowSeatResponseDto | null> {
+    const result = await this.geoFactory
+      .forCity(city as City)
+      .showSeatRepository()
+      .findBySeatId(seatId);
+    if (result.isError()) return null;
+    return toShowSeatResponse(result.getValue());
+  }
+
   async create(dto: CreateShowSeatDto, city: string): Promise<ShowSeatResponseDto> {
     const seat = new ShowSeat();
     seat.showId = dto.showId;
