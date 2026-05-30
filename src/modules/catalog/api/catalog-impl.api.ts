@@ -7,7 +7,7 @@ import { MovieResponseDto } from './dto/responses/movie.response';
 import { SnackCategoryResponseDto } from './dto/responses/snackCategory.response';
 import { SnackResponseDto } from './dto/responses/snack.response';
 import { SeatTypeResponseDto } from './dto/responses/seatType.response';
-import { GenreService, FilmDirectorService, MovieService } from '../service';
+import { GenreService, FilmDirectorService, MovieService, CreateMovieUseCase, UpdateMovieUseCase, CreateSnackUseCase, UpdateSnackUseCase } from '../service';
 
 @Injectable()
 export class CatalogApiImpl implements CatalogApi {
@@ -15,8 +15,10 @@ export class CatalogApiImpl implements CatalogApi {
     private readonly genreService: GenreService,
     private readonly directorService: FilmDirectorService,
     private readonly movieService: MovieService,
-    private readonly movieUseCase: import('../service').MovieUseCase,
-    private readonly snackUseCase: import('../service').SnackUseCase,
+    private readonly createMovieUseCase: CreateMovieUseCase,
+    private readonly updateMovieUseCase: UpdateMovieUseCase,
+    private readonly createSnackUseCase: CreateSnackUseCase,
+    private readonly updateSnackUseCase: UpdateSnackUseCase,
     private readonly catalogApiSnack: import('../service').SnackService,
     private readonly catalogApiSeat: import('../service').SeatTypeService,
     private readonly catalogApiSnackCategory: import('../service').SnackCategoryService,
@@ -63,7 +65,7 @@ export class CatalogApiImpl implements CatalogApi {
   }
 
   createMovie(dto: CreateMovieDto): Promise<MovieResponseDto> {
-    return this.movieUseCase.createMovie(dto);
+    return this.createMovieUseCase.execute(dto);
   }
 
   listMovies(): Promise<MovieResponseDto[]> {
@@ -75,7 +77,7 @@ export class CatalogApiImpl implements CatalogApi {
   }
 
   updateMovie(id: string, dto: UpdateMovieDto): Promise<MovieResponseDto> {
-    return this.movieUseCase.updateMovie(id, dto);
+    return this.updateMovieUseCase.execute(id, dto);
   }
 
   deleteMovie(id: string): Promise<void> {
@@ -112,7 +114,7 @@ export class CatalogApiImpl implements CatalogApi {
   }
 
   createSnack(dto: CreateSnackDto): Promise<SnackResponseDto> {
-    return this.snackUseCase.createSnack(dto);
+    return this.createSnackUseCase.execute(dto);
   }
 
   listSnacks(): Promise<SnackResponseDto[]> {
@@ -124,7 +126,7 @@ export class CatalogApiImpl implements CatalogApi {
   }
 
   updateSnack(id: string, dto: UpdateSnackDto): Promise<SnackResponseDto> {
-    return this.snackUseCase.updateSnack(id, dto);
+    return this.updateSnackUseCase.execute(id, dto);
   }
 
   deleteSnack(id: string): Promise<void> {

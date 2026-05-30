@@ -1,8 +1,10 @@
 export { GenreService } from './genre.service';
 export { FilmDirectorService } from './filmDirector.service';
 export { MovieService } from './movie.service';
-export { MovieUseCase } from './movie.use-case';
 export { SnackCategoryService } from './snackCategory.service';
 export { SnackService } from './snack.service';
 export { SeatTypeService } from './seatType.service';
-export { SnackUseCase } from './snack.use-case';
+export { CreateMovieUseCase } from './create-movie.use-case';
+export { UpdateMovieUseCase } from './update-movie.use-case';
+export { CreateSnackUseCase } from './create-snack.use-case';
+export { UpdateSnackUseCase } from './update-snack.use-case';
