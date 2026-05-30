@@ -34,7 +34,7 @@ export class CreateSeatUseCase {
                 const seat = seatRes.getValue();
 
                 if (cmd.type) {
-                    const type = SeatType.rehydratate(cmd.type as any);
+                    const type = SeatType.create(cmd.type as any);
                     auditorium.updateSeatType(cmd.column, cmd.row, type);
                 }
 

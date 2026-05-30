@@ -19,7 +19,7 @@ export class SeatEntity {
   @Column({ type: "varchar", length: 5, nullable: true })
   row!: string;
 
-  @Column({ type: "int", nullable: true })
+  @Column({ type: "int", nullable: true }) // column
   number!: number;
 
   @Column({ type: "int", nullable: true })

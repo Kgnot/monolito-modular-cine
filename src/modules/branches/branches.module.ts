@@ -31,6 +31,7 @@ import { TypeOrmUnitOfWork } from "./utils/unit-of-work";
 import { UpdateSeatTypeUseCase } from "./application/usecase/UpdateSeatTypeUseCase.usecase";
 import { BranchesImplApi } from "./api/branches-impl.api";
 import { BRANCHES_PORT } from "./api/branches.token";
+import { GetSeatsByIdsUseCase } from '@modules/branches/application/usecase/GetSeatsByIdsUseCase';
 
 @Module({
     imports: [
@@ -65,6 +66,7 @@ import { BRANCHES_PORT } from "./api/branches.token";
         DeleteMultiplexUseCase,
         UpdateSeatTypeUseCase,
         GetAuditoriumByIdUseCase,
+        GetSeatsByIdsUseCase,
         // unit of worl
         TypeOrmUnitOfWork,
         {

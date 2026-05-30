@@ -6,4 +6,7 @@ export interface SeatRepository {
     findByAuditorium(auditoriumId: string): Promise<Result<Seat[]>>;
     findByLocation(auditoriumId: string, column: number, row: string): Promise<Result<Seat | null>>;
     delete(auditoriumId: string, column: number, row: string): Promise<Result<void>>;
+    //batch
+    findByIds(seatIds: string[]): Promise<Result<Seat[]>>;
+
 }
