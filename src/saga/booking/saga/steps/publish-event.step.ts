@@ -3,7 +3,6 @@ import { Result } from '@shared/utils/Result';
 import type { EventBus } from '@shared/domain/EventBus';
 import { SagaStep } from '@/saga/booking/saga/base/saga.step';
 import { BookingContext } from '@/saga/booking/saga/context/booking.context';
-import { SagaBookingEntity } from '@/saga/booking/entity/saga.entity';
 import { computeTotalFromContext } from '@/saga/booking/utils/booking.utils';
 
 @Injectable()

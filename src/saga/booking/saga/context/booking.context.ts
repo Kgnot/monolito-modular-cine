@@ -3,7 +3,7 @@ import { City } from '@database/region';
 import {
   SagaBookingCustomer,
   SagaBookingSnacks,
-} from '@/saga/booking/entity/saga.types';
+} from '@/saga/booking/domain/saga.types';
 
 export interface BookingContext {
   city: City;

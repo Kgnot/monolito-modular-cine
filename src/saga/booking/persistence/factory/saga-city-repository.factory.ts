@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { GeoDatasourceService } from '@database/geo-datasource.service';
 import { City } from '@database/region';
 import type { QueryRunner } from 'typeorm';
-import type { SagaOrderRepository } from '@/saga/booking/repository/sagaOrderRepository';
+import type { SagaOrderRepository } from '../repository/sagaOrderRepository';
 import { SagaOrderRepositoryImpl } from '../repository/impl/saga-order.repository.impl';
 
 export interface SagaCityRepositoryFactory {

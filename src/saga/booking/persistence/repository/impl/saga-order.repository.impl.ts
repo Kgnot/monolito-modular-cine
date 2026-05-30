@@ -3,10 +3,14 @@ import { GeoDatasourceService } from '@database/geo-datasource.service';
 import { City } from '@database/region';
 import type { EntityTarget, ObjectLiteral, QueryRunner, Repository } from 'typeorm';
 import { SagaOrderEntity } from '@/saga/booking/persistence/entity/saga-order.entity';
-import { SagaBookingEntity, type SagaBookingData } from '@/saga/booking/entity/saga.entity';
-import { SagaIdEntity } from '@/saga/booking/entity/saga-id.entity';
-import type { SagaOrderState } from '@/saga/booking/entity/saga.types';
-import type { SagaOrderRepository } from '@/saga/booking/repository/sagaOrderRepository';
+
+import type { SagaOrderRepository } from '../sagaOrderRepository';
+import {
+  SagaBookingData,
+  SagaBookingEntity,
+} from '@/saga/booking/domain/saga.domain';
+import { SagaOrderState } from '@/saga/booking/domain/saga.types';
+import { SagaId } from '@/saga/booking/domain/saga.id';
 
 @Injectable()
 export class SagaOrderRepositoryImpl implements SagaOrderRepository {
@@ -87,7 +91,7 @@ export class SagaOrderRepositoryImpl implements SagaOrderRepository {
     }
 
     async transition(
-        sagaId: SagaIdEntity,
+        sagaId: SagaId,
         newState: SagaOrderState,
         patch: Partial<SagaBookingData>,
     ): Promise<SagaBookingEntity> {
@@ -108,7 +112,7 @@ export class SagaOrderRepositoryImpl implements SagaOrderRepository {
     }
 
     private mapToDomain(entity: SagaOrderEntity): SagaBookingEntity {
-        const sagaId = SagaIdEntity.rehydrate(entity.id);
+        const sagaId = SagaId.rehydrate(entity.id);
         const data: SagaBookingData = {
             ...(entity.data as SagaBookingData),
             city: entity.city as City,
