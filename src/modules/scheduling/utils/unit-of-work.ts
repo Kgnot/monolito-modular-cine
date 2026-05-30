@@ -22,6 +22,7 @@ export class TypeOrmUnitOfWork implements UnitOfWork {
     const qr = await this.geoDataSource.createQueryRunner(city);
     await qr.startTransaction();
     try {
+      await qr.query(`SET LOCAL statement_timeout = '5000'`);
       const factory = new CityRepositoryFactoryImpl(
         this.geoDataSource,
         city,

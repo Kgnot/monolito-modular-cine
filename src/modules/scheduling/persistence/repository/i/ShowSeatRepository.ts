@@ -8,4 +8,12 @@ export interface ShowSeatRepository {
   findAll(showId?: string): Promise<Result<ShowSeat[]>>;
   save(seat: ShowSeat): Promise<Result<void>>;
   delete(id: string): Promise<Result<void>>;
+  // hold seat:
+  holdSeat(params: {
+    showId: string;
+    seatId: string;
+    customerId: string;
+    heldStatusId: number;
+    reservedUntil: Date;
+  }): Promise<Result<{ affected: number }>>;
 }
