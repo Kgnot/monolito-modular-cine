@@ -134,7 +134,7 @@ export class ShowService {
           customerId: seat.customerId ?? null,
         };
       }),
-    );bueno
+    );
 
     return {
       id: show.id,
