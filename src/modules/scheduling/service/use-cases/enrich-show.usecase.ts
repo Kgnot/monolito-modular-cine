@@ -1,15 +1,19 @@
 // @modules/scheduling/service/use-cases/enrichShow.usecase.ts
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { City } from '@database/region';
 import { Show } from '../../persistence/entity/show.entity';
 import { ShowResponseDto } from '../../controller/dto/show.dto';
 import { GEO_REPOSITORY_FACTORY_TOKEN } from '../../persistence/repository/tokens';
 import type { GeoRepositoryFactory } from '../../persistence/factory/geo-city-repository.factory';
-import { AUDITORIUM_RPC_TOKEN, type AuditoriumRpc } from '../../rpc/auditorio.rpc';
+import {
+  AUDITORIUM_RPC_TOKEN,
+  type AuditoriumRpc,
+} from '../../rpc/auditorio.rpc';
 import { SEATS_RPC_TOKEN, type SeatsRpc } from '../../rpc/branches.rpc';
 
 @Injectable()
 export class EnrichShowUseCase {
+  private logger = new Logger('EnrichShowUseCase');
   constructor(
     @Inject(GEO_REPOSITORY_FACTORY_TOKEN)
     private readonly geoFactory: GeoRepositoryFactory,
@@ -20,9 +24,9 @@ export class EnrichShowUseCase {
   ) {}
 
   async execute(show: Show, city: string): Promise<ShowResponseDto> {
+    this.logger.debug('Entramos a enriquecer por batches');
     const factory = this.geoFactory.forCity(city as City);
     const seatIds = (show.seats ?? []).map((s) => s.seatId);
-
     const [movieResult, formatResult, languageResult, auditorium, seatInfos] =
       await Promise.all([
         factory.movieRepository().findById(show.movieId),
@@ -31,7 +35,6 @@ export class EnrichShowUseCase {
         this.auditoriumRpc.getAuditoriumById(show.auditoriumId, city as City),
         this.seatsRpc.getSeatsByIds(seatIds, city as City),
       ]);
-
     if (movieResult.isError()) throw movieResult.getError();
     if (formatResult.isError()) throw formatResult.getError();
     if (languageResult.isError()) throw languageResult.getError();
@@ -53,9 +56,9 @@ export class EnrichShowUseCase {
         statusResults[i].isError()
           ? { id, code: 'UNKNOWN' }
           : {
-            id: statusResults[i].getValue().id,
-            code: statusResults[i].getValue().code,
-          },
+              id: statusResults[i].getValue().id,
+              code: statusResults[i].getValue().code,
+            },
       ]),
     );
 
@@ -67,7 +70,10 @@ export class EnrichShowUseCase {
         row: info?.row ?? null,
         number: info?.number ?? null,
         seatType: info?.seatType ?? null,
-        status: statusMap.get(seat.statusId) ?? { id: seat.statusId, code: 'UNKNOWN' },
+        status: statusMap.get(seat.statusId) ?? {
+          id: seat.statusId,
+          code: 'UNKNOWN',
+        },
         reservedUntil: seat.reservedUntil?.toISOString() ?? null,
         customerId: seat.customerId ?? null,
       };
@@ -75,7 +81,11 @@ export class EnrichShowUseCase {
 
     return {
       id: show.id,
-      movie: { id: movie.id, title: movie.title || '', imgUrl: movie.imgUrl ?? null },
+      movie: {
+        id: movie.id,
+        title: movie.title || '',
+        imgUrl: movie.imgUrl ?? null,
+      },
       format: { id: format.id, code: format.code },
       language: { id: language.id, code: language.code },
       auditorium,
