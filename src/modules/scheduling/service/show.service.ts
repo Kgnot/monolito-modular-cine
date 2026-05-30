@@ -5,18 +5,14 @@ import { City } from '@database/region';
 import { ShowResponseDto } from '../controller/dto/show.dto';
 import { CreateShowDto, UpdateShowDto } from '../controller/dto/create-show.dto';
 import { Show } from '../persistence/entity/show.entity';
-import {
-  AUDITORIUM_RPC_TOKEN,
-  type AuditoriumRpc,
-} from '@modules/scheduling/rpc/auditorio.rpc';
+import { EnrichShowUseCase } from '@modules/scheduling/service/use-cases/enrich-show.usecase';
 
 @Injectable()
 export class ShowService {
   constructor(
     @Inject(GEO_REPOSITORY_FACTORY_TOKEN)
     private readonly geoFactory: GeoRepositoryFactory,
-    @Inject(AUDITORIUM_RPC_TOKEN)
-    private readonly auditoriumRpc: AuditoriumRpc,
+    private readonly enrichShowUseCase: EnrichShowUseCase,
   ) {}
 
   async findAll(city: string): Promise<ShowResponseDto[]> {
@@ -25,10 +21,7 @@ export class ShowService {
       .showRepository()
       .findAll();
     if (result.isError()) return [];
-
-    return Promise.all(
-      result.getValue().map((show) => this.enrich(show, city)),
-    );
+    return Promise.all(result.getValue().map((show) => this.enrichShowUseCase.execute(show, city)));
   }
 
   async findById(id: string, city: string): Promise<ShowResponseDto | null> {
@@ -37,7 +30,7 @@ export class ShowService {
       .showRepository()
       .findById(id);
     if (result.isError()) return null;
-    return this.enrich(result.getValue(), city);
+    return this.enrichShowUseCase.execute(result.getValue(), city);
   }
 
   async create(dto: CreateShowDto, city: string): Promise<ShowResponseDto> {
@@ -61,12 +54,11 @@ export class ShowService {
       .showRepository()
       .findById(show.id);
     if (saved.isError()) throw saved.getError();
-    return this.enrich(saved.getValue(), city);
+    return this.enrichShowUseCase.execute(saved.getValue(), city);
   }
 
   async update(id: string, dto: UpdateShowDto, city: string): Promise<ShowResponseDto> {
     const repo = this.geoFactory.forCity(city as City).showRepository();
-
     const findResult = await repo.findById(id);
     if (findResult.isError() || !findResult.getValue()) {
       throw new NotFoundException(`Show with id ${id} not found`);
@@ -81,71 +73,16 @@ export class ShowService {
 
     const saveResult = await repo.save(show);
     if (saveResult.isError()) throw saveResult.getError();
-    return this.enrich(show, city);
+    return this.enrichShowUseCase.execute(show, city);
   }
 
   async delete(id: string, city: string): Promise<void> {
     const repo = this.geoFactory.forCity(city as City).showRepository();
-
     const findResult = await repo.findById(id);
     if (findResult.isError() || !findResult.getValue()) {
       throw new NotFoundException(`Show with id ${id} not found`);
     }
-
     const deleteResult = await repo.delete(id);
     if (deleteResult.isError()) throw deleteResult.getError();
-  }
-
-  // -------------------------------------------------------
-
-  private async enrich(show: Show, city: string): Promise<ShowResponseDto> {
-    const factory = this.geoFactory.forCity(city as City);
-
-    const [movieResult, formatResult, languageResult, auditorium] =
-      await Promise.all([
-        factory.movieRepository().findById(show.movieId),
-        factory.formatRepository().findById(show.formatId),
-        factory.languageRepository().findById(show.languageId),
-        this.auditoriumRpc.getAuditoriumById(show.auditoriumId, city as City),
-      ]);
-
-    if (movieResult.isError()) throw movieResult.getError();
-    if (formatResult.isError()) throw formatResult.getError();
-    if (languageResult.isError()) throw languageResult.getError();
-
-    const movie = movieResult.getValue();
-    const format = formatResult.getValue();
-    const language = languageResult.getValue();
-
-    const seats = await Promise.all(
-      (show.seats ?? []).map(async (seat) => {
-        const statusResult = await factory
-          .showSeatStatusRepository()
-          .findById(seat.statusId);
-        const status = statusResult.isError()
-          ? { id: seat.statusId, code: 'UNKNOWN' }
-          : { id: statusResult.getValue().id, code: statusResult.getValue().code };
-
-        return {
-          id: seat.id,
-          seatId: seat.seatId,
-          status,
-          reservedUntil: seat.reservedUntil?.toISOString() ?? null,
-          customerId: seat.customerId ?? null,
-        };
-      }),
-    );
-
-    return {
-      id: show.id,
-      movie: { id: movie.id, title: movie.title || '', imgUrl: movie.imgUrl ?? null },
-      format: { id: format.id, code: format.code },
-      language: { id: language.id, code: language.code },
-      auditorium,
-      startTime: show.startTime.toISOString(),
-      durationMin: show.durationMin,
-      basePrice: show.basePrice,
-      seats,
-    };
   }
 }
