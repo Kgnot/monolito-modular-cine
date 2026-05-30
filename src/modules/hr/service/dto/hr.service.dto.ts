@@ -86,6 +86,7 @@ export class SalaryHistoryServiceDto {
 
 export class UserServiceDto {
   id?: string;
+  email: string;
   firstName: string;
   lastName: string;
   birthDate?: Date;

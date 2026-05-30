@@ -378,6 +378,9 @@ export class UserRequestDto {
   id?: string;
 
   @ApiProperty()
+  email: string;
+
+  @ApiProperty()
   firstName: string;
 
   @ApiProperty()
@@ -390,6 +393,9 @@ export class UserRequestDto {
 export class UserResponseDto {
   @ApiPropertyOptional()
   id?: string;
+
+  @ApiProperty()
+  email: string;
 
   @ApiProperty()
   firstName: string;

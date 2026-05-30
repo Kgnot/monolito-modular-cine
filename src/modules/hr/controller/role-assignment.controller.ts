@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { RoleAssignmentService } from '@modules/hr/service/role-assignment.service';
 import {
   RoleAssignmentRequestDto,
@@ -14,6 +14,8 @@ import { createApiResponse } from '@shared/infrastructure/http/api.helper';
 export class RoleAssignmentController {
   constructor(private readonly service: RoleAssignmentService) {}
 
+  @ApiOperation({ summary: 'Create or update a role assignment' })
+  @ApiBody({ type: RoleAssignmentRequestDto })
   @Post()
   async save(
     @Body() assignment: RoleAssignmentRequestDto,
@@ -22,24 +24,31 @@ export class RoleAssignmentController {
     return createApiResponse(this.toResponseDto(saved));
   }
 
+  @ApiOperation({ summary: 'Delete a role assignment by id' })
+  @ApiParam({ name: 'id', description: 'Role assignment identifier' })
   @Delete(':id')
   async delete(@Param('id') id: string): Promise<ApiResponse<void>> {
     await this.service.delete(id);
     return createApiResponse(undefined);
   }
 
+  @ApiOperation({ summary: 'Get a role assignment by id' })
+  @ApiParam({ name: 'id', description: 'Role assignment identifier' })
   @Get(':id')
   async findById(@Param('id') id: string): Promise<ApiResponse<RoleAssignmentResponseDto | null>> {
     const result = await this.service.findById(id);
     return createApiResponse(result ? this.toResponseDto(result) : null);
   }
 
+  @ApiOperation({ summary: 'List all role assignments' })
   @Get()
   async findAll(): Promise<ApiResponse<RoleAssignmentResponseDto[]>> {
     const results = await this.service.findAll();
     return createApiResponse(results.map((item) => this.toResponseDto(item)));
   }
 
+  @ApiOperation({ summary: 'List role assignments by employee id' })
+  @ApiParam({ name: 'employeeId', description: 'Employee identifier' })
   @Get('by-employee/:employeeId')
   async findByEmployeeId(
     @Param('employeeId') employeeId: string,
@@ -48,18 +57,24 @@ export class RoleAssignmentController {
     return createApiResponse(results.map((item) => this.toResponseDto(item)));
   }
 
+  @ApiOperation({ summary: 'List role assignments by role id' })
+  @ApiParam({ name: 'roleId', description: 'Role identifier' })
   @Get('by-role/:roleId')
   async findByRoleId(@Param('roleId') roleId: string): Promise<ApiResponse<RoleAssignmentResponseDto[]>> {
     const results = await this.service.findByRoleId(Number(roleId));
     return createApiResponse(results.map((item) => this.toResponseDto(item)));
   }
 
+  @ApiOperation({ summary: 'List role assignments by city id' })
+  @ApiParam({ name: 'cityId', description: 'City identifier' })
   @Get('by-city/:cityId')
   async findByCityId(@Param('cityId') cityId: string): Promise<ApiResponse<RoleAssignmentResponseDto[]>> {
     const results = await this.service.findByCityId(Number(cityId));
     return createApiResponse(results.map((item) => this.toResponseDto(item)));
   }
 
+  @ApiOperation({ summary: 'List active role assignments by employee id' })
+  @ApiParam({ name: 'employeeId', description: 'Employee identifier' })
   @Get('active-by-employee/:employeeId')
   async findActiveByEmployeeId(
     @Param('employeeId') employeeId: string,
