@@ -1,36 +1,24 @@
-import { Module, OnModuleInit, Inject } from "@nestjs/common";
-import { Customer, RedeemablePoint, Reward, Redemption, RedemptionDetail } from './persistence/entity';
-import {
-    TypeOrmCustomerRepository,
-    TypeOrmRedeemablePointRepository,
-    TypeOrmRewardRepository,
-    TypeOrmRedemptionRepository,
-    TypeOrmRedemptionDetailRepository,
-} from './persistence/repository/impl';
-import { LOYALTY_REPOSITORY_FACTORY, CUSTOMER_REPOSITORY, REDEEMABLE_POINT_REPOSITORY, REWARD_REPOSITORY, REDEMPTION_REPOSITORY, REDEMPTION_DETAIL_REPOSITORY } from './persistence/repository/interface';
-import { LoyaltyRepositoryFactoryImpl } from './persistence/repository/factory';
-import { LoyaltyService } from './service/loyalty.service';
-import { LoyaltyExceptionFilter } from './domain/filters/loyalty.exception.filter';
-import { LoyaltyController } from './controller/loyalty.controller';
-import { LoyaltyDebugController } from './controller/loyalty-debug.controller';
-import { CustomerController } from './controller/customer.controller';
-import { PointsController } from './controller/points.controller';
-import { RewardController } from './controller/reward.controller';
-import { RedemptionController } from './controller/redemption.controller';
-import { EarnPointsUseCase } from './service/usecases/earnPoints.usecase';
-import { GetCustomerPointsBalanceUseCase } from './service/usecases/getCustomerPointsBalance.usecase';
-import { RedeemRewardUseCase } from './service/usecases/redeemReward.usecase';
-import { CancelRedemptionUseCase } from './service/usecases/cancelRedemption.usecase';
-import { LoyaltyUnitOfWorkImpl } from './unit-of-work/loyalty.unit-of-work';
-import { PointsEarnedSubscriber, RewardRedeemedSubscriber } from './domain/subscribers';
-import { SharedKernelModule } from '../../shared/infrastructure/shared-kernel.module';
-import { DatabaseModule } from '../../database/database.module';
+import { Inject, Module, OnModuleInit } from '@nestjs/common';
+import { DatabaseModule } from '@database/database.module';
+import { Customer, RedeemablePoint, Redemption, RedemptionDetail, Reward } from '@modules/loyalty/persistence/entity';
+import { TypeOrmCustomerRepository, TypeOrmRedeemablePointRepository, TypeOrmRedemptionDetailRepository, TypeOrmRedemptionRepository, TypeOrmRewardRepository } from '@modules/loyalty/persistence/repository/impl';
+import { CUSTOMER_REPOSITORY, LOYALTY_REPOSITORY_FACTORY, REDEEMABLE_POINT_REPOSITORY, REDEMPTION_DETAIL_REPOSITORY, REDEMPTION_REPOSITORY, REWARD_REPOSITORY } from '@modules/loyalty/persistence/repository/interface';
+import { LoyaltyRepositoryFactoryImpl } from '@modules/loyalty/persistence/repository/factory';
+import { LoyaltyApiImpl, LOYALTY_API_TOKEN } from '@modules/loyalty/api';
+import { LoyaltyController } from '@modules/loyalty/controller/loyalty.controller';
+import { LoyaltyDebugController } from '@modules/loyalty/controller/loyalty-debug.controller';
+import { CustomerController } from '@modules/loyalty/controller/customer.controller';
+import { PointsController } from '@modules/loyalty/controller/points.controller';
+import { RewardController } from '@modules/loyalty/controller/reward.controller';
+import { RedemptionController } from '@modules/loyalty/controller/redemption.controller';
+import { LoyaltyExceptionFilter } from '@modules/loyalty/domain/filters/loyalty.exception.filter';
+import { PointsEarnedSubscriber, RewardRedeemedSubscriber } from '@modules/loyalty/domain/subscribers';
+import { LoyaltyService, CancelRedemptionUseCase, EarnPointsUseCase, GetCustomerPointsBalanceUseCase, RedeemRewardUseCase } from '@modules/loyalty/service';
+import { LoyaltyUnitOfWorkImpl } from '@modules/loyalty/unit-of-work/loyalty.unit-of-work';
+import { SharedKernelModule } from '@shared/infrastructure/shared-kernel.module';
 
 @Module({
-    imports: [
-          DatabaseModule.forFeature([Customer, RedeemablePoint, Reward, Redemption, RedemptionDetail]),
-        SharedKernelModule.register('inmemory'),
-    ],
+    imports: [DatabaseModule.forFeature([Customer, RedeemablePoint, Reward, Redemption, RedemptionDetail]), SharedKernelModule.register('inmemory')],
     controllers: [LoyaltyController, LoyaltyDebugController, CustomerController, PointsController, RewardController, RedemptionController],
     providers: [
         TypeOrmCustomerRepository,
@@ -69,12 +57,13 @@ import { DatabaseModule } from '../../database/database.module';
         RedeemRewardUseCase,
         CancelRedemptionUseCase,
         LoyaltyUnitOfWorkImpl,
-        {
-            provide: 'LoyaltyUnitOfWork',
-            useClass: LoyaltyUnitOfWorkImpl,
-        },
+        { provide: 'LoyaltyUnitOfWork', useClass: LoyaltyUnitOfWorkImpl },
         PointsEarnedSubscriber,
         RewardRedeemedSubscriber,
+        {
+            provide: LOYALTY_API_TOKEN,
+            useClass: LoyaltyApiImpl,
+        },
     ],
     exports: [
         LoyaltyService,

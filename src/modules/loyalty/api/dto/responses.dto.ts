@@ -5,7 +5,6 @@ export class PointsBalanceResponseDto {
 
 export class EarnPointsResponseDto {
   success: boolean;
-  batchId?: string;
   pointsEarned: number;
   expiresAt?: string;
   timestamp: string;
@@ -16,6 +15,13 @@ export class RedeemRewardResponseDto {
   redemptionId?: string;
   rewardCode: string;
   pointsConsumed: number;
+  timestamp: string;
+}
+
+export class CancelRedemptionResponseDto {
+  success: boolean;
+  redemptionId: string;
+  message: string;
   timestamp: string;
 }
 

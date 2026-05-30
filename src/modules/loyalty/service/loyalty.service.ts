@@ -1,9 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { Result } from '../../../shared/utils/Result';
-import { CUSTOMER_REPOSITORY, REDEEMABLE_POINT_REPOSITORY, REWARD_REPOSITORY } from '../persistence/repository/interface';
-import { DomainEvent } from '../../../shared/domain/domain.event';
-import { createPointsEarnedEvent } from '../domain/events/pointsEarned.event';
-import { createRewardRedeemedEvent } from '../domain/events/rewardRedeemed.event';
+import { Result } from '@shared/utils/Result';
+import { CUSTOMER_REPOSITORY, REDEEMABLE_POINT_REPOSITORY, REWARD_REPOSITORY } from '@modules/loyalty/persistence/repository/interface';
+import { DomainEvent } from '@shared/domain/domain.event';
+import { createPointsEarnedEvent } from '@modules/loyalty/domain/events/pointsEarned.event';
+import { createRewardRedeemedEvent } from '@modules/loyalty/domain/events/rewardRedeemed.event';
+import { CancelRedemptionUseCase } from '@modules/loyalty/service/usecases/cancelRedemption.usecase';
 
 @Injectable()
 export class LoyaltyService {
@@ -12,6 +13,7 @@ export class LoyaltyService {
     @Inject(REDEEMABLE_POINT_REPOSITORY) private readonly pointRepo: any,
     @Inject(REWARD_REPOSITORY) private readonly rewardRepo: any,
     @Inject('EVENT_BUS') private readonly eventBus: any,
+    private readonly cancelRedemptionUseCase: CancelRedemptionUseCase,
   ) {}
 
   async earnPoints(customerId: string, points: number, expiresAt?: string, origin?: string): Promise<Result<void>> {
@@ -76,5 +78,26 @@ export class LoyaltyService {
     await this.eventBus.publish([evt]);
 
     return Result.ok(undefined as void);
+  }
+
+  async createReward(dto: { code: string; name: string; pointsCost: number; isActive?: boolean }): Promise<any> {
+    return this.rewardRepo.save({
+      code: dto.code,
+      name: dto.name,
+      pointsCost: dto.pointsCost,
+      isActive: dto.isActive ?? true,
+    });
+  }
+
+  async getRewardByCode(code: string): Promise<any | null> {
+    return this.rewardRepo.findByCode(code);
+  }
+
+  async getCustomerById(customerId: string): Promise<any | null> {
+    return this.customerRepo.findById(customerId);
+  }
+
+  async cancelRedemption(redemptionId: string): Promise<Result<void>> {
+    return this.cancelRedemptionUseCase.execute({ redemptionId });
   }
 }
