@@ -1,6 +1,10 @@
-import { SagaBookingData, SagaBookingEntity } from '@/saga/booking/entity/saga.entity';
-import { SagaOrderState } from '@/saga/booking/entity/saga.types';
-import { SagaIdEntity } from '@/saga/booking/entity/saga-id.entity';
+import {
+  SagaBookingData,
+  SagaBookingEntity,
+} from '@/saga/booking/domain/saga.domain';
+import { SagaOrderState } from '@/saga/booking/domain/saga.types';
+import { SagaId } from '@/saga/booking/domain/saga.id';
+
 
 export interface SagaOrderRepository {
   save(saga: SagaBookingEntity): Promise<SagaBookingEntity>;
@@ -10,7 +14,7 @@ export interface SagaOrderRepository {
   findActiveByCustomerId(customerId: string): Promise<SagaBookingEntity | null>;
 
   transition(
-    sagaId: SagaIdEntity,
+    sagaId: SagaId,
     newState: SagaOrderState,
     patch: Partial<SagaBookingData>,
   ): Promise<SagaBookingEntity>;

@@ -14,7 +14,7 @@ import { BookingCommand } from '@/saga/booking/saga/booking.command';
 import { DomainEvent } from '@shared/domain/domain.event';
 import { PaymentConfirmedPayload } from '@/saga/payload/payment-confirmed.payload';
 import { SagaStep } from '@/saga/booking/saga/base/saga.step';
-import { SagaOrderRepository } from '@/saga/booking/repository/sagaOrderRepository';
+import { SagaOrderRepository } from '../persistence/repository/sagaOrderRepository';
 
 @Injectable()
 export class BookingSaga {
