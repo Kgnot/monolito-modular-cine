@@ -3,7 +3,7 @@ import { City } from '@database/region';
 import {
   SagaBookingCustomer,
   SagaBookingSnacks,
-} from '@/saga/booking/entity/saga.types';
+} from '@/saga/booking/domain/saga.types';
 
 export interface BookingContext {
   city: City;
@@ -15,6 +15,7 @@ export interface BookingContext {
   show?: { showId: string; multiplex: { multiplexId: string; name: string }; title: string; date: string };
   seats?: { seatId: string; price: number }[];
   snacks?: SagaBookingSnacks[];
+  reservedUntil?: string;
   invoice?: { invoiceId: string; invoiceNumber: string };
   ticket?: { ticketId: string; qrCode: string };
 }

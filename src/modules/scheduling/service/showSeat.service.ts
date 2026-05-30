@@ -14,11 +14,23 @@ export class ShowSeatService {
     private readonly geoFactory: GeoRepositoryFactory,
   ) {}
 
-  async findAll(city: string, showId?: string): Promise<ShowSeatResponseDto[]> {
+  async findAll(city: string, showId?: string, customerId?: string): Promise<ShowSeatResponseDto[]> {
     const result = await this.geoFactory
       .forCity(city as City)
       .showSeatRepository()
       .findAll(showId);
+    if (result.isError()) return [];
+    const seats = customerId
+      ? result.getValue().filter((seat) => seat.customerId === customerId)
+      : result.getValue();
+    return seats.map(toShowSeatResponse);
+  }
+
+  async findActiveByCustomerId(city: string, customerId: string): Promise<ShowSeatResponseDto[]> {
+    const result = await this.geoFactory
+      .forCity(city as City)
+      .showSeatRepository()
+      .findActiveByCustomerId(customerId);
     if (result.isError()) return [];
     return result.getValue().map(toShowSeatResponse);
   }
@@ -28,6 +40,15 @@ export class ShowSeatService {
       .forCity(city as City)
       .showSeatRepository()
       .findById(id);
+    if (result.isError()) return null;
+    return toShowSeatResponse(result.getValue());
+  }
+
+  async findBySeatId(seatId: string, city: string): Promise<ShowSeatResponseDto | null> {
+    const result = await this.geoFactory
+      .forCity(city as City)
+      .showSeatRepository()
+      .findBySeatId(seatId);
     if (result.isError()) return null;
     return toShowSeatResponse(result.getValue());
   }

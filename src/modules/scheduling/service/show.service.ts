@@ -138,7 +138,7 @@ export class ShowService {
 
     return {
       id: show.id,
-      movie: { id: movie.id, title: movie.title||'' },
+      movie: { id: movie.id, title: movie.title || '', imgUrl: movie.imgUrl ?? null },
       format: { id: format.id, code: format.code },
       language: { id: language.id, code: language.code },
       auditorium,

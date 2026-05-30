@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { SagaStep } from '@/saga/booking/saga/base/saga.step';
 import { BookingContext } from '@/saga/booking/saga/context/booking.context';
 import { Result } from '@shared/utils/Result';
-import * as ports from '../../../ports'
+import * as ports from '../../../ports';
 
 @Injectable()
 export class ReserveSeatsStep extends SagaStep {
@@ -18,6 +18,7 @@ export class ReserveSeatsStep extends SagaStep {
 
   async execute(ctx: BookingContext): Promise<Result<BookingContext>> {
     try {
+      this.logger.debug('seat id : ', ctx.seats);
       // creamos la reservacion de todas al tiempo
       const reservations = await Promise.all(
         ctx.seats!.map((seat) =>

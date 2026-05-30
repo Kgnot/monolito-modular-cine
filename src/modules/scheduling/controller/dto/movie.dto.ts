@@ -36,6 +36,11 @@ export class CreateMovieDto {
   @IsOptional()
   @IsString()
   directors?: string | null;
+
+  @ApiPropertyOptional({ description: 'Movie poster URL', example: 'https://cdn.example.com/movies/matrix.jpg' })
+  @IsOptional()
+  @IsString()
+  imgUrl?: string | null;
 }
 
 export class UpdateMovieDto {
@@ -74,6 +79,11 @@ export class UpdateMovieDto {
   @IsOptional()
   @IsString()
   directors?: string | null;
+
+  @ApiPropertyOptional({ description: 'Movie poster URL', example: 'https://cdn.example.com/movies/matrix.jpg' })
+  @IsOptional()
+  @IsString()
+  imgUrl?: string | null;
 }
 
 export class MovieResponseDto {
@@ -93,4 +103,6 @@ export class MovieResponseDto {
   releaseDate: string | null;
   @ApiProperty({ description: 'Movie directors', nullable: true })
   directors: string | null;
+  @ApiProperty({ description: 'Movie poster URL', nullable: true })
+  imgUrl: string | null;
 }

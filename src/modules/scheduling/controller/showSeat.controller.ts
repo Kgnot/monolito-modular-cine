@@ -18,6 +18,15 @@ export class ShowSeatController {
     return this.service.findById(id, city);
   }
 
+  @Get('by-seat/:seatId')
+  @ApiOperation({ summary: 'Get show seat by seat id' })
+  @ApiParam({ name: 'city', description: 'City code', example: 'bogota' })
+  @ApiParam({ name: 'seatId', description: 'Seat UUID' })
+  @ApiOkResponse({ description: 'Show seat found' })
+  async getBySeatId(@Param('city') city: string, @Param('seatId') seatId: string) {
+    return this.service.findBySeatId(seatId, city);
+  }
+
   @Get()
   @ApiOperation({ summary: 'List show seats' })
   @ApiParam({ name: 'city', description: 'City code', example: 'bogota' })
@@ -25,6 +34,24 @@ export class ShowSeatController {
   @ApiOkResponse({ description: 'Show seats list' })
   async list(@Param('city') city: string, @Query('showId') showId?: string) {
     return this.service.findAll(city, showId);
+  }
+
+  @Get('by-customer/:customerId')
+  @ApiOperation({ summary: 'List reservations for a customer' })
+  @ApiParam({ name: 'city', description: 'City code', example: 'bogota' })
+  @ApiParam({ name: 'customerId', description: 'Customer UUID' })
+  @ApiOkResponse({ description: 'Customer reservations list' })
+  async listByCustomer(@Param('city') city: string, @Param('customerId') customerId: string) {
+    return this.service.findAll(city, undefined, customerId);
+  }
+
+  @Get('by-customer/:customerId/active')
+  @ApiOperation({ summary: 'List active reservations for a customer' })
+  @ApiParam({ name: 'city', description: 'City code', example: 'bogota' })
+  @ApiParam({ name: 'customerId', description: 'Customer UUID' })
+  @ApiOkResponse({ description: 'Active customer reservations list' })
+  async listActiveByCustomer(@Param('city') city: string, @Param('customerId') customerId: string) {
+    return this.service.findActiveByCustomerId(city, customerId);
   }
 
   @Post()

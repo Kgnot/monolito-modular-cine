@@ -49,7 +49,7 @@ export class SeatRepositoryImpl extends BaseRepositoryImpl implements SeatReposi
             const seats: Seat[] = [];
             for (const s of seatEntities) {
                 const type = SeatType.rehydratate(s.seatType.name as any);
-                seats.push(Seat.rehydrate(s.number, s.row, type).getValue());
+                seats.push(Seat.rehydrate(s.id,s.number, s.row, type).getValue());
             }
             return seats;
         });
@@ -61,7 +61,7 @@ export class SeatRepositoryImpl extends BaseRepositoryImpl implements SeatReposi
             const s = await repo.findOne({ where: { auditorium_id: auditoriumId, number: column, row }, relations: ["seatType"] });
             if (!s) return null as any;
             const type = SeatType.rehydratate(s.seatType.name as any);
-            return Seat.rehydrate(s.number, s.row, type).getValue();
+            return Seat.rehydrate(s.id,s.number, s.row, type).getValue();
         });
     }
 

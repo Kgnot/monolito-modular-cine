@@ -23,6 +23,7 @@ export class ShowResponseDto {
   movie: {
     id: string;
     title: string;
+    imgUrl: string | null;
   };
   format: {
     id: number;
