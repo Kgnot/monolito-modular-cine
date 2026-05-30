@@ -15,6 +15,9 @@ import { DomainEvent } from '@shared/domain/domain.event';
 import { PaymentConfirmedPayload } from '@/saga/payload/payment-confirmed.payload';
 import { SagaStep } from '@/saga/booking/saga/base/saga.step';
 import { SagaOrderRepository } from '../persistence/repository/sagaOrderRepository';
+import { SagaBookingEntity } from '@/saga/booking/domain/saga.domain';
+import { SagaId } from '@/saga/booking/domain/saga.id';
+import { SagaOrderState } from '@/saga/booking/domain/saga.types';
 
 @Injectable()
 export class BookingSaga {
@@ -43,10 +46,24 @@ export class BookingSaga {
       snacks: cmd.sagaSnacks,
     };
 
-    await this._run([
-      this.createSaleStep,
-      this.reserveSeatsStep,
-    ], ctx);
+    // obtenemos el repo para persistir el saga
+    const repo = this.repositoryFactory.forCity(cmd.city).sagaOrderRepository();
+
+    // Ejecutamos el primer paso (crea la venta) — necesitamos el saleId para crear el saga
+    let ctxAfterSale = await this._run([this.createSaleStep], ctx);
+
+    // guardamos el saga en BD usando el saleId retornado
+    if (!ctxAfterSale.saleId) {
+      throw new Error('saleId is required to create saga');
+    }
+
+    const saga = SagaBookingEntity.create({ city: ctxAfterSale.city, customer: ctxAfterSale.customer!, saleId: ctxAfterSale.saleId });
+    const saved = await repo.save(saga);
+    // propagamos el id del saga al contexto para que los pasos posteriores puedan actualizarlo
+    ctxAfterSale.sagaId = saved.id.value;
+
+    // continuamos con el resto de pasos y persistimos transiciones
+    await this._run([this.reserveSeatsStep], ctxAfterSale, repo);
   }
 
   // ─── Flujo 2: confirmación de pago ───────────────────────────────────────────
@@ -74,7 +91,7 @@ export class BookingSaga {
       this.createInvoiceStep,
       this.createTicketStep,
       this.publishEventStep,
-    ], ctx);
+    ], ctx, repo);
   }
 
   // ─── Runner con compensación automática ─────────────────────────────────────
@@ -83,8 +100,9 @@ export class BookingSaga {
    * Ejecuta los pasos en orden.
    * Si cualquier paso falla, llama compensate() en orden inverso
    * sobre todos los pasos que ya habían ejecutado exitosamente.
+   * Devuelve el contexto final después de todos los pasos.
    */
-  private async _run(steps: SagaStep[], initialCtx: BookingContext): Promise<void> {
+  private async _run(steps: SagaStep[], initialCtx: BookingContext, repo?: SagaOrderRepository): Promise<BookingContext> {
     let ctx = initialCtx;
     const executed: { step: SagaStep; ctx: BookingContext }[] = [];
 
@@ -93,7 +111,18 @@ export class BookingSaga {
 
       if (result.isError()) {
         this.logger.error(`[SAGA] Falló ${step.constructor.name} — iniciando compensación`);
-
+        // marcar saga como FAILED (si existe)
+        try {
+          if (repo && ctx.sagaId) {
+            const sagaId = SagaId.rehydrate(ctx.sagaId);
+            await repo.transition(sagaId, 'FAILED' as SagaOrderState, {
+              failureReason: String(result.getError()),
+              failedAt: new Date().toISOString(),
+            });
+          }
+        } catch (terr) {
+          this.logger.error('[SAGA] Error marcando saga como FAILED', terr);
+        }
         // compensar en orden inverso con el contexto que tenía cada paso al ejecutar
         for (const { step: executedStep, ctx: ctxAtExecution } of [...executed].reverse()) {
           try {
@@ -113,7 +142,41 @@ export class BookingSaga {
       // necesario para que compensate() tenga los ids correctos
       executed.push({ step, ctx });
       ctx = result.getValue();
+
+      // persistir transición del saga (si estamos trabajando con uno)
+      try {
+        if (repo && ctx.sagaId) {
+          const sagaId = SagaId.rehydrate(ctx.sagaId);
+          let newState: SagaOrderState = 'PROCESSING';
+          let patch: Partial<import('@/saga/booking/domain/saga.domain').SagaBookingData> = {};
+
+          // determinar estado y patch según el paso
+          const name = step.constructor.name;
+            if (name === this.reserveSeatsStep.constructor.name) {
+            newState = 'SEAT_RESERVED';
+            patch = { seat: ctx.seats, reservedUntil: (ctx as any).reservedUntil } as any;
+          } else if (name === this.createSnackOrderStep.constructor.name) {
+            newState = 'SNACK_ORDER_CREATED';
+            patch = { snacks: ctx.snacks } as any;
+          } else if (name === this.createInvoiceStep.constructor.name) {
+            newState = 'INVOICE_CREATED';
+            patch = { invoice: ctx.invoice } as any;
+          } else if (name === this.createTicketStep.constructor.name) {
+            newState = 'TICKET_CREATED';
+            patch = { ticket: ctx.ticket } as any;
+          } else if (name === this.publishEventStep.constructor.name) {
+            newState = 'COMPLETED';
+            patch = {};
+          }
+
+          await repo.transition(sagaId, newState, patch as any);
+        }
+      } catch (terr) {
+        this.logger.error('[SAGA] Error persistiendo transición del saga', terr);
+      }
     }
+
+    return ctx;
   }
 
   // ─── Guards ──────────────────────────────────────────────────────────────────

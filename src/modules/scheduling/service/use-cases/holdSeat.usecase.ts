@@ -29,7 +29,7 @@ export class HoldSeatUseCase {
       const showResult = await factory.showRepository().findById(showId);
       if (showResult.isError()) throw showResult.getError();
       const show = showResult.getValue();
-      this.logger.debug('Show: ', show);
+      // this.logger.debug('Show: ', show);
       if (!show) throw new Error('Show not found');
 
       const seat = show.seats.find((s) => s.id === seatId);
