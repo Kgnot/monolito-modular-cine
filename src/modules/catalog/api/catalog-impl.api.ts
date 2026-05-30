@@ -1,4 +1,4 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { CatalogApi } from './catalog.api';
 import { CreateGenreDto, CreateFilmDirectorDto, CreateMovieDto, UpdateMovieDto, CreateSnackCategoryDto, CreateSnackDto, UpdateSnackDto, CreateSeatTypeDto } from './dto';
 import { GenreResponseDto } from './dto/responses/genre.response';
@@ -92,7 +92,6 @@ export class CatalogApiImpl implements CatalogApi {
     return this.movieService.getMoviesByDirector(directorId);
   }
 
-  // Snack and SeatType APIs remain delegating to catalog service for now
   createSnackCategory(dto: CreateSnackCategoryDto): Promise<SnackCategoryResponseDto> {
     return this.catalogApiSnackCategory.createCategory(dto);
   }
