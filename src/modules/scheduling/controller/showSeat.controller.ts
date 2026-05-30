@@ -18,6 +18,15 @@ export class ShowSeatController {
     return this.service.findById(id, city);
   }
 
+  @Get('by-seat/:seatId')
+  @ApiOperation({ summary: 'Get show seat by seat id' })
+  @ApiParam({ name: 'city', description: 'City code', example: 'bogota' })
+  @ApiParam({ name: 'seatId', description: 'Seat UUID' })
+  @ApiOkResponse({ description: 'Show seat found' })
+  async getBySeatId(@Param('city') city: string, @Param('seatId') seatId: string) {
+    return this.service.findBySeatId(seatId, city);
+  }
+
   @Get()
   @ApiOperation({ summary: 'List show seats' })
   @ApiParam({ name: 'city', description: 'City code', example: 'bogota' })
