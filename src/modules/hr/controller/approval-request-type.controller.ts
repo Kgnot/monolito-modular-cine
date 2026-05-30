@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { ApprovalRequestTypeService } from '@modules/hr/service/approval-request-type.service';
 import {
   ApprovalRequestTypeRequestDto,
@@ -14,6 +14,8 @@ import { createApiResponse } from '@shared/infrastructure/http/api.helper';
 export class ApprovalRequestTypeController {
   constructor(private readonly service: ApprovalRequestTypeService) {}
 
+  @ApiOperation({ summary: 'Create or update an approval request type' })
+  @ApiBody({ type: ApprovalRequestTypeRequestDto })
   @Post()
   async save(
     @Body() type: ApprovalRequestTypeRequestDto,
@@ -22,12 +24,16 @@ export class ApprovalRequestTypeController {
     return createApiResponse(this.toResponseDto(saved));
   }
 
+  @ApiOperation({ summary: 'Delete an approval request type by id' })
+  @ApiParam({ name: 'id', description: 'Approval request type identifier' })
   @Delete(':id')
   async delete(@Param('id') id: string): Promise<ApiResponse<void>> {
     await this.service.delete(Number(id));
     return createApiResponse(undefined);
   }
 
+  @ApiOperation({ summary: 'Get an approval request type by id' })
+  @ApiParam({ name: 'id', description: 'Approval request type identifier' })
   @Get(':id')
   async findById(
     @Param('id') id: string,
@@ -36,18 +42,23 @@ export class ApprovalRequestTypeController {
     return createApiResponse(result ? this.toResponseDto(result) : null);
   }
 
+  @ApiOperation({ summary: 'List all approval request types' })
   @Get()
   async findAll(): Promise<ApiResponse<ApprovalRequestTypeResponseDto[]>> {
     const results = await this.service.findAll();
     return createApiResponse(results.map((item) => this.toResponseDto(item)));
   }
 
+  @ApiOperation({ summary: 'Get an approval request type by code' })
+  @ApiParam({ name: 'code', description: 'Approval request type code' })
   @Get('by-code/:code')
   async findByCode(@Param('code') code: string): Promise<ApiResponse<ApprovalRequestTypeResponseDto | null>> {
     const result = await this.service.findByCode(code);
     return createApiResponse(result ? this.toResponseDto(result) : null);
   }
 
+  @ApiOperation({ summary: 'Get an approval request type by name' })
+  @ApiParam({ name: 'name', description: 'Approval request type name' })
   @Get('by-name/:name')
   async findByName(@Param('name') name: string): Promise<ApiResponse<ApprovalRequestTypeResponseDto | null>> {
     const result = await this.service.findByName(name);
