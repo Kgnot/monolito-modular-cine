@@ -17,6 +17,7 @@ export const toMovieResponse = (movie: Movie): MovieResponseDto => ({
   synopsis: movie.synopsis,
   releaseDate: toIsoDate(movie.releaseDate),
   directors: movie.directors,
+  imgUrl: movie.imgUrl,
 });
 
 export const applyCreateMovie = (movie: Movie, dto: CreateMovieDto): Movie => {
@@ -27,6 +28,7 @@ export const applyCreateMovie = (movie: Movie, dto: CreateMovieDto): Movie => {
   movie.genre = dto.genre ?? null;
   movie.releaseDate = dto.releaseDate ? new Date(dto.releaseDate) : null;
   movie.directors = dto.directors ?? null;
+  movie.imgUrl = dto.imgUrl ?? null;
   return movie;
 };
 
@@ -38,5 +40,6 @@ export const applyUpdateMovie = (movie: Movie, dto: UpdateMovieDto): Movie => {
   if (dto.genre !== undefined) movie.genre = dto.genre;
   if (dto.releaseDate !== undefined) movie.releaseDate = dto.releaseDate ? new Date(dto.releaseDate) : null;
   if (dto.directors !== undefined) movie.directors = dto.directors;
+  if (dto.imgUrl !== undefined) movie.imgUrl = dto.imgUrl;
   return movie;
 };

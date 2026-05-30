@@ -31,4 +31,7 @@ export class Movie {
 
   @Column({ type: 'varchar', length: 255, nullable: true })
   directors: string | null;
+
+  @Column({ name: 'img_url', type: 'varchar', length: 255, nullable: true, unique: true })
+  imgUrl: string | null;
 }
