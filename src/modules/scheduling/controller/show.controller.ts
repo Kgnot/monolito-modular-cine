@@ -1,5 +1,24 @@
-import { Controller, Get, Post, Put, Delete, Param, Body, UsePipes, ValidationPipe } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiParam, ApiTags, ApiBody, ApiCreatedResponse } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Param,
+  Body,
+  UsePipes,
+  ValidationPipe,
+  Query,
+} from '@nestjs/common';
+import {
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+  ApiBody,
+  ApiCreatedResponse,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { ShowService } from '../service/show.service';
 import { CreateShowDto, UpdateShowDto } from './dto/create-show.dto';
 
@@ -21,9 +40,21 @@ export class ShowController {
   @Get()
   @ApiOperation({ summary: 'List shows' })
   @ApiParam({ name: 'city', description: 'City code', example: 'bogota' })
+  @ApiQuery({ name: 'date', required: false, description: 'Exact date: 2026-05-30' })
+  @ApiQuery({ name: 'dateFrom', required: false, description: 'Range start: 2026-05-30' })
+  @ApiQuery({ name: 'dateTo', required: false, description: 'Range end: 2026-06-06' })
+  @ApiQuery({ name: 'movieId', required: false })
+  @ApiQuery({ name: 'auditoriumId', required: false })
   @ApiOkResponse({ description: 'Shows list' })
-  async list(@Param('city') city: string) {
-    return this.service.findAll(city);
+  async list(
+    @Param('city') city: string,
+    @Query('date') date?: string,
+    @Query('dateFrom') dateFrom?: string,
+    @Query('dateTo') dateTo?: string,
+    @Query('movieId') movieId?: string,
+    @Query('auditoriumId') auditoriumId?: string,
+  ) {
+    return this.service.findAll(city, { date, dateFrom, dateTo, movieId, auditoriumId });
   }
 
   @Post()

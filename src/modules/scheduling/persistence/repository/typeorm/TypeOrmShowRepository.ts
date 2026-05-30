@@ -7,6 +7,7 @@ import { ShowSeat } from '../../entity/showSeat.entity';
 import { Result } from '@shared/utils/Result';
 import { BaseRepository } from '@modules/scheduling/persistence/repository/base.repository';
 import type { QueryRunner } from 'typeorm';
+import { ShowFilters } from '@modules/scheduling/persistence/repository/typeorm/filters/show.filters';
 
 @Injectable()
 export class TypeOrmShowRepository
@@ -29,10 +30,46 @@ export class TypeOrmShowRepository
         this.queryRunner,
       );
       return this.queryRunner
-        ? repo.createQueryBuilder('s')
-          .setLock('pessimistic_read')
-          .getMany()
+        ? repo.createQueryBuilder('s').setLock('pessimistic_read').getMany()
         : repo.find();
+    });
+  }
+
+  //find by filters:
+  async findByFilters(filters: ShowFilters): Promise<Result<Show[]>> {
+    return this.tryCatch(async () => {
+      const repo = this.geoDataSource.getRepository(Show, this.city, this.queryRunner);
+      const qb = repo.createQueryBuilder('s');
+
+      if (filters.date) {
+        qb.andWhere('DATE(s.start_time) = :date', { date: filters.date });
+      } else if (filters.dateFrom || filters.dateTo) {
+        if (filters.dateFrom) {
+          qb.andWhere('s.start_time >= :dateFrom', { dateFrom: new Date(filters.dateFrom) });
+        }
+        if (filters.dateTo) {
+          // incluir todo el día de dateTo
+          const to = new Date(filters.dateTo);
+          to.setHours(23, 59, 59, 999);
+          qb.andWhere('s.start_time <= :dateTo', { dateTo: to });
+        }
+      } else {
+        // default: esta semana
+        const now = new Date();
+        const weekLater = new Date();
+        weekLater.setDate(now.getDate() + 7);
+        qb.andWhere('s.start_time >= :now', { now });
+        qb.andWhere('s.start_time <= :weekLater', { weekLater });
+      }
+
+      if (filters.movieId) {
+        qb.andWhere('s.movie_id = :movieId', { movieId: filters.movieId });
+      }
+      if (filters.auditoriumId) {
+        qb.andWhere('s.auditorium_id = :auditoriumId', { auditoriumId: filters.auditoriumId });
+      }
+
+      return qb.orderBy('s.start_time', 'ASC').getMany();
     });
   }
 

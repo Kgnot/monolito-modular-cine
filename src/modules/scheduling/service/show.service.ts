@@ -6,14 +6,19 @@ import { ShowResponseDto } from '../controller/dto/show.dto';
 import { CreateShowDto, UpdateShowDto } from '../controller/dto/create-show.dto';
 import { Show } from '../persistence/entity/show.entity';
 import { EnrichShowUseCase } from '@modules/scheduling/service/use-cases/enrich-show.usecase';
-import {
-  AUDITORIUM_RPC_TOKEN,
-  type AuditoriumRpc,
-} from '@modules/scheduling/rpc/auditorio.rpc';
+import { AUDITORIUM_RPC_TOKEN, type AuditoriumRpc } from '@modules/scheduling/rpc/auditorio.rpc';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import type { Cache } from 'cache-manager';
+import { Logger } from '@nestjs/common';
+import { ShowFilters } from '@modules/scheduling/persistence/repository/typeorm/filters/show.filters';
 
 @Injectable()
 export class ShowService {
+  private readonly logger = new Logger(ShowService.name);
+  private readonly CACHE_TTL = 60 * 5; // 5 minutos
+
   constructor(
+    @Inject(CACHE_MANAGER) private readonly cache: Cache,
     @Inject(GEO_REPOSITORY_FACTORY_TOKEN)
     private readonly geoFactory: GeoRepositoryFactory,
     private readonly enrichShowUseCase: EnrichShowUseCase,
@@ -21,15 +26,27 @@ export class ShowService {
     private readonly auditoriumRpc: AuditoriumRpc,
   ) {}
 
-  async findAll(city: string): Promise<Omit<ShowResponseDto, 'seats'>[]> {
+  async findAll(
+    city: string,
+    filters: ShowFilters = {},
+  ): Promise<Omit<ShowResponseDto, 'seats'>[]> {
+    const cacheKey = `shows:${city}:${filters.date ?? ''}:${filters.dateFrom ?? ''}:${filters.dateTo ?? ''}:${filters.movieId ?? ''}:${filters.auditoriumId ?? ''}`;
+
+    const cached = await this.cache.get<Omit<ShowResponseDto, 'seats'>[]>(cacheKey);
+    if (cached) {
+      this.logger.debug(`Cache hit — ${cacheKey}`);
+      return cached;
+    }
+
     const result = await this.geoFactory
       .forCity(city as City)
       .showRepository()
-      .findAll();
+      .findByFilters(filters);
+
     if (result.isError()) return [];
 
     const factory = this.geoFactory.forCity(city as City);
-    return Promise.all(
+    const enriched = await Promise.all(
       result.getValue().map(async (show) => {
         const [movieResult, formatResult, languageResult, auditorium] =
           await Promise.all([
@@ -59,6 +76,9 @@ export class ShowService {
         };
       }),
     );
+
+    await this.cache.set(cacheKey, enriched, this.CACHE_TTL);
+    return enriched;
   }
 
   async findById(id: string, city: string): Promise<ShowResponseDto | null> {
@@ -85,6 +105,9 @@ export class ShowService {
       .showRepository()
       .save(show);
     if (result.isError()) throw result.getError();
+
+    // invalidar cache de la ciudad y fecha del show creado
+    await this.invalidateCacheForCity(city);
     return { id: show.id };
   }
 
@@ -104,6 +127,8 @@ export class ShowService {
 
     const saveResult = await repo.save(show);
     if (saveResult.isError()) throw saveResult.getError();
+
+    await this.invalidateCacheForCity(city);
     return { id: show.id };
   }
 
@@ -115,5 +140,17 @@ export class ShowService {
     }
     const deleteResult = await repo.delete(id);
     if (deleteResult.isError()) throw deleteResult.getError();
+
+    await this.invalidateCacheForCity(city);
+  }
+
+  // cache-manager v5 no soporta invalidación por patrón,
+  // así que guardamos un set de keys por ciudad para poder borrarlas
+  private async invalidateCacheForCity(city: string): Promise<void> {
+    const keysKey = `cache_keys:${city}`;
+    const keys = await this.cache.get<string[]>(keysKey) ?? [];
+    await Promise.all(keys.map((k) => this.cache.del(k)));
+    await this.cache.del(keysKey);
+    this.logger.debug(`Cache invalidado para ciudad: ${city}`);
   }
 }

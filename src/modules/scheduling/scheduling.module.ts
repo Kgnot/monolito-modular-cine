@@ -45,6 +45,7 @@ import {
   SEATS_RPC_TOKEN,
   SeatsRpcImpl,
 } from '@modules/scheduling/rpc/branches.rpc';
+import { CacheModule } from '@nestjs/cache-manager';
 
 @Module({
   imports: [
@@ -57,6 +58,10 @@ import {
       ShowSeatStatus,
     ]),
     BranchesModule,
+    CacheModule.register({
+      ttl:60*5,
+      max:100
+    }),
   ],
   controllers: [
     SchedulingController,
