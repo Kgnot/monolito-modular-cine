@@ -36,13 +36,6 @@ import {
     SubmitMovieFeedbackUseCase,
 } from "./service";
 import { FeedbackUnitOfWorkImpl } from "./unit-of-work";
-import {
-    EXTERNAL_TICKET_PORT,
-    EXTERNAL_CUSTOMER_PORT,
-    EXTERNAL_SHOW_PORT,
-    EXTERNAL_MOVIE_PORT,
-    EXTERNAL_BRANCH_PORT,
-} from "./ports";
 
 @Module({
     imports: [
@@ -94,11 +87,6 @@ import {
         FeedbackService,
         FeedbackPolicyService,
         FeedbackUnitOfWorkImpl,
-        EXTERNAL_TICKET_PORT,
-        EXTERNAL_CUSTOMER_PORT,
-        EXTERNAL_SHOW_PORT,
-        EXTERNAL_MOVIE_PORT,
-        EXTERNAL_BRANCH_PORT,
     ]
 })
 export class FeedbackModule { }
