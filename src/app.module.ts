@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { DatabaseModule } from './database/database.module';
-import { ModulesModule } from './modules/modules.module';
+import { DatabaseModule } from '@database/database.module';
+import { ModulesModule } from '@modules/modules.module';
 import { LoggerModulePino } from '@shared/infrastructure/logging/logger_pino.module';
+import { NewRelicModule } from '@shared/infrastructure/logging/newrelic.module';
 import { HealthTestController } from './health-test.controller';
 import { SagaModuleModule } from './saga/saga-module.module';
 import { CoreModule } from '@shared/infrastructure/core.module';
@@ -21,12 +22,13 @@ const envByMode: Record<string, string[]> = {
       isGlobal: true,
       envFilePath: envByMode[appEnv] ?? ['.env'],
     }),
+    LoggerModulePino,   // primero
+    NewRelicModule,     // segundo
     CoreModule,
     DatabaseModule,
     ModulesModule,
-    LoggerModulePino,
-    SagaModuleModule
+    SagaModuleModule,
   ],
-  controllers: [HealthTestController]
+  controllers: [HealthTestController],
 })
-export class AppModule { }
+export class AppModule {}

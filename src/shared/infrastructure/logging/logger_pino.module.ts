@@ -1,12 +1,20 @@
 import { Module } from "@nestjs/common";
+import { APP_INTERCEPTOR } from "@nestjs/core";
 import { LoggerModule } from 'nestjs-pino';
+import { NewRelicLoggerService } from './newrelic.logger';
+import { LoggingInterceptor } from './logging.interceptor';
+
+const env = process.env.APP_ENV ?? 'local';
+const isLocal = env === 'local';
 
 @Module({
     imports: [
         LoggerModule.forRoot({
             pinoHttp: {
-                level: 'info',
-                transport: process.env.NODE_ENV === 'production' ? {
+                // Changed from 'info' to 'debug' to capture all logs
+                level: isLocal ? 'debug' : 'info',
+                // Fixed: transport should be applied in development, not production
+                transport: isLocal ? {
                     target: 'pino-pretty',
                     options: {
                         colorize: true,
@@ -27,6 +35,14 @@ import { LoggerModule } from 'nestjs-pino';
                 }
             }
         })
-    ]
+    ],
+    providers: [
+        NewRelicLoggerService,
+        {
+            provide: APP_INTERCEPTOR,
+            useClass: LoggingInterceptor,
+        }
+    ],
+    exports: [NewRelicLoggerService],
 })
 export class LoggerModulePino { }
