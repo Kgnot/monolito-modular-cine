@@ -32,7 +32,7 @@ export class Seat {
     }
     // if no type is provided, default to REGULAR
     if (!type) {
-      type = SeatType.create(SeatTypeEnum.REGULAR);
+      type = SeatType.create(SeatTypeEnum.STANDARD);
     }
 
     return Result.ok<Seat>(new Seat(SeatId.create(), column, row, type));

@@ -19,7 +19,7 @@ export class SeatTypeRepositoryImpl extends BaseRepositoryImpl implements SeatTy
             const repo = this.geoDataSource.getRepository(SeatTypeEntity, this.city, this.queryRunner);
             const entity = await repo.findOne({ where: { name } });
             if (!entity) return null as any;
-            return SeatType.rehydratate(entity.name as any);
+            return SeatType.rehydrate(entity.id, entity.name as any, entity.price);
         });
     }
 
@@ -27,7 +27,7 @@ export class SeatTypeRepositoryImpl extends BaseRepositoryImpl implements SeatTy
         return this.tryCatch(async () => {
             const repo = this.geoDataSource.getRepository(SeatTypeEntity, this.city, this.queryRunner);
             const entities = await repo.find();
-            return entities.map(e => SeatType.rehydratate(e.name as any));
+            return entities.map(e => SeatType.rehydrate(e.id, e.name as any, e.price));
         });
     }
 }
