@@ -46,6 +46,32 @@ export class TypeOrmShowSeatRepository
     });
   }
 
+  async findByCustomerId(customerId: string): Promise<Result<ShowSeat[]>> {
+    return this.tryCatch(async () => {
+      const repo = this.geoDataSource.getRepository(
+        ShowSeat,
+        this.city,
+        this.queryRunner,
+      );
+      return repo.find({ where: { customerId } });
+    });
+  }
+
+  async findActiveByCustomerId(customerId: string): Promise<Result<ShowSeat[]>> {
+    return this.tryCatch(async () => {
+      const repo = this.geoDataSource.getRepository(
+        ShowSeat,
+        this.city,
+        this.queryRunner,
+      );
+      const seats = await repo.find({ where: { customerId } });
+      const now = new Date();
+      return seats.filter(
+        (seat) => seat.reservedUntil !== null && seat.reservedUntil > now,
+      );
+    });
+  }
+
   async save(seat: ShowSeat): Promise<Result<void>> {
     return this.tryCatch(async () => {
       const repo = this.geoDataSource.getRepository(
