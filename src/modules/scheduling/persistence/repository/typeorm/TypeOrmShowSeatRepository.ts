@@ -6,6 +6,7 @@ import type { ShowSeatRepository } from '../i/ShowSeatRepository';
 import { Result } from '@shared/utils/Result';
 import { BaseRepository } from '@modules/scheduling/persistence/repository/base.repository';
 import type { QueryRunner } from 'typeorm';
+import { SeatStatus } from '@modules/scheduling/persistence/seat-status.enum';
 
 @Injectable()
 export class TypeOrmShowSeatRepository
@@ -53,9 +54,7 @@ export class TypeOrmShowSeatRepository
         this.city,
         this.queryRunner,
       );
-      return showId
-        ? repo.find({ where: { showId } })
-        : repo.find();
+      return showId ? repo.find({ where: { showId } }) : repo.find();
     });
   }
 
@@ -109,6 +108,39 @@ export class TypeOrmShowSeatRepository
       );
       const result = await repo.delete({ id });
       if ((result.affected ?? 0) === 0) throw new Error('ShowSeat not found');
+    });
+  }
+
+  //
+
+  async holdSeat(params: {
+    showId: string;
+    seatId: string;
+    customerId: string;
+    heldStatusId: number;
+    reservedUntil: Date;
+  }): Promise<Result<{ affected: number }>> {
+    return this.tryCatch(async () => {
+      const repo = this.geoDataSource.getRepository(
+        ShowSeat,
+        this.city,
+        this.queryRunner,
+      );
+
+      const result = await repo
+        .createQueryBuilder()
+        .update(ShowSeat)
+        .set({
+          statusId: params.heldStatusId,
+          customerId: params.customerId,
+          reservedUntil: params.reservedUntil,
+        })
+        .where('show_id = :showId', { showId: params.showId })
+        .andWhere('id = :id', { id: params.seatId })          // id en vez de seatId
+        .andWhere('status_id = :availableId', { availableId: SeatStatus.AVAILABLE })
+        .execute();
+
+      return { affected: result.affected ?? 0 };
     });
   }
 }
