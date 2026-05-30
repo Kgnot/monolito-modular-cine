@@ -40,6 +40,11 @@ import {
   AuditoriumRpcImpl,
 } from '@modules/scheduling/rpc/auditorio.rpc';
 import { BranchesModule } from '@modules/branches/branches.module';
+import { EnrichShowUseCase } from '@modules/scheduling/service/use-cases/enrich-show.usecase';
+import {
+  SEATS_RPC_TOKEN,
+  SeatsRpcImpl,
+} from '@modules/scheduling/rpc/branches.rpc';
 
 @Module({
   imports: [
@@ -51,7 +56,7 @@ import { BranchesModule } from '@modules/branches/branches.module';
       ShowSeat,
       ShowSeatStatus,
     ]),
-    BranchesModule
+    BranchesModule,
   ],
   controllers: [
     SchedulingController,
@@ -88,13 +93,18 @@ import { BranchesModule } from '@modules/branches/branches.module';
     },
     {
       provide: AUDITORIUM_RPC_TOKEN,
-      useClass: AuditoriumRpcImpl
+      useClass: AuditoriumRpcImpl,
+    },
+    {
+      provide: SEATS_RPC_TOKEN,
+      useClass: SeatsRpcImpl,
     },
     // usecases
     ConfirmSeatUseCase,
     HoldSeatUseCase,
     ReleaseSeatUseCase,
     ScheduleShowUseCase,
+    EnrichShowUseCase,
   ],
   exports: [SCHEDULING_API],
 })

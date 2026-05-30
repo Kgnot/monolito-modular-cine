@@ -1,12 +1,20 @@
-//TODO: Hay que arreglar esta cosa
 export class ShowSeatStatusDto {
   id: number;
   code: string;
 }
 
+export class SeatTypeDto {
+  id: number;
+  name: string;
+  price: string;
+}
+
 export class ShowSeatDetailDto {
   id: string;
   seatId: string;
+  row: string | null;
+  number: number | null;
+  seatType: SeatTypeDto | null;
   status: ShowSeatStatusDto;
   reservedUntil: string | null;
   customerId: string | null;
