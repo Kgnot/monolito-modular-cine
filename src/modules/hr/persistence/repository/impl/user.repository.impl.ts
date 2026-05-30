@@ -34,5 +34,10 @@ export class UserRepositoryImpl implements UserRepository {
     const repository = this.geoDataSource.getRepository(User, City.CENTRAL);
     return repository.find({ where: { firstName, lastName } });
   }
+
+  async findByEmail(email: string): Promise<User[]> {
+    const repository = this.geoDataSource.getRepository(User, City.CENTRAL);
+    return repository.find({ where: { email } });
+  }
 }
 

@@ -11,6 +11,9 @@ export class User {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
+  @Column({name:'email', length: 255})
+  email!: string;
+
   @Column({ name: 'first_name', length: 100 })
   firstName!: string;
 

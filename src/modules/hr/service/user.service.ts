@@ -35,11 +35,17 @@ export class UserService {
     return results.map((item) => this.toDto(item));
   }
 
+  async findByEmail(email: string): Promise<UserServiceDto[]> {
+    const results = await this.repository.findByEmail(email);
+    return results.map((item) => this.toDto(item));
+  }
+
   private toEntity(dto: UserServiceDto): User {
     const entity = new User();
     if (dto.id !== undefined) {
       entity.id = dto.id;
     }
+    entity.email = dto.email;
     entity.firstName = dto.firstName;
     entity.lastName = dto.lastName;
     if (dto.birthDate !== undefined) {
@@ -57,6 +63,7 @@ export class UserService {
   private toDto(entity: User): UserServiceDto {
     return {
       id: entity.id,
+      email: entity.email,
       firstName: entity.firstName,
       lastName: entity.lastName,
       birthDate: entity.birthDate,

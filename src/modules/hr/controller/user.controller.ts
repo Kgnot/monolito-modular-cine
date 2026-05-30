@@ -43,23 +43,6 @@ export class UserController {
     return createApiResponse(undefined);
   }
 
-  @ApiOperation({ summary: 'Get a user by id' })
-  @ApiParam({ name: 'id', description: 'User identifier' })
-  @Get(':id')
-  async findById(
-    @Param('id') id: string,
-  ): Promise<ApiResponse<UserResponseDto | null>> {
-    const result = await this.service.findById(id);
-    return createApiResponse(result ? toResponseDto(result) : null);
-  }
-
-  @ApiOperation({ summary: 'List all users' })
-  @Get()
-  async findAll(): Promise<ApiResponse<UserResponseDto[]>> {
-    const results = await this.service.findAll();
-    return createApiResponse(results.map((item) => toResponseDto(item)));
-  }
-
   @ApiOperation({ summary: 'List users by first and last name' })
   @ApiQuery({ name: 'firstName', required: true, description: 'First name' })
   @ApiQuery({ name: 'lastName', required: true, description: 'Last name' })
@@ -70,5 +53,22 @@ export class UserController {
   ): Promise<ApiResponse<UserResponseDto[]>> {
     const results = await this.service.findByName(firstName, lastName);
     return createApiResponse(results.map((item) => toResponseDto(item)));
+  }
+
+  @ApiOperation({ summary: 'List all users' })
+  @Get()
+  async findAll(): Promise<ApiResponse<UserResponseDto[]>> {
+    const results = await this.service.findAll();
+    return createApiResponse(results.map((item) => toResponseDto(item)));
+  }
+
+  @ApiOperation({ summary: 'Get a user by id' })
+  @ApiParam({ name: 'id', description: 'User identifier' })
+  @Get(':id')
+  async findById(
+    @Param('id') id: string,
+  ): Promise<ApiResponse<UserResponseDto | null>> {
+    const result = await this.service.findById(id);
+    return createApiResponse(result ? toResponseDto(result) : null);
   }
 }
