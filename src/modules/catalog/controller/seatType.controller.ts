@@ -31,6 +31,14 @@ export class SeatTypeController {
     return this.catalogApi.getSeatType(id);
   }
 
+  @Get(':id/show')
+  @ApiOperation({ summary: 'Mostrar detalle de tipo de asiento' })
+  @ApiParam({ name: 'id', type: 'string', description: 'ID del tipo de asiento' })
+  @ApiResponse({ status: 200, description: 'Detalle de tipo de asiento', type: SeatTypeResponseDto })
+  async show(@Param('id') id: string): Promise<SeatTypeResponseDto> {
+    return this.catalogApi.getSeatType(id);
+  }
+
   @Put(':id')
   @ApiOperation({ summary: 'Actualizar un tipo de asiento' })
   @ApiParam({ name: 'id', type: 'string', description: 'ID del tipo de asiento' })

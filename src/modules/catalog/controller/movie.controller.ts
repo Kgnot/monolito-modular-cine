@@ -31,6 +31,14 @@ export class MovieController {
     return this.catalogApi.getMovie(id);
   }
 
+  @Get(':id/show')
+  @ApiOperation({ summary: 'Mostrar detalle de película' })
+  @ApiParam({ name: 'id', type: 'string', description: 'ID de la película' })
+  @ApiResponse({ status: 200, description: 'Detalle de película', type: MovieResponseDto })
+  async show(@Param('id') id: string): Promise<MovieResponseDto> {
+    return this.catalogApi.getMovie(id);
+  }
+
   @Put(':id')
   @ApiOperation({ summary: 'Actualizar una película' })
   @ApiParam({ name: 'id', type: 'string', description: 'ID de la película' })

@@ -31,6 +31,14 @@ export class FilmDirectorController {
     return this.catalogApi.getFilmDirector(id);
   }
 
+  @Get(':id/show')
+  @ApiOperation({ summary: 'Mostrar detalle de director' })
+  @ApiParam({ name: 'id', type: 'string', description: 'ID del director' })
+  @ApiResponse({ status: 200, description: 'Detalle de director', type: FilmDirectorResponseDto })
+  async show(@Param('id') id: string): Promise<FilmDirectorResponseDto> {
+    return this.catalogApi.getFilmDirector(id);
+  }
+
   @Put(':id')
   @ApiOperation({ summary: 'Actualizar un director' })
   @ApiParam({ name: 'id', type: 'string', description: 'ID del director' })

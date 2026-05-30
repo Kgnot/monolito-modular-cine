@@ -24,18 +24,22 @@ export class CreateSnackDto {
 
 export class UpdateSnackDto {
   @IsOptional()
+  @IsNotEmpty({ message: 'El nombre no puede estar vacío' })
   @IsString({ message: 'El nombre debe ser texto' })
   name?: string;
 
   @IsOptional()
+  @IsNotEmpty({ message: 'La descripción no puede estar vacía' })
   @IsString({ message: 'La descripción debe ser texto' })
   description?: string;
 
   @IsOptional()
+  @IsNotEmpty({ message: 'El precio base no puede estar vacío' })
   @IsString({ message: 'El precio base debe ser texto' })
   basePrice?: string;
 
   @IsOptional()
+  @IsNotEmpty({ message: 'El ID de la categoría no puede estar vacío' })
   @IsString({ message: 'El ID de la categoría debe ser texto' })
   categoryId?: string;
 

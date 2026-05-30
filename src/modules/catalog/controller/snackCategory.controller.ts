@@ -30,7 +30,13 @@ export class SnackCategoryController {
   async getById(@Param('id') id: string): Promise<SnackCategoryResponseDto> {
     return this.catalogApi.getSnackCategory(id);
   }
-
+  @Get(':id/show')
+  @ApiOperation({ summary: 'Mostrar detalle de categoría de snack' })
+  @ApiParam({ name: 'id', type: 'string', description: 'ID de la categoría' })
+  @ApiResponse({ status: 200, description: 'Detalle de categoría', type: SnackCategoryResponseDto })
+  async show(@Param('id') id: string): Promise<SnackCategoryResponseDto> {
+    return this.catalogApi.getSnackCategory(id);
+  }
   @Put(':id')
   @ApiOperation({ summary: 'Actualizar una categoría de snacks' })
   @ApiParam({ name: 'id', type: 'string', description: 'ID de la categoría' })

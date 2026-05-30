@@ -36,10 +36,12 @@ export class CreateMovieDto {
 
 export class UpdateMovieDto {
   @IsOptional()
+  @IsNotEmpty({ message: 'El título no puede estar vacío' })
   @IsString({ message: 'El título debe ser texto' })
   title?: string;
 
   @IsOptional()
+  @IsNotEmpty({ message: 'La sinopsis no puede estar vacía' })
   @IsString({ message: 'La sinopsis debe ser texto' })
   synopsis?: string;
 
@@ -48,6 +50,7 @@ export class UpdateMovieDto {
   durationMin?: number;
 
   @IsOptional()
+  @IsNotEmpty({ message: 'La calificación no puede estar vacía' })
   @IsString({ message: 'La calificación debe ser texto' })
   rating?: string;
 
@@ -56,6 +59,7 @@ export class UpdateMovieDto {
   releaseDate?: Date;
 
   @IsOptional()
+  @IsNotEmpty({ message: 'El ID del género no puede estar vacío' })
   @IsString({ message: 'El ID del género debe ser texto' })
   genreId?: string;
 

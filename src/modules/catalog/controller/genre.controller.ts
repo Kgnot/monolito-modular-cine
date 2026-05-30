@@ -33,6 +33,14 @@ export class GenreController {
     return this.catalogApi.getGenre(id);
   }
 
+  @Get(':id/show')
+  @ApiOperation({ summary: 'Mostrar detalle de género' })
+  @ApiParam({ name: 'id', type: 'string', description: 'ID del género' })
+  @ApiResponse({ status: 200, description: 'Detalle de género', type: GenreResponseDto })
+  async show(@Param('id') id: string): Promise<GenreResponseDto> {
+    return this.catalogApi.getGenre(id);
+  }
+
   @Put(':id')
   @ApiOperation({ summary: 'Actualizar un género' })
   @ApiParam({ name: 'id', type: 'string', description: 'ID del género' })

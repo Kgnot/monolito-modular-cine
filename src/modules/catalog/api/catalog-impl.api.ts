@@ -7,7 +7,7 @@ import { MovieResponseDto } from './dto/responses/movie.response';
 import { SnackCategoryResponseDto } from './dto/responses/snackCategory.response';
 import { SnackResponseDto } from './dto/responses/snack.response';
 import { SeatTypeResponseDto } from './dto/responses/seatType.response';
-import { GenreService, FilmDirectorService, MovieService, CreateMovieUseCase, UpdateMovieUseCase, CreateSnackUseCase, UpdateSnackUseCase } from '../service';
+import { GenreService, FilmDirectorService, MovieService, CreateMovieUseCase, UpdateMovieUseCase, CreateSnackUseCase, UpdateSnackUseCase, SnackService, SeatTypeService, SnackCategoryService } from '../service';
 
 @Injectable()
 export class CatalogApiImpl implements CatalogApi {
@@ -19,9 +19,9 @@ export class CatalogApiImpl implements CatalogApi {
     private readonly updateMovieUseCase: UpdateMovieUseCase,
     private readonly createSnackUseCase: CreateSnackUseCase,
     private readonly updateSnackUseCase: UpdateSnackUseCase,
-    private readonly catalogApiSnack: import('../service').SnackService,
-    private readonly catalogApiSeat: import('../service').SeatTypeService,
-    private readonly catalogApiSnackCategory: import('../service').SnackCategoryService,
+    private readonly snackService: SnackService,
+    private readonly seatTypeService: SeatTypeService,
+    private readonly snackCategoryService: SnackCategoryService,
   ) {}
 
   createGenre(dto: CreateGenreDto): Promise<GenreResponseDto> {
@@ -93,23 +93,23 @@ export class CatalogApiImpl implements CatalogApi {
   }
 
   createSnackCategory(dto: CreateSnackCategoryDto): Promise<SnackCategoryResponseDto> {
-    return this.catalogApiSnackCategory.createCategory(dto);
+    return this.snackCategoryService.createCategory(dto);
   }
 
   listSnackCategories(): Promise<SnackCategoryResponseDto[]> {
-    return this.catalogApiSnackCategory.listCategories();
+    return this.snackCategoryService.listCategories();
   }
 
   getSnackCategory(id: string): Promise<SnackCategoryResponseDto> {
-    return this.catalogApiSnackCategory.getCategory(id);
+    return this.snackCategoryService.getCategory(id);
   }
 
   updateSnackCategory(id: string, dto: CreateSnackCategoryDto): Promise<SnackCategoryResponseDto> {
-    return this.catalogApiSnackCategory.updateCategory(id, dto);
+    return this.snackCategoryService.updateCategory(id, dto);
   }
 
   deleteSnackCategory(id: string): Promise<void> {
-    return this.catalogApiSnackCategory.deleteCategory(id);
+    return this.snackCategoryService.deleteCategory(id);
   }
 
   createSnack(dto: CreateSnackDto): Promise<SnackResponseDto> {
@@ -117,11 +117,11 @@ export class CatalogApiImpl implements CatalogApi {
   }
 
   listSnacks(): Promise<SnackResponseDto[]> {
-    return this.catalogApiSnack.listSnacks();
+    return this.snackService.listSnacks();
   }
 
   getSnack(id: string): Promise<SnackResponseDto> {
-    return this.catalogApiSnack.getSnack(id);
+    return this.snackService.getSnack(id);
   }
 
   updateSnack(id: string, dto: UpdateSnackDto): Promise<SnackResponseDto> {
@@ -129,30 +129,30 @@ export class CatalogApiImpl implements CatalogApi {
   }
 
   deleteSnack(id: string): Promise<void> {
-    return this.catalogApiSnack.deleteSnack(id);
+    return this.snackService.deleteSnack(id);
   }
 
   getSnacksByCategory(categoryId: string): Promise<SnackResponseDto[]> {
-    return this.catalogApiSnack.getSnacksByCategory(categoryId);
+    return this.snackService.getSnacksByCategory(categoryId);
   }
 
   createSeatType(dto: CreateSeatTypeDto): Promise<SeatTypeResponseDto> {
-    return this.catalogApiSeat.createSeatType(dto);
+    return this.seatTypeService.createSeatType(dto);
   }
 
   listSeatTypes(): Promise<SeatTypeResponseDto[]> {
-    return this.catalogApiSeat.listSeatTypes();
+    return this.seatTypeService.listSeatTypes();
   }
 
   getSeatType(id: string): Promise<SeatTypeResponseDto> {
-    return this.catalogApiSeat.getSeatType(id);
+    return this.seatTypeService.getSeatType(id);
   }
 
   updateSeatType(id: string, dto: CreateSeatTypeDto): Promise<SeatTypeResponseDto> {
-    return this.catalogApiSeat.updateSeatType(id, dto);
+    return this.seatTypeService.updateSeatType(id, dto);
   }
 
   deleteSeatType(id: string): Promise<void> {
-    return this.catalogApiSeat.deleteSeatType(id);
+    return this.seatTypeService.deleteSeatType(id);
   }
 }

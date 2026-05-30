@@ -31,6 +31,14 @@ export class SnackController {
     return this.catalogApi.getSnack(id);
   }
 
+  @Get(':id/show')
+  @ApiOperation({ summary: 'Mostrar detalle de snack' })
+  @ApiParam({ name: 'id', type: 'string', description: 'ID del snack' })
+  @ApiResponse({ status: 200, description: 'Detalle de snack', type: SnackResponseDto })
+  async show(@Param('id') id: string): Promise<SnackResponseDto> {
+    return this.catalogApi.getSnack(id);
+  }
+
   @Put(':id')
   @ApiOperation({ summary: 'Actualizar un snack' })
   @ApiParam({ name: 'id', type: 'string', description: 'ID del snack' })
