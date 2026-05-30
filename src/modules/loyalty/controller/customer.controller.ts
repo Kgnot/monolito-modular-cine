@@ -1,0 +1,44 @@
+import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { CustomerService } from '../service/customer.service';
+import { CreateCustomerRequest } from './dto/customer.request';
+import { CustomerResponse } from './dto/customer.response';
+import { CustomerControllerMapper } from './mapper/customer.mapper';
+
+@ApiTags('Loyalty - Customers')
+@Controller('loyalty/customers')
+export class CustomerController {
+  constructor(private readonly customerService: CustomerService) {}
+
+  @Post()
+  @ApiOperation({ summary: 'Register a new loyalty customer' })
+  @ApiCreatedResponse({ type: CustomerResponse })
+  async create(@Body() body: CreateCustomerRequest): Promise<CustomerResponse> {
+    const dto = await this.customerService.create({ userId: body.userId });
+    return CustomerControllerMapper.toResponse(dto);
+  }
+
+  @Get()
+  @ApiOperation({ summary: 'List all customers' })
+  @ApiOkResponse({ type: CustomerResponse, isArray: true })
+  async findAll(): Promise<CustomerResponse[]> {
+    const dtos = await this.customerService.findAll();
+    return dtos.map(CustomerControllerMapper.toResponse);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get customer by ID' })
+  @ApiOkResponse({ type: CustomerResponse })
+  async findById(@Param('id') id: string): Promise<CustomerResponse> {
+    const dto = await this.customerService.findById(id);
+    return CustomerControllerMapper.toResponse(dto);
+  }
+
+  @Patch(':id/deactivate')
+  @ApiOperation({ summary: 'Deactivate a customer' })
+  @ApiOkResponse({ type: CustomerResponse })
+  async deactivate(@Param('id') id: string): Promise<CustomerResponse> {
+    const dto = await this.customerService.deactivate(id);
+    return CustomerControllerMapper.toResponse(dto);
+  }
+}
