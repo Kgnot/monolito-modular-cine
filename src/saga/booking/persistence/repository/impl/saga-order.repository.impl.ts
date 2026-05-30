@@ -40,24 +40,18 @@ export class SagaOrderRepositoryImpl implements SagaOrderRepository {
     return await this.repo(SagaOrderEntity).findOne({ where: { saleId } }) ?? null;
   }
 
-  async findActiveByCustomerId(
-    customerId: string,
-  ): Promise<SagaOrderEntity | null> {
+  async findActiveByCustomerId(customerId: string): Promise<SagaOrderEntity[]> {
     try {
-      return (
-        (await this.repo(SagaOrderEntity).findOne({
-          where: {
-            customerId,
-            state: 'SEAT_RESERVED' satisfies SagaOrderState,
-          },
-        })) ?? null
-      );
+      return await this.repo(SagaOrderEntity).find({
+        where: {
+          customerId,
+          state: 'SEAT_RESERVED' satisfies SagaOrderState,
+        },
+        order: { createdAt: 'DESC' },
+      });
     } catch (error) {
-      this.logger.error(
-        '[SagaOrderRepository] findActiveByCustomerId failed',
-        error,
-      );
-      return null;
+      this.logger.error('[SagaOrderRepository] findActiveByCustomerId failed', error);
+      return [];
     }
   }
 
