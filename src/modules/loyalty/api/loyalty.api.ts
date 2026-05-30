@@ -1,27 +1,27 @@
-import { CreateRewardRequest } from './dto/createReward.request';
-import { EarnPointsRequest } from './dto/earnPoints.request';
-import { RedeemRewardRequest } from './dto/redeemReward.request';
-import {
-  CancelRedemptionResponseDto,
-  CustomerResponseDto,
-  EarnPointsResponseDto,
-  PointsBalanceResponseDto,
-  RedeemRewardResponseDto,
-  RewardResponseDto,
-} from './dto/responses.dto';
-
-export const LOYALTY_API = 'LOYALTY_API';
-export const LOYALTY_API_TOKEN = LOYALTY_API;
+import { CustomerDto, CreateCustomerDto } from '../service/dto/customer.dto';
+import { RedeemablePointDto, AddPointsDto } from '../service/dto/redeemablePoint.dto';
+import { RewardDto, CreateRewardDto, UpdateRewardDto } from '../service/dto/reward.dto';
+import { RedemptionDto, RedeemRewardDto } from '../service/dto/redemption.dto';
 
 export interface LoyaltyApi {
-  earnPoints(dto: EarnPointsRequest): Promise<EarnPointsResponseDto>;
-  getCustomerPointsBalance(customerId: string): Promise<PointsBalanceResponseDto>;
-  redeemReward(dto: RedeemRewardRequest): Promise<RedeemRewardResponseDto>;
-  cancelRedemption(redemptionId: string): Promise<CancelRedemptionResponseDto>;
-  createReward(dto: CreateRewardRequest): Promise<RewardResponseDto>;
-  getRewardByCode(code: string): Promise<RewardResponseDto | null>;
-  getCustomerById(customerId: string): Promise<CustomerResponseDto | null>;
+  // Customers
+  createCustomer(dto: CreateCustomerDto): Promise<CustomerDto>;
+  findCustomerById(id: string): Promise<CustomerDto>;
+  findCustomerByUserId(userId: string): Promise<CustomerDto>;
+
+  // Points
+  addPoints(dto: AddPointsDto): Promise<RedeemablePointDto>;
+  findAvailablePoints(customerId: string): Promise<RedeemablePointDto[]>;
+
+  // Rewards
+  findActiveRewards(): Promise<RewardDto[]>;
+  findRewardById(id: number): Promise<RewardDto>;
+  createReward(dto: CreateRewardDto): Promise<RewardDto>;
+  updateReward(id: number, dto: UpdateRewardDto): Promise<RewardDto>;
+
+  // Redemptions
+  redeemReward(dto: RedeemRewardDto): Promise<RedemptionDto>;
+  findRedemptionsByCustomer(customerId: string): Promise<RedemptionDto[]>;
 }
 
-
-
+export const LOYALTY_API_TOKEN = Symbol('LoyaltyApi');

@@ -1,6 +1,5 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { Redemption } from './redemption.entity';
-import { RedeemablePoint } from './redeemablePoint.entity';
 
 @Entity('redemption_detail')
 @Index('idx_redemption_detail_redemption_id', ['redemptionId'])

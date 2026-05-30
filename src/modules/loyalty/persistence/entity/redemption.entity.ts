@@ -1,6 +1,5 @@
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { Customer } from './customer.entity';
-import { Reward } from './reward.entity';
 import { RedemptionDetail } from './redemptionDetail.entity';
 
 @Entity('redemption')

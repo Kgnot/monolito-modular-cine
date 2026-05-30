@@ -1,85 +1,74 @@
-import { Inject, Module, OnModuleInit } from '@nestjs/common';
+import { Module } from '@nestjs/common';
+import { Customer } from '@modules/loyalty/persistence/entity';
+import { RedeemablePoint } from '@modules/loyalty/persistence/entity';
+import { Reward } from './persistence/entity/reward.entity';
+import { Redemption } from '@modules/loyalty/persistence/entity';
+import { RedemptionDetail } from '@modules/loyalty/persistence/entity';
+import { CUSTOMER_REPOSITORY_TOKEN } from './persistence/repository/interfaces/customer.repository';
+import { REDEEMABLE_POINT_REPOSITORY_TOKEN } from './persistence/repository/interfaces/redeemablePoint.repository';
+import { REWARD_REPOSITORY_TOKEN } from './persistence/repository/interfaces/reward.repository';
+import { REDEMPTION_REPOSITORY_TOKEN } from './persistence/repository/interfaces/redemption.repository';
+import { CustomerRepositoryImpl } from './persistence/repository/impl/customer.repository.impl';
+import { RedeemablePointRepositoryImpl } from './persistence/repository/impl/redeemablePoint.repository.impl';
+import { RewardRepositoryImpl } from './persistence/repository/impl/reward.repository.impl';
+import { RedemptionRepositoryImpl } from './persistence/repository/impl/redemption.repository.impl';
+import { LoyaltyUnitOfWork, LOYALTY_UNIT_OF_WORK } from './utils/unit-of-work';
+import { CustomerService } from './service/customer.service';
+import { RedeemablePointService } from './service/redeemablePoint.service';
+import { RewardService } from './service/reward.service';
+import { RedemptionService } from './service/redemption.service';
+import { CustomerController } from './controller/customer.controller';
+import { RedeemablePointController } from './controller/redeemablePoint.controller';
+import { RewardController } from './controller/reward.controller';
+import { RedemptionController } from './controller/redemption.controller';
+import { LOYALTY_API_TOKEN } from './api/loyalty.api';
+import { LoyaltyApiImpl } from './api/impl/loyalty.api.impl';
+import { RedeemRewardUseCase } from '@modules/loyalty/service/usecase/redeemReward.usecase';
 import { DatabaseModule } from '@database/database.module';
-import { Customer, RedeemablePoint, Redemption, RedemptionDetail, Reward } from '@modules/loyalty/persistence/entity';
-import { TypeOrmCustomerRepository, TypeOrmRedeemablePointRepository, TypeOrmRedemptionDetailRepository, TypeOrmRedemptionRepository, TypeOrmRewardRepository } from '@modules/loyalty/persistence/repository/impl';
-import { CUSTOMER_REPOSITORY, LOYALTY_REPOSITORY_FACTORY, REDEEMABLE_POINT_REPOSITORY, REDEMPTION_DETAIL_REPOSITORY, REDEMPTION_REPOSITORY, REWARD_REPOSITORY } from '@modules/loyalty/persistence/repository/interface';
-import { LoyaltyRepositoryFactoryImpl } from '@modules/loyalty/persistence/repository/factory';
-import { LoyaltyApiImpl, LOYALTY_API_TOKEN } from '@modules/loyalty/api';
-import { LoyaltyController } from '@modules/loyalty/controller/loyalty.controller';
-import { LoyaltyDebugController } from '@modules/loyalty/controller/loyalty-debug.controller';
-import { CustomerController } from '@modules/loyalty/controller/customer.controller';
-import { PointsController } from '@modules/loyalty/controller/points.controller';
-import { RewardController } from '@modules/loyalty/controller/reward.controller';
-import { RedemptionController } from '@modules/loyalty/controller/redemption.controller';
-import { LoyaltyExceptionFilter } from '@modules/loyalty/domain/filters/loyalty.exception.filter';
-import { PointsEarnedSubscriber, RewardRedeemedSubscriber } from '@modules/loyalty/domain/subscribers';
-import { LoyaltyService, CancelRedemptionUseCase, EarnPointsUseCase, GetCustomerPointsBalanceUseCase, RedeemRewardUseCase } from '@modules/loyalty/service';
-import { LoyaltyUnitOfWorkImpl } from '@modules/loyalty/unit-of-work/loyalty.unit-of-work';
-import { SharedKernelModule } from '@shared/infrastructure/shared-kernel.module';
 
 @Module({
-    imports: [DatabaseModule.forFeature([Customer, RedeemablePoint, Reward, Redemption, RedemptionDetail]), SharedKernelModule.register('inmemory')],
-    controllers: [LoyaltyController, LoyaltyDebugController, CustomerController, PointsController, RewardController, RedemptionController],
-    providers: [
-        TypeOrmCustomerRepository,
-        TypeOrmRedeemablePointRepository,
-        TypeOrmRewardRepository,
-        TypeOrmRedemptionRepository,
-        TypeOrmRedemptionDetailRepository,
-        {
-            provide: LOYALTY_REPOSITORY_FACTORY,
-            useClass: LoyaltyRepositoryFactoryImpl,
-        },
-        {
-            provide: CUSTOMER_REPOSITORY,
-            useClass: TypeOrmCustomerRepository,
-        },
-        {
-            provide: REDEEMABLE_POINT_REPOSITORY,
-            useClass: TypeOrmRedeemablePointRepository,
-        },
-        {
-            provide: REWARD_REPOSITORY,
-            useClass: TypeOrmRewardRepository,
-        },
-        {
-            provide: REDEMPTION_REPOSITORY,
-            useClass: TypeOrmRedemptionRepository,
-        },
-        {
-            provide: REDEMPTION_DETAIL_REPOSITORY,
-            useClass: TypeOrmRedemptionDetailRepository,
-        },
-        LoyaltyService,
-        LoyaltyExceptionFilter,
-        EarnPointsUseCase,
-        GetCustomerPointsBalanceUseCase,
-        RedeemRewardUseCase,
-        CancelRedemptionUseCase,
-        LoyaltyUnitOfWorkImpl,
-        { provide: 'LoyaltyUnitOfWork', useClass: LoyaltyUnitOfWorkImpl },
-        PointsEarnedSubscriber,
-        RewardRedeemedSubscriber,
-        {
-            provide: LOYALTY_API_TOKEN,
-            useClass: LoyaltyApiImpl,
-        },
-    ],
-    exports: [
-        LoyaltyService,
-        LOYALTY_REPOSITORY_FACTORY,
-    ],
-})
-export class LoyaltyModule implements OnModuleInit {
-    constructor(
-        @Inject('EVENT_BUS') private readonly eventBus: any,
-        private readonly pointsEarnedSubscriber: PointsEarnedSubscriber,
-        private readonly rewardRedeemedSubscriber: RewardRedeemedSubscriber,
-    ) {}
+  imports: [
+    DatabaseModule.forFeature([
+      Customer,
+      RedeemablePoint,
+      Reward,
+      Redemption,
+      RedemptionDetail,
+    ]),
+  ],
+  controllers: [
+    CustomerController,
+    RedeemablePointController,
+    RewardController,
+    RedemptionController,
+  ],
+  providers: [
+    // Repositories
+    { provide: CUSTOMER_REPOSITORY_TOKEN, useClass: CustomerRepositoryImpl },
+    {
+      provide: REDEEMABLE_POINT_REPOSITORY_TOKEN,
+      useClass: RedeemablePointRepositoryImpl,
+    },
+    { provide: REWARD_REPOSITORY_TOKEN, useClass: RewardRepositoryImpl },
+    {
+      provide: REDEMPTION_REPOSITORY_TOKEN,
+      useClass: RedemptionRepositoryImpl,
+    },
 
-    async onModuleInit(): Promise<void> {
-        // Subscribe to domain events
-        await this.eventBus.subscribe(this.pointsEarnedSubscriber, 'loyalty.points.earned');
-        await this.eventBus.subscribe(this.rewardRedeemedSubscriber, 'loyalty.reward.redeemed');
-    }
-}
+    // Unit of work
+    { provide: LOYALTY_UNIT_OF_WORK, useClass: LoyaltyUnitOfWork },
+
+    // Services
+    CustomerService,
+    RedeemablePointService,
+    RewardService,
+    RedemptionService,
+    //use case:
+    RedeemRewardUseCase,
+
+    // API
+    { provide: LOYALTY_API_TOKEN, useClass: LoyaltyApiImpl },
+  ],
+  exports: [LOYALTY_API_TOKEN],
+})
+export class LoyaltyModule {}

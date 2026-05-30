@@ -1,30 +1,63 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
-import { createApiResponse, createApiError } from '@shared/infrastructure/http/api.helper';
-import { CreateRewardRequest } from '../api/dto/createReward.request';
-import { LoyaltyService } from '@modules/loyalty/service';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { RewardService } from '../service/reward.service';
+import { CreateRewardRequest, UpdateRewardRequest } from './dto/reward.request';
+import { RewardResponse } from './dto/reward.response';
+import { RewardControllerMapper } from './mapper/reward.mapper';
 
-@Controller('rewards')
+@ApiTags('Loyalty - Rewards')
+@Controller('loyalty/rewards')
 export class RewardController {
-  constructor(private readonly loyaltyService: LoyaltyService) {}
-
-  @Get(':code')
-  async getByCode(@Param('code') code: string) {
-    try {
-      const reward = await this.loyaltyService.getRewardByCode(code);
-      if (!reward) return createApiError('REWARD_NOT_FOUND', `Reward ${code} not found`, 404);
-      return createApiResponse(reward);
-    } catch (err: any) {
-      return createApiError('GET_REWARD_ERROR', err.message || 'Internal error', 500);
-    }
-  }
+  constructor(private readonly rewardService: RewardService) {}
 
   @Post()
-  async create(@Body() body: CreateRewardRequest) {
-    try {
-      const reward = await this.loyaltyService.createReward(body);
-      return createApiResponse(reward);
-    } catch (err: any) {
-      return createApiError('CREATE_REWARD_ERROR', err.message || 'Internal error', 500);
-    }
+  @ApiOperation({ summary: 'Create a new reward' })
+  @ApiCreatedResponse({ type: RewardResponse })
+  async create(@Body() body: CreateRewardRequest): Promise<RewardResponse> {
+    const dto = await this.rewardService.create(body);
+    return RewardControllerMapper.toResponse(dto);
+  }
+
+  @Get()
+  @ApiOperation({ summary: 'List all rewards' })
+  @ApiOkResponse({ type: RewardResponse, isArray: true })
+  async findAll(): Promise<RewardResponse[]> {
+    const dtos = await this.rewardService.findAll();
+    return dtos.map(RewardControllerMapper.toResponse);
+  }
+
+  @Get('active')
+  @ApiOperation({ summary: 'List all active rewards' })
+  @ApiOkResponse({ type: RewardResponse, isArray: true })
+  async findAllActive(): Promise<RewardResponse[]> {
+    const dtos = await this.rewardService.findAllActive();
+    return dtos.map(RewardControllerMapper.toResponse);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get reward by ID' })
+  @ApiOkResponse({ type: RewardResponse })
+  async findById(@Param('id', ParseIntPipe) id: number): Promise<RewardResponse> {
+    const dto = await this.rewardService.findById(id);
+    return RewardControllerMapper.toResponse(dto);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Update a reward' })
+  @ApiOkResponse({ type: RewardResponse })
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdateRewardRequest,
+  ): Promise<RewardResponse> {
+    const dto = await this.rewardService.update(id, body);
+    return RewardControllerMapper.toResponse(dto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete a reward' })
+  @ApiNoContentResponse()
+  async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    await this.rewardService.delete(id);
   }
 }
