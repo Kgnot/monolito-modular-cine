@@ -37,7 +37,8 @@ import {
     SeatTypeController,
 } from './controller';
 import { GenreService, FilmDirectorService, MovieService, SnackCategoryService, SnackService, SeatTypeService, CreateMovieUseCase, UpdateMovieUseCase, CreateSnackUseCase, UpdateSnackUseCase } from './service';
-import { CatalogControllerMap, CATALOG_API, CatalogApiImpl } from './api';
+import { CATALOG_API, CatalogApiImpl } from './api';
+import { CatalogControllerMap } from './mappers';
 import { DatabaseModule } from '../../database/database.module';
 import { CatalogUnitOfWork } from './persistence/catalog-unit-of-work';
 import { CATALOG_UNIT_OF_WORK } from './persistence/unit-of-work.interface';
