@@ -1,10 +1,11 @@
-import { Controller, Post, Get, Put, Delete, Body, Param, Inject, HttpCode } from '@nestjs/common';
+import { Controller, Post, Get, Put, Delete, Body, Param, Inject, HttpCode, UsePipes, ValidationPipe } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { CreateGenreDto, GenreResponseDto, CATALOG_API } from '../api';
 import type { CatalogApi } from '../api';
 
 @ApiTags('Géneros')
 @Controller('catalog/genres')
+@UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
 export class GenreController {
   constructor(@Inject(CATALOG_API) private readonly catalogApi: CatalogApi) {}
 
