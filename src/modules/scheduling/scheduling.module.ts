@@ -21,6 +21,7 @@ import { SchedulingApiImpl } from '@modules/scheduling/api/impl/scheduling.api.i
 import { SchedulingController } from './controller/scheduling.controller';
 import { ShowController } from './controller/show.controller';
 import { ShowSeatController } from './controller/showSeat.controller';
+import { SeatReservationController } from './controller/seatReservation.controller';
 import { MovieController } from './controller/movie.controller';
 import { FormatController } from './controller/format.controller';
 import { LanguageController } from './controller/language.controller';
@@ -28,12 +29,12 @@ import { ShowSeatStatusController } from './controller/showSeatStatus.controller
 import { MovieService } from './service/movie.service';
 import { ShowService } from './service/show.service';
 import { ShowSeatService } from './service/showSeat.service';
+import { SeatReservationService } from './service/seatReservation.service';
 import { FormatService } from './service/format.service';
 import { LanguageService } from './service/language.service';
 import { ShowSeatStatusService } from './service/showSeatStatus.service';
 import { GeoRepositoryFactoryImpl } from './persistence/factory/GeoRepository.factory.impl';
 import {
-  SCHEDULING_UNIT_OF_WORK,
   TypeOrmUnitOfWork,
 } from '@modules/scheduling/utils/unit-of-work';
 import {
@@ -69,6 +70,7 @@ import { CacheModule } from '@nestjs/cache-manager';
     SchedulingController,
     ShowController,
     ShowSeatController,
+    SeatReservationController,
     MovieController,
     FormatController,
     LanguageController,
@@ -86,6 +88,7 @@ import { CacheModule } from '@nestjs/cache-manager';
     MovieService,
     ShowService,
     ShowSeatService,
+    SeatReservationService,
     FormatService,
     LanguageService,
     ShowSeatStatusService,
