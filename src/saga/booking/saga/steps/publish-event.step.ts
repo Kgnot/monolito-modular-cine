@@ -19,6 +19,20 @@ export class PublishEventStep extends SagaStep {
   async execute(ctx: BookingContext): Promise<Result<BookingContext>> {
     try {
       const total = computeTotalFromContext(ctx);
+      const tickets = (ctx.seats ?? []).map((seat) => ({
+        seatId: seat.seatId,
+        price: seat.price,
+      }));
+
+      const snacks = (ctx.snacks ?? []).map((snack) => ({
+        snackOrderId: snack.snackOrderId,
+        snackId: snack.snackId,
+        snackName: snack.snackName,
+        quantity: snack.quantity,
+        unitPrice: snack.unitPrice,
+        totalPrice: snack.totalPrice,
+      }));
+
       await this.eventBus.publish([
         {
           eventId: ctx.sagaId!,
@@ -36,7 +50,19 @@ export class PublishEventStep extends SagaStep {
             movieTitle: ctx.show?.title ?? '',
             branchName: ctx.show?.multiplex.name ?? '',
             startAt: ctx.show?.date ?? '',
-            total: total
+            show: ctx.show
+              ? {
+                  showId: ctx.show.showId,
+                  title: ctx.show.title,
+                  multiplexName: ctx.show.multiplex.name,
+                  startAt: ctx.show.date,
+                }
+              : undefined,
+            tickets,
+            snacks,
+            totalTickets: tickets.length,
+            totalSnacks: snacks.length,
+            total,
           },
         },
       ]);

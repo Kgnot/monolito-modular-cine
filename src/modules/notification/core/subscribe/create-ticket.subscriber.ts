@@ -15,7 +15,7 @@ export class CreateTicketSubscriber implements Subscriber, OnModuleInit {
   }
 
   async onModuleInit(): Promise<void> {
-    await this.eventBus.subscribe(this, 'ticket.purchased');
+    await this.eventBus.subscribe(this, 'ticket.purchased'); // este sale del saga
     await this.eventBus.subscribe(this, 'evento.crear.ticket');
     await this.eventBus.subscribe(this, 'invoice.generated');
     await this.eventBus.subscribe(this, 'evento.crear.factura');
