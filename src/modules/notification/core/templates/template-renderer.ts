@@ -11,8 +11,10 @@ import { ticketPurchasedSmsTemplate } from '@modules/notification/core/templates
 import { invoiceGeneratedSmsTemplate } from '@modules/notification/core/templates/invoice-generated.sms.template';
 import { pointsEarnedSmsTemplate } from '@modules/notification/core/templates/points-earned.sms.template';
 import QRCode from 'qrcode';
+import { Logger } from '@nestjs/common';
 
 export class NotificationTemplateRenderer {
+  private logger = new Logger('NotificationTemplateRenderer');
   constructor(private readonly channel: NotificationChannel = 'email') {}
 
   private readonly patterns: Array<{
@@ -46,24 +48,35 @@ export class NotificationTemplateRenderer {
     const match = this.patterns.find((p) => p.pattern.test(event.eventType));
     if (!match) {
       return Promise.reject(
-        new Error(`No template found for event type: ${event.constructor.name}`),
+        new Error(
+          `No template found for event type: ${event.constructor.name}`,
+        ),
       );
     }
 
     const payload = NotificationPayloadFactory.fromEvent(event);
 
     // If ticket purchased and sending email, generate QR images per ticket
-    if (this.channel === 'email' && /^ticket\.purchased$|^evento\.crear\.ticket$/.test(event.eventType)) {
+    if (
+      this.channel === 'email' &&
+      /^ticket\.purchased$|^evento\.crear\.ticket$/.test(event.eventType)
+    ) {
       try {
-        const tickets = (payload as any).data?.tickets as Array<any> | undefined;
+        const tickets = (payload as any).data?.tickets as
+          | Array<any>
+          | undefined;
         const saleId = (payload as any).data?.saleId as string | undefined;
         if (Array.isArray(tickets) && tickets.length > 0) {
           await Promise.all(
             tickets.map(async (t) => {
               const value = t.ticketId ?? `${saleId ?? ''}:${t.seatId ?? ''}`;
+              this.logger.log(`Generando QR para ticket ${t.ticketId} con valor: ${value}`);
               // generate data URL PNG
               try {
-                t.qrDataUrl = await QRCode.toDataURL(String(value), { type: 'image/png', width: 300 });
+                t.qrDataUrl = await QRCode.toDataURL(String(value), {
+                  type: 'image/png',
+                  width: 300,
+                });
               } catch (err) {
                 // fallback: leave undefined
                 t.qrDataUrl = undefined;
@@ -73,6 +86,7 @@ export class NotificationTemplateRenderer {
         }
       } catch (err) {
         // ignore QR generation errors and continue rendering without QR
+        this.logger.error('No se genero el QR' + err);
       }
     }
 
