@@ -97,9 +97,9 @@ export class SagaBookingController {
     });
   }
 
-  @Get('customer/:customerId')
+  @Get('complete/customer/:customerId')
   @ApiOperation({
-    summary: 'Find active booking saga by customer',
+    summary: 'Find Complete booking saga by customer',
   })
   @ApiParam({
     name: 'customerId',
@@ -112,7 +112,7 @@ export class SagaBookingController {
     description: 'City context',
   })
   @ApiOkResponse({
-    description: 'Active booking saga retrieved',
+    description: 'Complete booking saga retrieved',
   })
   async findCompletedByCustomerId(
     @Param('customerId') customerId: string,
