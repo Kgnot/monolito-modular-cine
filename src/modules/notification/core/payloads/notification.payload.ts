@@ -16,7 +16,6 @@ export interface NotificationContext {
 }
 
 export interface TicketPurchasedSeatData {
-  ticketId?: string;
   seatId: string;
   row?: string;
   number?: number;
@@ -198,7 +197,6 @@ export class NotificationPayloadFactory {
   private static mapTickets(payload: AnyPayload): TicketPurchasedSeatData[] {
     if (Array.isArray(payload.tickets) && payload.tickets.length > 0) {
       return payload.tickets.map((ticket) => ({
-        ticketId: asString(ticket?.ticketId ?? ticket?.id),
         seatId: asString(ticket?.seatId ?? ticket?.showSeatId),
         price: typeof ticket?.price === 'number' ? ticket.price : undefined,
       }));

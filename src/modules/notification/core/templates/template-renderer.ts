@@ -69,8 +69,9 @@ export class NotificationTemplateRenderer {
         if (Array.isArray(tickets) && tickets.length > 0) {
           await Promise.all(
             tickets.map(async (t) => {
-              const value = t.ticketId ?? `${saleId ?? ''}:${t.seatId ?? ''}`;
-              this.logger.log(`Generando QR para ticket ${t.ticketId} con valor: ${value}`);
+              const ticketIndex = tickets.indexOf(t);
+              const value = `${saleId ?? 'SALE'}:TICKET:${ticketIndex + 1}:${t.seatId ?? 'UNKNOWN'}`;
+              this.logger.log(`Generando QR para ticket ${ticketIndex + 1}/${tickets.length} con valor: ${value}`);
               // generate data URL PNG
               try {
                 t.qrDataUrl = await QRCode.toDataURL(String(value), {
