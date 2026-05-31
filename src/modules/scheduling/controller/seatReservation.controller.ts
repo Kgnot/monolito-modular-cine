@@ -30,11 +30,11 @@ export class SeatReservationController {
   }
 
   @Get('sale/:saleId')
-  @ApiOperation({ summary: 'Get all reservations for a sale' })
+  @ApiOperation({ summary: 'Get all reservations for a sale with show details' })
   @ApiParam({ name: 'city', enum: City })
   @ApiParam({ name: 'saleId' })
   @ApiQuery({ name: 'active', required: false, type: Boolean, description: 'Filter only active (non-expired)' })
-  @ApiOkResponse({ description: 'Reservations list' })
+  @ApiOkResponse({ description: 'Reservations list with show summary' })
   async findBySale(
     @Param('city') city: string,
     @Param('saleId') saleId: string,

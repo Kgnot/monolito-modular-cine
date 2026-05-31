@@ -3,6 +3,8 @@ import { GEO_REPOSITORY_FACTORY_TOKEN } from '../persistence/repository/tokens';
 import type { GeoRepositoryFactory } from '../persistence/factory/geo-city-repository.factory';
 import { City } from '@database/region';
 import { SeatReservation } from '@modules/scheduling/persistence/entity';
+import { ShowService } from './show.service';
+import { ShowResponseDto } from '../controller/dto/show.dto';
 
 export interface SeatReservationDto {
   id: string;
@@ -11,6 +13,18 @@ export interface SeatReservationDto {
   saleId: string | null;
   reservedUntil: string;
   createdAt: string;
+}
+
+export interface SeatReservationShowSummaryDto {
+  showId: string;
+  movie: ShowResponseDto['movie'];
+  startTime: string;
+  durationMin: number | null;
+  auditorium: ShowResponseDto['auditorium'];
+}
+
+export interface SeatReservationWithShowDto extends SeatReservationDto {
+  show: SeatReservationShowSummaryDto | null;
 }
 
 function toDto(entity: SeatReservation): SeatReservationDto {
@@ -24,11 +38,22 @@ function toDto(entity: SeatReservation): SeatReservationDto {
   };
 }
 
+function toShowSummary(show: ShowResponseDto): SeatReservationShowSummaryDto {
+  return {
+    showId: show.id,
+    movie: show.movie,
+    startTime: show.startTime,
+    durationMin: show.durationMin,
+    auditorium: show.auditorium,
+  };
+}
+
 @Injectable()
 export class SeatReservationService {
   constructor(
     @Inject(GEO_REPOSITORY_FACTORY_TOKEN)
     private readonly geoFactory: GeoRepositoryFactory,
+    private readonly showService: ShowService,
   ) {}
 
   async findById(id: string, city: string): Promise<SeatReservationDto | null> {
@@ -51,22 +76,44 @@ export class SeatReservationService {
     return value ? toDto(value) : null;
   }
 
-  async findBySaleId(saleId: string, city: string): Promise<SeatReservationDto[]> {
+  private async enrichManyWithShow(
+    entities: SeatReservation[],
+    city: string,
+  ): Promise<SeatReservationWithShowDto[]> {
+    const showIds = [...new Set(entities.map((entity) => entity.showSeat?.showId).filter(Boolean) as string[])];
+    const showEntries = await Promise.all(
+      showIds.map(async (showId) => {
+        const show = await this.showService.findById(showId, city);
+        return [showId, show ? toShowSummary(show) : null] as const;
+      }),
+    );
+    const showMap = new Map(showEntries);
+
+    return entities.map((entity) => {
+      const showId = entity.showSeat?.showId ?? null;
+      return {
+        ...toDto(entity),
+        show: showId ? showMap.get(showId) ?? null : null,
+      };
+    });
+  }
+
+  async findBySaleId(saleId: string, city: string): Promise<SeatReservationWithShowDto[]> {
     const result = await this.geoFactory
       .forCity(city as City)
       .seatReservationRepository()
       .findBySaleId(saleId);
     if (result.isError()) return [];
-    return result.getValue().map(toDto);
+    return this.enrichManyWithShow(result.getValue(), city);
   }
 
-  async findActiveBySaleId(saleId: string, city: string): Promise<SeatReservationDto[]> {
+  async findActiveBySaleId(saleId: string, city: string): Promise<SeatReservationWithShowDto[]> {
     const result = await this.geoFactory
       .forCity(city as City)
       .seatReservationRepository()
       .findActiveBySaleId(saleId);
     if (result.isError()) return [];
-    return result.getValue().map(toDto);
+    return this.enrichManyWithShow(result.getValue(), city);
   }
 
   async findByCustomerId(customerId: string, city: string): Promise<SeatReservationDto[]> {
