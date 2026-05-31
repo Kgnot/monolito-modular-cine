@@ -53,13 +53,15 @@ export const ticketPurchasedHtmlTemplate = (
             <table width="100%" cellpadding="0" cellspacing="0"
               style="background:#0e0e0e;border:1px solid #1e1e1e;border-radius:12px;overflow:hidden;margin-bottom:28px;">
 
-              <!-- Sale ID bar -->
+              <!-- Resumen de compra -->
               <tr>
                 <td style="background:#161616;padding:12px 24px;border-bottom:1px solid #1a1a1a;">
                   <table width="100%" cellpadding="0" cellspacing="0">
                     <tr>
-                      <td style="font-size:10px;color:#444444;text-transform:uppercase;letter-spacing:2px;">Número de venta</td>
-                      <td style="text-align:right;font-family:monospace;font-size:13px;color:#c9941a;">${payload.data.saleId}</td>
+                      <td style="font-size:10px;color:#444444;text-transform:uppercase;letter-spacing:2px;">Resumen de compra</td>
+                      <td style="text-align:right;font-family:Arial,sans-serif;font-size:13px;color:#c9941a;">
+                        ${tickets.length} boleto${tickets.length === 1 ? '' : 's'}${snacks.length ? ` · ${snacks.length} snack${snacks.length === 1 ? '' : 's'}` : ''}
+                      </td>
                     </tr>
                   </table>
                 </td>
@@ -78,9 +80,8 @@ export const ticketPurchasedHtmlTemplate = (
                         <tr>
                           <td style="padding:9px 0;border-bottom:1px solid #161616;color:#dddddd;font-size:13px;">
                             <span style="color:#555555;margin-right:8px;">${index + 1}</span>
-                            <span style="font-family:monospace;background:#1a1a1a;border:1px solid #222222;border-radius:5px;padding:3px 10px;color:#c9941a;">${ticket.seatId}</span>
-                            ${ticket.row ? `<span style="color:#555555;margin-left:8px;">Fila ${ticket.row}</span>` : ''}
-                            ${typeof ticket.number === 'number' ? `<span style="color:#555555;margin-left:6px;">· Silla ${ticket.number}</span>` : ''}
+                            <span style="font-family:Arial,sans-serif;background:#1a1a1a;border:1px solid #222222;border-radius:5px;padding:3px 10px;color:#c9941a;">Entrada ${index + 1}</span>
+                            ${typeof ticket.price === 'number' ? `<span style="color:#555555;margin-left:8px;">· $${ticket.price.toFixed(2)}</span>` : ''}
                           </td>
                         </tr>
                         `,
@@ -129,7 +130,7 @@ export const ticketPurchasedHtmlTemplate = (
                     <tr>
                       <td width="55%" style="vertical-align:top;">
                         <p style="margin:0 0 4px;color:#444444;font-size:10px;text-transform:uppercase;letter-spacing:2px;">Cliente</p>
-                        <p style="margin:0 0 16px;color:#aaaaaa;font-size:13px;font-family:monospace;">${payload.recipient.customerId}</p>
+                        <p style="margin:0 0 16px;color:#aaaaaa;font-size:13px;">${payload.recipient.fullName ?? 'Cliente'}</p>
 
                         <p style="margin:0 0 4px;color:#444444;font-size:10px;text-transform:uppercase;letter-spacing:2px;">Función</p>
                         <p style="margin:0 0 4px;color:#ffffff;font-size:14px;font-weight:600;">${data.movieTitle ?? 'N/D'}</p>

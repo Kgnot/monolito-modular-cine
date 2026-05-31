@@ -63,3 +63,24 @@ export class NoRepositoryFoundCityException extends BookingException {
     );
   }
 }
+
+export class SeatNotAvailableOrDoesNotExistException extends BookingException {
+  constructor(seatId: string, showId: string) {
+    super(
+      `Seat '${seatId}' is not available or does not exist for show '${showId}'`,
+      'SEAT_NOT_AVAILABLE_OR_DOES_NOT_EXIST',
+      409,
+    );
+  }
+}
+
+export const BOOKING_EXCEPTION_TYPES = [
+  ActiveBookingNotFoundException,
+  ActiveSagaNotFoundException,
+  ActiveSagaAlreadyCompletedException,
+  InvalidPaymentConfirmedEventException,
+  InvalidSagaDataException,
+  NoRepositoryFoundCityException,
+  SeatNotAvailableOrDoesNotExistException,
+] as const;
+

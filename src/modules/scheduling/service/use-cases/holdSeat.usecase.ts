@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { TypeOrmUnitOfWork } from '../../utils/unit-of-work';
 import { City } from '@database/region';
 import { CityRepositoryFactory } from '@modules/scheduling/persistence/factory/geo-city-repository.factory';
+import { SeatNotAvailableOrDoesNotExistException } from '@/saga/booking/error/booking.error';
 
 export interface HoldSeatCommand {
   city: string;
@@ -52,7 +53,7 @@ export class HoldSeatUseCase {
 
       if (affected === 0) {
         this.logger.warn(`Silla no disponible — seatId: ${seatId}, showId: ${showId}`);
-        throw new Error('Seat is not available or does not exist');
+        throw new SeatNotAvailableOrDoesNotExistException(seatId, showId);
       }
 
       // 2. Crear la reservación en seat_reservation
