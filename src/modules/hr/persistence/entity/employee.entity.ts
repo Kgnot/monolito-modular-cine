@@ -21,8 +21,8 @@ export class Employee {
   @Column({ name: 'user_id', type: 'uuid' })
   userId: string;
 
-  @Column({ name: ' employee_code', length: 20, unique: true })
-  employeeCode: string;
+   @Column({ name: 'employee_code', length: 20, unique: true })
+   employeeCode: string;
 
   @Column({ name: 'contract_start_date', type: 'date' })
   contractStartDate: Date;

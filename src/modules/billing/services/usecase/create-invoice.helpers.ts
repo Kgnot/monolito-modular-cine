@@ -1,8 +1,10 @@
 import { City } from '@database/region';
 import { Result } from '@shared/utils/Result';
+import type { EventBus } from '@shared/domain/EventBus';
 import { Invoice, InvoiceItem, InvoiceItemSnack, InvoiceItemTicket, Payment, Sale } from '../../persistence/local/entity';
 import { InvoiceDto } from '../generic/dto';
 import { TypeOrmUnitWork } from '../../utils/unit-of-work';
+import { InvoiceCreatedEvent } from '../../events/invoice-created.event';
 import {
   CreateInvoiceDataCommand,
   CreateInvoiceItemCommand,
@@ -49,7 +51,10 @@ function computeInvoiceTotal(items: CreateInvoiceItemCommand[]): number {
 // Abstract use case to multiple uses
 export abstract class CreateInvoiceGraphUseCase {
   // implements unit of work
-  constructor(private readonly unitOfWork: TypeOrmUnitWork) { }
+  constructor(
+    private readonly unitOfWork: TypeOrmUnitWork,
+    private readonly eventBus: EventBus,
+  ) { }
   // optional payment command.
   protected async persistGraph(
     command: CreateInvoiceGraphCommand,
@@ -121,6 +126,21 @@ export abstract class CreateInvoiceGraphUseCase {
 
         return Object.assign(new InvoiceDto(), savedInvoice);
       });
+
+      await this.eventBus.publish([
+        new InvoiceCreatedEvent({
+          customer_id: command.sale.customerId,
+          tickets: command.items
+            .filter((item) => !!item.ticketId)
+            .map((item) => ({ ticketId: item.ticketId as string })),
+          snacks: command.items
+            .filter((item) => !!item.snackOrderId)
+            .map((item) => ({
+              snackOrderId: item.snackOrderId as string,
+              snackName: item.snackName ?? null,
+            })),
+        }),
+      ]);
 
       return Result.ok(invoiceDto);
     } catch (error) {

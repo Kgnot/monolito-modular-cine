@@ -59,7 +59,10 @@ export class AuditoriumRepositoryImpl extends BaseRepositoryImpl implements Audi
 
             const seats: { column: number; row: string; type: SeatType }[] = [];
             for (const s of entity.seats ?? []) {
-                const type = SeatType.rehydratate(s.seatType.name as any);
+
+
+
+                const type = SeatType.rehydrate(s.seatType.id, s.seatType.name as any, s.seatType.price);
                 seats.push({ column: s.number, row: s.row, type });
             }
 

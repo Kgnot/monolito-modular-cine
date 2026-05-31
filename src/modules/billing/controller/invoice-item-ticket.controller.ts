@@ -41,14 +41,14 @@ export class InvoiceItemTicketController extends BillingControllerBase {
     const result = this.unwrap(await this.invoiceItemTicketService.findByTicketId(city, ticketId));
     return createApiResponse(this.toResponses(InvoiceItemTicketResponse, result).map(r => ({...r, city})));
   }
-
-  @Post()
-  @ApiOperation({ summary: 'Create or save invoice item ticket' })
-  @ApiCreatedResponse({ type: InvoiceItemTicketResponse })
-  async save(@Body() body: InvoiceItemTicketRequest) {
-    const result = this.unwrap(await this.invoiceItemTicketService.save(body.city, body));
-    return createApiResponse({...this.toResponse(InvoiceItemTicketResponse, result), city: body.city});
-  }
+  //
+  // @Post()
+  // @ApiOperation({ summary: 'Create or save invoice item ticket' })
+  // @ApiCreatedResponse({ type: InvoiceItemTicketResponse })
+  // async save(@Body() body: InvoiceItemTicketRequest) {
+  //   const result = this.unwrap(await this.invoiceItemTicketService.save(body.city, body));
+  //   return createApiResponse({...this.toResponse(InvoiceItemTicketResponse, result), city: body.city});
+  // }
 
   @Delete('invoice-item/:invoiceItemId')
   @ApiOperation({ summary: 'Delete invoice item ticket by invoice item id' })

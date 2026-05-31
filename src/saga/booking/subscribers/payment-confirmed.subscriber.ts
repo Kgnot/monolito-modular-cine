@@ -28,6 +28,7 @@ export class PaymentConfirmedSubscriber
       '[PaymentConfirmedSubscriber] Handling payment confirmed event for customer: ' +
         event.payload?.customerId,
     );
+    this.logger.debug('Payload completo: ', JSON.stringify(event.payload));
     await this.saga.onPaymentConfirmed(event);
   }
 }

@@ -12,6 +12,7 @@ import { SeatType } from "./vo/SeatType";
 import { AuditoriumCapacityException, AuditoriumStateException } from "./error/AuditoriumException";
 import { SeatAlreadyExistsException, SeatNotFoundException } from "./error/SeatException";
 import { MultiplexId } from "./vo/MultiplexId";
+import { SeatId } from '@modules/branches/domain/vo/SeatId';
 
 export type AuditoriumEvent =
     | AuditoriumCreated
@@ -109,7 +110,7 @@ export class Auditorium implements Aggregate {
         }
         // update seat type
         const seat = this.seats[seatIndex];
-        const updatedSeatResult = Seat.create(seat.column, seat.row, type);
+        const updatedSeatResult = Seat.rehydrate(seat.seatId.value, seat.column, seat.row, type);
         if (updatedSeatResult.isError()) {
             return Result.error(updatedSeatResult.getError());
         }
@@ -184,7 +185,7 @@ export class Auditorium implements Aggregate {
         const seatsArr: Seat[] = [];
         if (params.seats) {
             for (const s of params.seats) {
-                const seatResult = Seat.rehydrate(s.column, s.row, s.type);
+                const seatResult = Seat.rehydrate(SeatId.create().value, s.column, s.row, s.type);
                 if (seatResult.isError()) return Result.error(seatResult.getError());
                 seatsArr.push(seatResult.getValue());
             }

@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, } from 'typeorm';
-import type { SagaOrderState } from '../../entity/saga.types';
+import type { SagaOrderState } from '../../domain/saga.types';
 
 @Entity({ schema: 'booking', name: 'saga_order' })
 @Index(['saleId'], { unique: true })

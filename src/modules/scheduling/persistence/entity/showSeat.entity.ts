@@ -4,10 +4,12 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  OneToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { Show } from './show.entity';
 import { ShowSeatStatus } from './showSeatStatus.entity';
+import { SeatReservation } from './seatReservation.entity';
 
 @Entity({ schema: 'scheduling', name: 'show_seat' })
 @Index('idx_show_seat_show_status', ['showId', 'statusId'])
@@ -32,9 +34,6 @@ export class ShowSeat {
   @Column({ name: 'status_id', type: 'smallint', nullable: false })
   statusId: number;
 
-  @Column({ name: 'reserved_until', type: 'timestamp', nullable: true })
-  reservedUntil: Date | null;
-
-  @Column({ name: 'customer_id', type: 'uuid', nullable: true })
-  customerId: string | null;
+  @OneToOne(() => SeatReservation, r => r.showSeat, { nullable: true, cascade: false })
+  reservation: SeatReservation | null;
 }

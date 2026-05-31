@@ -1,19 +1,26 @@
 export enum SeatTypeEnum {
-    REGULAR = "REGULAR",
-    VIP = "VIP"
+  GENERAL = 'GENERAL',
+  PREMIUM = 'PREMIUM',
+  PREFERENCIAL = 'PREFERENCIAL',
+  ACCESSIBLE = 'ACCESSIBLE',
 }
 
 export class SeatType {
-    private constructor(
-        public type: SeatTypeEnum
-    ) {
-    }
+  private constructor(
+    public type: SeatTypeEnum,
+    public id: number,
+    public price: string,
+  ) {}
 
-    public static create(type: SeatTypeEnum): SeatType {
-        return new SeatType(type);
-    }
+  public static create(type: SeatTypeEnum): SeatType {
+    return new SeatType(type, 0, '0');
+  }
 
-    public static rehydratate(type: SeatTypeEnum): SeatType {
-        return new SeatType(type);
-    }
+  public static rehydrate(
+    id: number,
+    type: SeatTypeEnum,
+    price: string,
+  ): SeatType {
+    return new SeatType(type, id, price);
+  }
 }

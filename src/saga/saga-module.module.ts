@@ -29,6 +29,7 @@ import { CreateSnackOrderStep } from '@/saga/booking/saga/steps/create-snack-ord
 import { CreateInvoiceStep } from '@/saga/booking/saga/steps/create-invoice.step';
 import { CreateTicketStep } from '@/saga/booking/saga/steps/create-ticket.step';
 import { PublishEventStep } from '@/saga/booking/saga/steps/publish-event.step';
+import { BookingService } from '@/saga/booking/service/booking.service';
 
 @Module({
   imports: [
@@ -37,14 +38,12 @@ import { PublishEventStep } from '@/saga/booking/saga/steps/publish-event.step';
     BillingModule,
     ConsessionsModule,
     TicketTOfficeModule,
-    SchedulingModule
+    SchedulingModule,
   ],
-  controllers: [
-    SagaBookingController,
-  ],
+  controllers: [SagaBookingController],
   providers: [
     BookingSaga,
-
+    BookingService,
     {
       provide: SAGA_GEO_REPOSITORY_FACTORY_TOKEN,
       useClass: SagaGeoRepositoryFactoryImpl,

@@ -5,6 +5,7 @@ export type SnackDto = {
   name: string;
   basePrice: string;
   category: string;
+  imgUrl?: string | null;
 };
 
 export type SaveSnackDto = {
@@ -12,6 +13,7 @@ export type SaveSnackDto = {
   name: string;
   basePrice: string;
   category: string;
+  imgUrl?: string | null;
 };
 
 export function toSnackDto(entity: SnackEntity): SnackDto {
@@ -20,6 +22,7 @@ export function toSnackDto(entity: SnackEntity): SnackDto {
     name: entity.name,
     basePrice: entity.base_price,
     category: entity.category,
+    imgUrl: entity.img_url,
   };
 }
 
@@ -29,5 +32,6 @@ export function toSnackEntity(dto: SaveSnackDto): SnackEntity {
   entity.name = dto.name;
   entity.base_price = dto.basePrice;
   entity.category = dto.category;
+  entity.img_url = dto.imgUrl ?? null;
   return entity;
 }

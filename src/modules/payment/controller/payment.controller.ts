@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Inject, Logger } from "@nestjs/common";
+import { Controller, Post, Body, Inject, Logger, HttpCode, HttpStatus, Res } from "@nestjs/common";
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from "@nestjs/swagger";
 import type { PaymentService, RefundServiceInput } from "../service/payment.service.interface";
 import { ProcessPaymentRequest } from "./dto/process-payment.request";
@@ -6,6 +6,8 @@ import { RefundPaymentRequest } from "./dto/refund-payment.request";
 import { ApiResponse as ApiResponseInterface } from '@shared/infrastructure/http/api/response/ApiResponse';
 import { ApiErrorResponse } from '@shared/infrastructure/http/api/error/ApiError';
 import { createApiResponse, createApiError } from '@shared/infrastructure/http/api.helper';
+import { BookingException } from '@/saga/booking/error/booking.error';
+import type { Response } from 'express';
 
 @Controller("payments")
 @ApiTags("Payments")
@@ -17,6 +19,7 @@ export class PaymentController {
   ) {}
 
   @Post("process")
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Process a payment",
     description: "Processes a payment for a sale and invoices. Emits a PaymentProcessedEvent."
@@ -61,8 +64,12 @@ export class PaymentController {
       }
     }
   })
-  async processPayment(@Body() request: ProcessPaymentRequest): Promise<ApiResponseInterface | ApiErrorResponse> {
+  async processPayment(
+    @Body() request: ProcessPaymentRequest,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<ApiResponseInterface | ApiErrorResponse> {
     return this.handleAsync(
+      response,
       async () => {
         this.logger.log(`Processing payment for sale: ${request.saleId}`);
 
@@ -90,6 +97,7 @@ export class PaymentController {
   }
 
   @Post("refund")
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Process a refund",
     description: "Processes a refund for an existing payment. Emits a PaymentRefundedEvent."
@@ -135,8 +143,12 @@ export class PaymentController {
       }
     }
   })
-  async refundPayment(@Body() request: RefundPaymentRequest): Promise<ApiResponseInterface | ApiErrorResponse> {
+  async refundPayment(
+    @Body() request: RefundPaymentRequest,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<ApiResponseInterface | ApiErrorResponse> {
     return this.handleAsync(
+      response,
       async () => {
         this.logger.log(`Processing refund for payment: ${request.paymentId}`);
 
@@ -163,15 +175,27 @@ export class PaymentController {
 
 
   private async handleAsync<T>(
+    response: Response,
     asyncFn: () => Promise<T>,
     errorCode: string = "INTERNAL_SERVER_ERROR",
     errorMessage: string = "An unexpected error occurred"
   ): Promise<T | ApiErrorResponse> {
     try {
-      return await asyncFn();
-    } catch (error) {
-      this.logger.error(`Error: ${error.message}`);
-      return createApiError(errorCode, error.message || errorMessage, 500);
+      const result = await asyncFn();
+      response.status(HttpStatus.OK);
+      return result;
+    } catch (error: unknown) {
+      const bookingError = error instanceof BookingException ? error : null;
+      const message = error instanceof Error ? error.message : errorMessage;
+      this.logger.error(`Error: ${message}`);
+
+      if (bookingError) {
+        response.status(bookingError.statusCode);
+        return createApiError(bookingError.code, bookingError.message, bookingError.statusCode);
+      }
+
+      response.status(HttpStatus.INTERNAL_SERVER_ERROR);
+      return createApiError(errorCode, message, 500);
     }
   }
 }

@@ -19,7 +19,6 @@ export class GetAuditoriumByIdUseCase {
       const factory = this.geoFactory.forCity(cmd.city);
       const auditoriumRepo = factory.auditoriumRepository();
       const result = await auditoriumRepo.findById(cmd.auditoriumId);
-      this.logger.log(`Retrieved auditorium successfully`);
       return result;
     } catch (err) {
       this.logger.error(`Error fetching auditorium ${cmd.auditoriumId}: ${err}`);

@@ -54,4 +54,15 @@ export class Show {
 
   @OneToMany(() => ShowSeat, s => s.show, { cascade: false })
   seats: ShowSeat[];
+// algo de lógica:
+  validateSchedule(): void {
+    if (!this.startTime) throw new Error('Show must have a start time');
+    if (!this.durationMin) throw new Error('Show must have a duration');
+    if (!this.auditoriumId) throw new Error('Show must have an auditorium');
+    if (!this.movieId) throw new Error('Show must have a movie');
+    if (!this.formatId) throw new Error('Show must have a format');
+    if (!this.languageId) throw new Error('Show must have a language');
+    if (!this.seats?.length) throw new Error('Show must have at least one seat');
+  }
+
 }

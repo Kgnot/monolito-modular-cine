@@ -41,14 +41,14 @@ export class InvoiceItemSnackController extends BillingControllerBase {
     const result = this.unwrap(await this.invoiceItemSnackService.findBySnackOrderId(city, snackOrderId));
     return createApiResponse(this.toResponses(InvoiceItemSnackResponse, result).map(r => ({...r, city})));
   }
-
-  @Post()
-  @ApiOperation({ summary: 'Create or save invoice item snack' })
-  @ApiCreatedResponse({ type: InvoiceItemSnackResponse })
-  async save(@Body() body: InvoiceItemSnackRequest) {
-    const result = this.unwrap(await this.invoiceItemSnackService.save(body.city, body));
-    return createApiResponse({...this.toResponse(InvoiceItemSnackResponse, result), city: body.city});
-  }
+  //
+  // @Post()
+  // @ApiOperation({ summary: 'Create or save invoice item snack' })
+  // @ApiCreatedResponse({ type: InvoiceItemSnackResponse })
+  // async save(@Body() body: InvoiceItemSnackRequest) {
+  //   const result = this.unwrap(await this.invoiceItemSnackService.save(body.city, body));
+  //   return createApiResponse({...this.toResponse(InvoiceItemSnackResponse, result), city: body.city});
+  // }
 
   @Delete('invoice-item/:invoiceItemId')
   @ApiOperation({ summary: 'Delete invoice item snack by invoice item id' })

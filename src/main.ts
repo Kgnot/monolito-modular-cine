@@ -22,6 +22,11 @@ const { DocumentBuilder, SwaggerModule } = require('@nestjs/swagger');
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  app.enableCors({
+    origin: true,
+    credentials: true,
+  });
+
   const config = new DocumentBuilder()
     .setTitle('CinePacho API')
     .setDescription('API para la gestión de una aplicación de cine - monolito modular')

@@ -9,6 +9,10 @@ export interface ScheduleShowResponseDto {
   basePrice: string | null;
 }
 
+export interface ReleaseSeatRequestDto {
+  showId: string;
+  seatId: string;
+}
 
 export interface SeatDto {
   id?: string;
@@ -18,9 +22,9 @@ export interface HoldSeatResponseDto {
   seatId: string;
   showId: string;
   customerId: string;
+  saleId: string | null;
   reservedUntil: string | null;
 }
-
 
 export interface ScheduleShowRequestDto {
   movieId: string;
@@ -36,9 +40,9 @@ export interface HoldSeatRequestDto {
   showId: string;
   seatId: string;
   customerId: string;
+  saleId?: string;
   holdTtlSeconds?: number;
 }
-
 
 export interface ConfirmSeatRequestDto {
   showId: string;
@@ -46,10 +50,18 @@ export interface ConfirmSeatRequestDto {
   customerId: string;
 }
 
-
-
 export interface SchedulingPort {
-  scheduleShow(city: string, dto: ScheduleShowRequestDto): Promise<ScheduleShowResponseDto>;
+  scheduleShow(
+    city: string,
+    dto: ScheduleShowRequestDto,
+  ): Promise<ScheduleShowResponseDto>;
   holdSeat(city: string, dto: HoldSeatRequestDto): Promise<HoldSeatResponseDto>;
-  confirmSeat(city: string, dto: ConfirmSeatRequestDto): Promise<{ success: boolean }>;
+  confirmSeat(
+    city: string,
+    dto: ConfirmSeatRequestDto,
+  ): Promise<{ success: boolean }>;
+  releaseSeat(
+    city: string,
+    dto: ReleaseSeatRequestDto,
+  ): Promise<{ success: boolean }>; // ← necesario
 }

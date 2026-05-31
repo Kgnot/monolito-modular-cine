@@ -15,6 +15,29 @@ export interface NotificationContext {
   occurredOn: string;
 }
 
+export interface TicketPurchasedSeatData {
+  seatId: string;
+  row?: string;
+  number?: number;
+  price?: number;
+}
+
+export interface TicketPurchasedSnackData {
+  snackOrderId?: string;
+  snackId: string;
+  snackName: string;
+  quantity: number;
+  unitPrice?: number;
+  totalPrice: number;
+}
+
+export interface TicketPurchasedShowData {
+  showId: string;
+  title?: string;
+  multiplexName?: string;
+  startAt?: string;
+}
+
 export interface NotificationPayload<TType extends string, TData> {
   type: TType;
   channels: NotificationChannel[];
@@ -25,12 +48,15 @@ export interface NotificationPayload<TType extends string, TData> {
 
 export interface TicketPurchasedData {
   saleId: string;
-  ticketId?: string;
-  showSeatId: string;
+  tickets: TicketPurchasedSeatData[];
+  snacks: TicketPurchasedSnackData[];
+  show?: TicketPurchasedShowData;
   qrCode: string;
   movieTitle?: string;
   branchName?: string;
   startAt?: string;
+  totalTickets?: number;
+  totalSnacks?: number;
   total?: number;
 }
 
@@ -91,6 +117,11 @@ export class NotificationPayloadFactory {
     switch (event.eventType) {
       case 'ticket.purchased':
       case 'evento.crear.ticket':
+        {
+          const tickets = this.mapTickets(payload);
+          const snacks = this.mapSnacks(payload);
+          const show = this.mapShow(payload);
+
         return {
           type: 'ticket.purchased',
           channels: ['email', 'sms'],
@@ -102,16 +133,20 @@ export class NotificationPayloadFactory {
           },
           data: {
             saleId: asString(payload.saleId ?? payload.sale_id),
-            ticketId: asString(payload.ticketId ?? payload.ticket_id),
-            showSeatId: asString(payload.showSeatId ?? payload.show_seat_id),
             qrCode: asString(payload.qrCode ?? payload.qr_code),
             movieTitle: asString(payload.movieTitle ?? payload.movie_title),
             branchName: asString(payload.branchName ?? payload.branch_name),
             startAt: asString(payload.startAt ?? payload.start_at),
+            tickets,
+            snacks,
+            show,
+            totalTickets: tickets.length,
+            totalSnacks: snacks.length,
             total: asNumber(payload.total),
           },
           context: mapContext(event),
         };
+        }
       case 'invoice.generated':
       case 'evento.crear.factura':
         return {
@@ -156,5 +191,58 @@ export class NotificationPayloadFactory {
       default:
         throw new Error(`Unsupported notification event type: ${event.eventType}`);
     }
+  }
+
+  private static mapTickets(payload: AnyPayload): TicketPurchasedSeatData[] {
+    if (Array.isArray(payload.tickets) && payload.tickets.length > 0) {
+      return payload.tickets.map((ticket) => ({
+        seatId: asString(ticket?.seatId ?? ticket?.showSeatId),
+        price: typeof ticket?.price === 'number' ? ticket.price : undefined,
+      }));
+    }
+
+    const legacySeatId = asString(payload.showSeatId ?? payload.seatId ?? payload.seat_id);
+    if (!legacySeatId) return [];
+
+    return [
+      {
+        seatId: legacySeatId,
+      },
+    ];
+  }
+
+  private static mapSnacks(payload: AnyPayload): TicketPurchasedSnackData[] {
+    if (!Array.isArray(payload.snacks)) return [];
+
+    return payload.snacks.map((snack) => ({
+      snackOrderId: asString(snack?.snackOrderId ?? snack?.snackOrder_id) || undefined,
+      snackId: asString(snack?.snackId ?? snack?.snack_id),
+      snackName: asString(snack?.snackName ?? snack?.snack_name),
+      quantity: asNumber(snack?.quantity, 1),
+      unitPrice: typeof snack?.unitPrice === 'number' ? snack.unitPrice : undefined,
+      totalPrice: asNumber(snack?.totalPrice),
+    }));
+  }
+
+  private static mapShow(payload: AnyPayload): TicketPurchasedShowData | undefined {
+    if (payload.show && typeof payload.show === 'object') {
+      const show = payload.show as AnyPayload;
+      return {
+        showId: asString(show.showId ?? show.show_id),
+        title: asString(show.title ?? show.movieTitle ?? show.movie_title) || undefined,
+        multiplexName: asString(show.multiplexName ?? show.branchName ?? show.branch_name) || undefined,
+        startAt: asString(show.startAt ?? show.start_at) || undefined,
+      };
+    }
+
+    const showId = asString(payload.showId ?? payload.show_id);
+    if (!showId) return undefined;
+
+    return {
+      showId,
+      title: asString(payload.movieTitle ?? payload.movie_title) || undefined,
+      multiplexName: asString(payload.branchName ?? payload.branch_name) || undefined,
+      startAt: asString(payload.startAt ?? payload.start_at) || undefined,
+    };
   }
 }

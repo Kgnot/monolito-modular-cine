@@ -62,13 +62,13 @@ export class PaymentController extends BillingControllerBase {
     return createApiResponse(this.toResponses(PaymentResponse, result).map(r => ({...r, city})));
   }
 
-  @Post()
-  @ApiOperation({ summary: 'Create or save payment' })
-  @ApiCreatedResponse({ type: PaymentResponse })
-  async save(@Body() body: PaymentRequest) {
-    const result = this.unwrap(await this.paymentService.save(body.city, body));
-    return createApiResponse({...this.toResponse(PaymentResponse, result), city: body.city});
-  }
+  // @Post()
+  // @ApiOperation({ summary: 'Create or save payment' })
+  // @ApiCreatedResponse({ type: PaymentResponse })
+  // async save(@Body() body: PaymentRequest) {
+  //   const result = this.unwrap(await this.paymentService.save(body.city, body));
+  //   return createApiResponse({...this.toResponse(PaymentResponse, result), city: body.city});
+  // }
 
   @Delete(':id')
   @ApiOperation({ summary: 'Delete payment by id' })
