@@ -18,6 +18,12 @@ import { SagaOrderRepository } from '../persistence/repository/sagaOrderReposito
 import { SagaOrderEntity } from '../persistence/entity/saga-order.entity';
 import { SagaOrderState } from '@/saga/booking/domain/saga.types';
 import { randomUUID } from 'crypto';
+import {
+  ActiveSagaAlreadyCompletedException,
+  ActiveSagaNotFoundException,
+  InvalidPaymentConfirmedEventException,
+  InvalidSagaDataException,
+} from '@/saga/booking/error/booking.error';
 
 @Injectable()
 export class BookingSaga {
@@ -54,7 +60,7 @@ export class BookingSaga {
     const ctxAfterSale = await this._run([this.createSaleStep], ctx);
 
     if (!ctxAfterSale.saleId) {
-      throw new Error('saleId is required after createSaleStep');
+      throw new InvalidSagaDataException('saleId is required after createSaleStep');
     }
 
     // Paso 2: persistir el saga con toda la información disponible
@@ -96,7 +102,6 @@ export class BookingSaga {
 
     const repo = this.repositoryFactory.forCity(city).sagaOrderRepository();
     const sagaEntity = await this._findActiveSaga(repo, payment.sale_id); // ← sale_id
-    if (!sagaEntity) return;
 
     const data = sagaEntity.data as Record<string, any>;
 
@@ -217,33 +222,48 @@ export class BookingSaga {
   }
 
   private _guardPayment(event: DomainEvent<PaymentConfirmedPayload>) {
-    const { customerId, payment, city } = event.payload!;
-    if (!payment) throw new Error('Payment is required');
-    if (!city) throw new Error('City is required in payment event');
+    const payload = event.payload;
+    if (!payload) {
+      throw new InvalidPaymentConfirmedEventException('Payment confirmed event payload is required');
+    }
+
+    const { customerId, payment, city } = payload;
+    if (!customerId) {
+      throw new InvalidPaymentConfirmedEventException('customerId is required in payment confirmed event');
+    }
+    if (!payment) {
+      throw new InvalidPaymentConfirmedEventException('payment is required in payment confirmed event');
+    }
+    if (!payment.sale_id) {
+      throw new InvalidPaymentConfirmedEventException('payment.sale_id is required in payment confirmed event');
+    }
+    if (!city) {
+      throw new InvalidPaymentConfirmedEventException('city is required in payment confirmed event');
+    }
     return { customerId, payment, city };
   }
 
   private async _findActiveSaga(
     repo: SagaOrderRepository,
     saleId: string, // ← cambia el parámetro
-  ): Promise<SagaOrderEntity | null> {
+  ): Promise<SagaOrderEntity> {
     const entity = await repo.findActiveBySaleId(saleId); // ← nuevo método
     this.logger.debug('findActiveSaga resultado: ', JSON.stringify(entity?.data));
 
     if (!entity) {
       this.logger.warn(`[SAGA] No hay saga activo para saleId: ${saleId}`);
-      return null;
+      throw new ActiveSagaNotFoundException(saleId);
     }
 
     const data = entity.data as Record<string, any>;
 
     if (data.invoice) {
       this.logger.warn(`[SAGA] Invoice ya existe para saleId: ${saleId}`);
-      return null;
+      throw new ActiveSagaAlreadyCompletedException(saleId);
     }
 
     if (!data.show?.multiplex?.multiplexId) {
-      throw new Error('MultiplexId is required en saga data');
+      throw new InvalidSagaDataException('MultiplexId is required in saga data');
     }
 
     return entity;

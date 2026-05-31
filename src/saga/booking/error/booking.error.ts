@@ -22,6 +22,38 @@ export class ActiveBookingNotFoundException extends BookingException {
   }
 }
 
+export class ActiveSagaNotFoundException extends BookingException {
+  constructor(saleId: string) {
+    super(
+      `No active saga found for sale '${saleId}'`,
+      'ACTIVE_SAGA_NOT_FOUND',
+      404,
+    );
+  }
+}
+
+export class ActiveSagaAlreadyCompletedException extends BookingException {
+  constructor(saleId: string) {
+    super(
+      `Saga already completed for sale '${saleId}'`,
+      'ACTIVE_SAGA_ALREADY_COMPLETED',
+      409,
+    );
+  }
+}
+
+export class InvalidPaymentConfirmedEventException extends BookingException {
+  constructor(message: string) {
+    super(message, 'PAYMENT_CONFIRMED_EVENT_INVALID', 400);
+  }
+}
+
+export class InvalidSagaDataException extends BookingException {
+  constructor(message: string) {
+    super(message, 'INVALID_SAGA_DATA', 500);
+  }
+}
+
 export class NoRepositoryFoundCityException extends BookingException {
   constructor(city: string) {
     super(
