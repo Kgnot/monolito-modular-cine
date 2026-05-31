@@ -25,6 +25,8 @@ import { LOYALTY_API_TOKEN } from './api/loyalty.api';
 import { LoyaltyApiImpl } from './api/impl/loyalty.api.impl';
 import { RedeemRewardUseCase } from '@modules/loyalty/service/usecase/redeemReward.usecase';
 import { DatabaseModule } from '@database/database.module';
+import { InvoiceCreatedSubscriber } from '@modules/loyalty/service/subscribers/invoice-created.subscriber';
+import { CoreModule } from '@shared/infrastructure/core.module';
 
 @Module({
   imports: [
@@ -35,6 +37,7 @@ import { DatabaseModule } from '@database/database.module';
       Redemption,
       RedemptionDetail,
     ]),
+    CoreModule
   ],
   controllers: [
     CustomerController,
@@ -68,6 +71,7 @@ import { DatabaseModule } from '@database/database.module';
 
     // API
     { provide: LOYALTY_API_TOKEN, useClass: LoyaltyApiImpl },
+    InvoiceCreatedSubscriber,
   ],
   exports: [LOYALTY_API_TOKEN],
 })

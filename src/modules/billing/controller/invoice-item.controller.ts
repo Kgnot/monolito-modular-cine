@@ -51,15 +51,15 @@ export class InvoiceItemController extends BillingControllerBase {
     const result = this.unwrap(await this.invoiceItemService.findByTypeId(city, Number(typeId)));
     return createApiResponse(this.toResponses(InvoiceItemResponse, result).map(r => ({...r, city})));
   }
-
-  @Post()
-  @ApiOperation({ summary: 'Create or save invoice item' })
-  @ApiCreatedResponse({ type: InvoiceItemResponse })
-  async save(@Body() body: InvoiceItemRequest) {
-    const result = this.unwrap(await this.invoiceItemService.save(body.city, body));
-    return createApiResponse({...this.toResponse(InvoiceItemResponse, result), city: body.city});
-  }
-
+  //
+  // @Post()
+  // @ApiOperation({ summary: 'Create or save invoice item' })
+  // @ApiCreatedResponse({ type: InvoiceItemResponse })
+  // async save(@Body() body: InvoiceItemRequest) {
+  //   const result = this.unwrap(await this.invoiceItemService.save(body.city, body));
+  //   return createApiResponse({...this.toResponse(InvoiceItemResponse, result), city: body.city});
+  // }
+  //
   @Delete(':id')
   @ApiOperation({ summary: 'Delete invoice item by id' })
   @ApiParam({ name: 'id', format: 'uuid' })
