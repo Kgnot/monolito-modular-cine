@@ -8,4 +8,5 @@ export interface CustomerDto {
 
 export interface CreateCustomerDto {
   userId: string;
+  cityId: number;
 }

@@ -9,6 +9,7 @@ import {
   Query,
   UseFilters,
 } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 import {
   ApiBody,
   ApiCreatedResponse,
@@ -18,10 +19,7 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
-import {
-  createApiError,
-  createApiResponse,
-} from '@shared/infrastructure/http/api.helper';
+import { createApiResponse } from '@shared/infrastructure/http/api.helper';
 import { BookingRequest } from '@/saga/booking/controller/saga-booking/booking.request';
 import { City } from '@database/region';
 import { BookingSaga } from '@/saga/booking/saga/booking.saga';
@@ -83,6 +81,9 @@ export class SagaBookingController {
     @Param('customerId') customerId: string,
     @Query('city') city: City,
   ) {
+    if (!city) {
+      throw new BadRequestException('Query parameter "city" is required');
+    }
     const booking = await this.service.findActiveByCustomerId(customerId, city);
 
     if (booking.isError()) {

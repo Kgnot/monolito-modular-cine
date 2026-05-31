@@ -14,7 +14,7 @@ export class CustomerController {
   @ApiOperation({ summary: 'Register a new loyalty customer' })
   @ApiCreatedResponse({ type: CustomerResponse })
   async create(@Body() body: CreateCustomerRequest): Promise<CustomerResponse> {
-    const dto = await this.customerService.create({ userId: body.userId });
+    const dto = await this.customerService.create({ userId: body.userId, cityId: body.cityId });
     return CustomerControllerMapper.toResponse(dto);
   }
 

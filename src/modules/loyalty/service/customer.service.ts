@@ -17,6 +17,7 @@ export class CustomerService {
     this.logger.log(`Creating customer for userId: ${dto.userId}`);
     const entity = new Customer();
     entity.userId = dto.userId;
+    entity.cityId = dto.cityId;
     entity.isActive = true;
     const saved = await this.customerRepo.save(entity);
     return CustomerServiceMapper.toDto(saved);
