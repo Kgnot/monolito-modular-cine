@@ -48,6 +48,6 @@ export class CreateTicketStep extends SagaStep {
     if (!ctx.ticket?.ticketId) return;
 
     this.logger.warn(`[CreateTicketStep] Compensando — anulando ticket ${ctx.ticket.ticketId}`);
-    // await this.ticketOffice.cancelTicket(ctx.city, ctx.ticket.ticketId); // TODO: Deb hacer
+    await this.ticketOffice.cancelTicket(ctx.ticket.ticketId, ctx.city);
   }
 }

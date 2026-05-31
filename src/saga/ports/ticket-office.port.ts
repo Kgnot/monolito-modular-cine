@@ -19,4 +19,6 @@ export interface TicketOfficePort {
     price_charged: number,
     city: City,
   ): Promise<TicketResponse>;
+
+  cancelTicket(id: string, city: City): Promise<void>;
 }

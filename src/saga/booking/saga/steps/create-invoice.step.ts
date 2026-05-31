@@ -56,7 +56,9 @@ export class CreateInvoiceStep extends SagaStep {
   async compensate(ctx: BookingContext): Promise<void> {
     if (!ctx.invoice?.invoiceId) return;
 
-    this.logger.warn(`[CreateInvoiceStep] Compensando — anulando invoice ${ctx.invoice.invoiceId}`);
+    this.logger.warn(
+      `[CreateInvoiceStep] Compensando — anulando invoice ${ctx.invoice.invoiceId}`,
+    );
     // await this.billing.cancelInvoice(ctx.city, ctx.invoice.invoiceId); // TODO. tambien hacer
   }
 
@@ -69,7 +71,7 @@ export class CreateInvoiceStep extends SagaStep {
         quantity: 1,
         unitPrice: seat.price,
         totalPrice: seat.price,
-        ticketId: seat.seatId,
+        ticketId: (seat as any).ticketId,
       })) ?? []),
       // un item por snack — typeId 1 = SNACK
       ...(ctx.snacks?.map((snack) => ({

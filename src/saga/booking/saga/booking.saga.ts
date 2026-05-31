@@ -7,7 +7,6 @@ import { CreateSaleStep } from '@/saga/booking/saga/steps/create-sale.step';
 import { ReserveSeatsStep } from '@/saga/booking/saga/steps/reserve-seat.step';
 import { CreateSnackOrderStep } from '@/saga/booking/saga/steps/create-snack-order.step';
 import { CreateInvoiceStep } from '@/saga/booking/saga/steps/create-invoice.step';
-import { CreateTicketStep } from '@/saga/booking/saga/steps/create-ticket.step';
 import { CreateSeatTicketsStep } from '@/saga/booking/saga/steps/create-seat-tickets.step';
 import { PublishEventStep } from '@/saga/booking/saga/steps/publish-event.step';
 import { BookingContext } from '@/saga/booking/saga/context/booking.context';
@@ -19,7 +18,6 @@ import { SagaOrderRepository } from '../persistence/repository/sagaOrderReposito
 import { SagaOrderEntity } from '../persistence/entity/saga-order.entity';
 import { SagaOrderState } from '@/saga/booking/domain/saga.types';
 import { randomUUID } from 'crypto';
-import * as ports from '@/saga/ports';
 import {
   ActiveSagaAlreadyCompletedException,
   ActiveSagaNotFoundException,
@@ -38,11 +36,8 @@ export class BookingSaga {
     private readonly reserveSeatsStep: ReserveSeatsStep,
     private readonly createSnackOrderStep: CreateSnackOrderStep,
     private readonly createInvoiceStep: CreateInvoiceStep,
-    private readonly createTicketStep: CreateTicketStep,
     private readonly createSeatTicketsStep: CreateSeatTicketsStep,
     private readonly publishEventStep: PublishEventStep,
-    @Inject(ports.SAGA_SCHEDULING_PORT)
-    private readonly scheduling: ports.SchedulingPort,
   ) {}
 
   // ─── Flujo 1: inicio del saga ────────────────────────────────────────────────
@@ -106,8 +101,7 @@ export class BookingSaga {
     this.logger.log(`[SAGA] onPaymentConfirmed — customer: ${customerId}, city: ${city}`);
 
     const repo = this.repositoryFactory.forCity(city).sagaOrderRepository();
-    const sagaEntity = await this._findActiveSaga(repo, payment.sale_id); // ← sale_id
-
+    const sagaEntity = await this._findActiveSaga(repo, payment.sale_id);
     const data = sagaEntity.data as Record<string, any>;
 
     const ctx: BookingContext = {
@@ -122,35 +116,11 @@ export class BookingSaga {
       saleId: sagaEntity.saleId,
     };
 
-    // Confirmar asientos al recibir el pago: marcar como SOLD y borrar la reservación
-    try {
-      if (ctx.seats?.length) {
-        this.logger.debug('[SAGA] Confirmando asientos tras pago');
-        await Promise.all(
-          ctx.seats.map((seat) =>
-            this.scheduling.confirmSeat(ctx.city, {
-              showId: ctx.show!.showId,
-              seatId: seat.seatId,
-              customerId: ctx.customerId,
-            }),
-          ),
-        );
-      }
-    } catch (e) {
-      this.logger.error('[SAGA] Error confirmando asientos tras pago', e);
-      await this._tryTransition(repo, ctx.sagaId, 'FAILED', {
-        failureReason: String((e as any)?.message ?? e),
-        failedAt: new Date().toISOString(),
-      });
-      throw e;
-    }
-
     await this._run(
       [
         this.createSnackOrderStep,
-        this.createInvoiceStep,
-        // crear un ticket por cada asiento para permitir QR por ticket
         this.createSeatTicketsStep,
+        this.createInvoiceStep,
         this.publishEventStep,
       ],
       ctx,
@@ -211,25 +181,27 @@ export class BookingSaga {
     step: SagaStep,
     ctx: BookingContext,
   ): { newState: SagaOrderState; patch: Record<string, any> } {
-    const name = step.constructor.name;
 
-    if (name === this.reserveSeatsStep.constructor.name) {
+    if (step === this.reserveSeatsStep) {
       return {
         newState: 'SEAT_RESERVED',
         patch: { seat: ctx.seats, reservedUntil: (ctx as any).reservedUntil },
       };
     }
-    if (name === this.createSnackOrderStep.constructor.name) {
+    if (step === this.createSnackOrderStep) {
       return { newState: 'SNACK_ORDER_CREATED', patch: { snacks: ctx.snacks } };
     }
-    if (name === this.createInvoiceStep.constructor.name) {
+    if (step === this.createInvoiceStep) {
       return { newState: 'INVOICE_CREATED', patch: { invoice: (ctx as any).invoice } };
     }
-    if (name === this.createSeatTicketsStep.constructor.name) {
+    if (step === this.createSeatTicketsStep) {
       return { newState: 'TICKET_CREATED', patch: { seats: ctx.seats } };
     }
-    if (name === this.publishEventStep.constructor.name) {
-      return { newState: 'COMPLETED', patch: {} };
+    if (step === this.publishEventStep) {
+      const state = (ctx as any).eventPublishFailed
+        ? 'COMPLETED_WITHOUT_EVENT'
+        : 'COMPLETED';
+      return { newState: state, patch: {} };
     }
 
     return { newState: 'PROCESSING', patch: {} };

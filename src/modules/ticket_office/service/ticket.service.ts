@@ -6,6 +6,7 @@ import { TicketNotFoundException } from '../errors/ticket-not-found.exception';
 import type { EventBus } from '@shared/domain/EventBus';
 import { CreateTicket } from '@modules/ticket_office/events/create-ticket.event';
 import { GEO_REPOSITORY_FACTORY_TOKEN, type GeoRepositoryFactory } from '../repository/factory/geo-city-repository.factory';
+import { City } from '@database/region';
 
 export type TicketEvent =
   | CreateTicket;
@@ -79,5 +80,16 @@ export class TicketService {
       throw new TicketNotFoundException(id);
     }
     return TicketResponseDto.fromEntity(ticket);
+  }
+
+  async deleteById(city: City, id: string): Promise<void> {
+    this.logger.warn({ ticketId: id, city }, 'Cancelling ticket');
+    const cityFactory = this.geoRepositoryFactory.forCity(city);
+    const ticketRepository = cityFactory.itemRepository();
+    const removed = await ticketRepository.deleteById(id);
+
+    if (!removed) {
+      throw new TicketNotFoundException(id);
+    }
   }
 }

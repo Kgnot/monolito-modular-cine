@@ -32,4 +32,8 @@ export class LocalTicketOfficePortAdapter implements TicketOfficePort {
       city
     );
   }
+
+  async cancelTicket(id: string, city: City): Promise<void> {
+    await this.api.cancelTicket(id, city);
+  }
 }

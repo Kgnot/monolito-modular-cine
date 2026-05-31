@@ -19,6 +19,12 @@ export interface TicketOfficePort {
     city: City,
   ): Promise<TicketResponse>;
 
+  /**
+   * Cancela un ticket por su id en una ciudad dada.
+   * Devuelve void si la operación fue exitosa, o lanza un error en caso contrario.
+   */
+  cancelTicket(id: string, city: City): Promise<void>;
+
   findTicketById(id: string): Promise<TicketResponse>;
 
   findAllTickets(): Promise<TicketResponse[]>;

@@ -34,4 +34,8 @@ export class TicketOfficeImplApi implements TicketOfficePort {
   async findAllTickets(): Promise<TicketResponse[]> {
     return this.ticketService.findAll();
   }
+
+  async cancelTicket(id: string, city: City): Promise<void> {
+    await this.ticketService.deleteById(city, id);
+  }
 }

@@ -18,4 +18,6 @@ export interface BookingContext {
   reservedUntil?: string;
   invoice?: { invoiceId: string; invoiceNumber: string };
   ticket?: { ticketId: string; qrCode: string };
+  eventPublishFailed?: boolean; // por si el evento falla
+
 }

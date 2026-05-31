@@ -72,12 +72,8 @@ export class PublishEventStep extends SagaStep {
 
       return Result.ok(ctx);
     } catch (e) {
-      // fallo no crítico — el saga ya completó, solo loggear
-      this.logger.error(
-        '[PublishEventStep] Error publicando evento, saga ya completado',
-        e,
-      );
-      return Result.ok(ctx);
+      this.logger.error('[PublishEventStep] Error publicando evento', e);
+      return Result.ok({ ...ctx, eventPublishFailed: true });
     }
   }
 

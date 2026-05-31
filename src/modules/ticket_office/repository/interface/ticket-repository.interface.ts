@@ -14,4 +14,5 @@ export interface TicketRepository {
   create(ticket: CreateTicketData): Promise<TicketEntity>;
   findAll(): Promise<TicketEntity[]>;
   findById(id: string): Promise<TicketEntity | null>;
+  deleteById(id: string): Promise<boolean>;
 }

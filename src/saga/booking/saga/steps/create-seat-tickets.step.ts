@@ -3,6 +3,7 @@ import { Result } from '@shared/utils/Result';
 import * as ports from '@/saga/ports';
 import { SagaStep } from '@/saga/booking/saga/base/saga.step';
 import { BookingContext } from '@/saga/booking/saga/context/booking.context';
+import { InvalidSagaDataException } from '@/saga/booking/error/booking.error';
 
 @Injectable()
 export class CreateSeatTicketsStep extends SagaStep {
@@ -19,16 +20,16 @@ export class CreateSeatTicketsStep extends SagaStep {
     if (!ctx.seats || ctx.seats.length === 0) return Result.ok(ctx);
 
     if (!ctx.saleId) {
-      this.logger.warn('[CreateSeatTicketsStep] saleId missing, skipping ticket creation');
-      return Result.ok(ctx);
+      return Result.error(new InvalidSagaDataException('saleId is required in CreateSeatTicketsStep'));
     }
 
     try {
+      // TODO verificar si show puede ser vacio
       const created = await Promise.all(
         ctx.seats.map((seat) =>
           this.ticketOffice.createTicket(
             ctx.saleId!,
-            seat.seatId,
+            ctx.show?.showId ?? '',
             ctx.customerId,
             seat.price ?? 0,
             ctx.city,
@@ -44,19 +45,27 @@ export class CreateSeatTicketsStep extends SagaStep {
 
       return Result.ok({ ...ctx, seats: seatsWithTickets });
     } catch (e) {
-      this.logger.error('[CreateSeatTicketsStep] Error creando tickets por asiento', e);
+      this.logger.error(
+        '[CreateSeatTicketsStep] Error creando tickets por asiento',
+        e,
+      );
       return Result.error(e);
     }
   }
 
   async compensate(ctx: BookingContext): Promise<void> {
-    // No existe un método standard en el puerto para cancelar tickets desde el saga.
-    // Simplemente logueamos para futuras mejoras (agregar cancelTicket al puerto sería lo ideal).
-    const created = ctx.seats?.filter((s) => (s as any).ticketId).map((s) => (s as any).ticketId) ?? [];
+    const created =
+      ctx.seats
+        ?.filter((s) => (s as any).ticketId)
+        .map((s) => (s as any).ticketId) ?? [];
     if (created.length === 0) return;
 
-    this.logger.warn(`[CreateSeatTicketsStep] Compensando — tickets creados: ${created.join(', ')}`);
-    // TODO: si se añade cancelTicket al puerto, llamarlo aquí para anular los tickets creados.
+    this.logger.warn(
+      `[CreateSeatTicketsStep] Compensando — tickets creados: ${created.join(', ')}`,
+    );
+
+    await Promise.all(
+      created.map((ticketId) => this.ticketOffice.cancelTicket(ticketId, ctx.city)),
+    );
   }
 }
-

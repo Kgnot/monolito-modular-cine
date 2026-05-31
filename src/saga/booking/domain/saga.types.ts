@@ -7,6 +7,7 @@ export type SagaOrderState =
   | 'TICKET_CREATED'
   | 'INVOICE_CREATED'
   | 'COMPLETED'
+  | 'COMPLETED_WITHOUT_EVENT'
   | 'COMPENSATING'
   | 'CANCELLED'
   | 'FAILED';
