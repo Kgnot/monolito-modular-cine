@@ -31,6 +31,10 @@ import {
   PhoneEntity,
   UserEntity,
 } from '@modules/identity/persistence/entity';
+import { CustomerController } from '@modules/identity/controller/customer.controller';
+import { CustomerService } from '@modules/identity/service/customer.service';
+import { CUSTOMER_REPOSITORY_TOKEN } from '@modules/identity/persistence/repository/interfaces/customer.repository';
+import { CustomerRepositoryImpl } from '@modules/identity/persistence/repository/impl/customer.repository.impl';
 
 @Module({
   imports: [
@@ -47,12 +51,14 @@ import {
     EmailController,
     PhoneController,
     IdentificationTypeController,
+    CustomerController
   ],
   providers: [
     // Repositories
     { provide: USER_REPOSITORY_TOKEN, useClass: UserRepositoryImpl },
     { provide: EMAIL_REPOSITORY_TOKEN, useClass: EmailRepositoryImpl },
     { provide: PHONE_REPOSITORY_TOKEN, useClass: PhoneRepositoryImpl },
+    {provide: CUSTOMER_REPOSITORY_TOKEN, useClass: CustomerRepositoryImpl},
     {
       provide: IDENTIFICATION_REPOSITORY_TOKEN,
       useClass: IdentificationRepositoryImpl,
@@ -67,6 +73,7 @@ import {
     EmailService,
     PhoneService,
     IdentificationTypeService,
+    CustomerService,
 
     // API
     { provide: IDENTITY_API_TOKEN, useClass: IdentityApiImpl },
