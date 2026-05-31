@@ -23,11 +23,39 @@ export class SeatTypeRepositoryImpl extends BaseRepositoryImpl implements SeatTy
         });
     }
 
+    async findById(id: number): Promise<Result<SeatType | null>> {
+        return this.tryCatch(async () => {
+            const repo = this.geoDataSource.getRepository(SeatTypeEntity, this.city, this.queryRunner);
+            const entity = await repo.findOne({ where: { id } });
+            if (!entity) return null as any;
+            return SeatType.rehydrate(entity.id, entity.name as any, entity.price);
+        });
+    }
+
     async findAll(): Promise<Result<SeatType[]>> {
         return this.tryCatch(async () => {
             const repo = this.geoDataSource.getRepository(SeatTypeEntity, this.city, this.queryRunner);
             const entities = await repo.find();
             return entities.map(e => SeatType.rehydrate(e.id, e.name as any, e.price));
+        });
+    }
+
+    async save(seatType: SeatType): Promise<Result<SeatType>> {
+        return this.tryCatch(async () => {
+            const repo = this.geoDataSource.getRepository(SeatTypeEntity, this.city, this.queryRunner);
+            const entity = await repo.save({
+                id: seatType.id,
+                name: seatType.type,
+                price: seatType.price,
+            });
+            return SeatType.rehydrate(entity.id, entity.name as any, entity.price);
+        });
+    }
+
+    async delete(id: number): Promise<Result<void>> {
+        return this.tryCatch(async () => {
+            const repo = this.geoDataSource.getRepository(SeatTypeEntity, this.city, this.queryRunner);
+            await repo.delete(id);
         });
     }
 }

@@ -1,0 +1,16 @@
+export { GENRE_REPOSITORY } from './genre.repository.interface';
+export type { GenreRepository } from './genre.repository.interface';
+export { FILM_DIRECTOR_REPOSITORY } from './filmDirector.repository.interface';
+export type { FilmDirectorRepository } from './filmDirector.repository.interface';
+export { MOVIE_REPOSITORY } from './movie.repository.interface';
+export type { MovieRepository } from './movie.repository.interface';
+export { SNACK_CATEGORY_REPOSITORY } from './snackCategory.repository.interface';
+export type { SnackCategoryRepository } from './snackCategory.repository.interface';
+export { SNACK_REPOSITORY } from './snack.repository.interface';
+export type { SnackRepository } from './snack.repository.interface';
+export { SNACK_PRICE_HISTORY_REPOSITORY } from './snackPriceHistory.repository.interface';
+export type { SnackPriceHistoryRepository } from './snackPriceHistory.repository.interface';
+export { SEAT_TYPE_REPOSITORY } from './seatType.repository.interface';
+export type { SeatTypeRepository } from './seatType.repository.interface';
+export { SEAT_TYPE_PRICE_HISTORY_REPOSITORY } from './seatTypePriceHistory.repository.interface';
+export type { SeatTypePriceHistoryRepository } from './seatTypePriceHistory.repository.interface';

@@ -17,6 +17,7 @@ import { ScheduleShowUseCase } from '../../service/use-cases/scheduleShow.usecas
 import { HoldSeatUseCase } from '../../service/use-cases/holdSeat.usecase';
 import { ConfirmSeatUseCase } from '../../service/use-cases/confirmSeat.usecase';
 import { ReleaseSeatUseCase } from '../../service/use-cases/releaseSeat.usecase';
+import { MovieService } from '../../service/movie.service';
 
 @Injectable()
 export class SchedulingApiImpl implements SchedulingApi {
@@ -26,6 +27,7 @@ export class SchedulingApiImpl implements SchedulingApi {
     private readonly holdUseCase: HoldSeatUseCase,
     private readonly confirmUseCase: ConfirmSeatUseCase,
     private readonly releaseUseCase: ReleaseSeatUseCase,
+    private readonly movieService: MovieService,
   ) {}
 
   async scheduleShow(
@@ -102,5 +104,44 @@ export class SchedulingApiImpl implements SchedulingApi {
       seatId: dto.seatId,
     });
     return { success: true };
+  }
+
+  async createMovie(
+    city: string,
+    dto: {
+      id?: string;
+      title: string;
+      durationMin: number;
+      rating?: string | null;
+      genre?: string | null;
+      synopsis?: string | null;
+      releaseDate?: string | null;
+      directors?: string | null;
+      imgUrl?: string | null;
+    },
+  ): Promise<void> {
+    await this.movieService.create(city, dto as any);
+  }
+
+  async updateMovie(
+    city: string,
+    movieId: string,
+    dto: {
+      id?: string;
+      title: string;
+      durationMin: number;
+      rating?: string | null;
+      genre?: string | null;
+      synopsis?: string | null;
+      releaseDate?: string | null;
+      directors?: string | null;
+      imgUrl?: string | null;
+    },
+  ): Promise<void> {
+    await this.movieService.update(city, movieId, dto as any);
+  }
+
+  async deleteMovie(city: string, movieId: string): Promise<void> {
+    await this.movieService.delete(city, movieId);
   }
 }
