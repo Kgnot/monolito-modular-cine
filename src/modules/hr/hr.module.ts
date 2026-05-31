@@ -21,6 +21,8 @@ import { RoleAssignmentService } from '@modules/hr/service/role-assignment.servi
 import { RoleService } from '@modules/hr/service/role.service';
 import { SalaryHistoryService } from '@modules/hr/service/salary-history.service';
 import { UserService } from '@modules/hr/service/user.service';
+import { HRApiImpl } from '@modules/hr/api/impl/hr.api.impl';
+import { HR_API_TOKEN } from '@modules/hr/api/hr.api';
 
 import { DatabaseModule } from '@database/database.module';
 import { ApprovalRequestRepositoryImpl } from '@modules/hr/persistence/repository/impl/approval-request.repository.impl';
@@ -86,63 +88,67 @@ import { City as CityEntity } from '@modules/hr/persistence/entity/city.entity';
     SalaryHistoryController,
     UserController,
   ],
-  providers: [
-    {
-      provide: APPROVAL_REQUEST_REPOSITORY_TOKEN,
-      useClass: ApprovalRequestRepositoryImpl,
-    },
-    {
-      provide: APPROVAL_REQUEST_TYPE_REPOSITORY_TOKEN,
-      useClass: ApprovalRequestTypeRepositoryImpl,
-    },
-    {
-      provide: APPROVAL_STATUS_REPOSITORY_TOKEN,
-      useClass: ApprovalStatusRepositoryImpl,
-    },
-    {
-      provide: CITY_REPOSITORY_TOKEN,
-      useClass: CityRepositoryImpl,
-    },
-    {
-      provide: EMPLOYEE_REPOSITORY_TOKEN,
-      useClass: EmployeeRepositoryImpl,
-    },
-    {
-      provide: EMPLOYEE_HIERARCHY_REPOSITORY_TOKEN,
-      useClass: EmployeeHierarchyRepositoryImpl,
-    },
-    {
-      provide: MOBILITY_HISTORY_REPOSITORY_TOKEN,
-      useClass: MobilityHistoryRepositoryImpl,
-    },
-    {
-      provide: ROLE_ASSIGNMENT_REPOSITORY_TOKEN,
-      useClass: RoleAssignmentRepositoryImpl,
-    },
-    {
-      provide: ROLE_REPOSITORY_TOKEN,
-      useClass: RoleRepositoryImpl,
-    },
-    {
-      provide: SALARY_HISTORY_REPOSITORY_TOKEN,
-      useClass: SalaryHistoryRepositoryImpl,
-    },
-    {
-      provide: USER_REPOSITORY_TOKEN,
-      useClass: UserRepositoryImpl,
-    },
-    ApprovalRequestService,
-    ApprovalRequestTypeService,
-    ApprovalStatusService,
-    CityService,
-    EmployeeService,
-    EmployeeHierarchyService,
-    MobilityHistoryService,
-    RoleAssignmentService,
-    RoleService,
-    SalaryHistoryService,
-    UserService,
-  ],
-  exports: [],
+   providers: [
+     {
+       provide: APPROVAL_REQUEST_REPOSITORY_TOKEN,
+       useClass: ApprovalRequestRepositoryImpl,
+     },
+     {
+       provide: APPROVAL_REQUEST_TYPE_REPOSITORY_TOKEN,
+       useClass: ApprovalRequestTypeRepositoryImpl,
+     },
+     {
+       provide: APPROVAL_STATUS_REPOSITORY_TOKEN,
+       useClass: ApprovalStatusRepositoryImpl,
+     },
+     {
+       provide: CITY_REPOSITORY_TOKEN,
+       useClass: CityRepositoryImpl,
+     },
+     {
+       provide: EMPLOYEE_REPOSITORY_TOKEN,
+       useClass: EmployeeRepositoryImpl,
+     },
+     {
+       provide: EMPLOYEE_HIERARCHY_REPOSITORY_TOKEN,
+       useClass: EmployeeHierarchyRepositoryImpl,
+     },
+     {
+       provide: MOBILITY_HISTORY_REPOSITORY_TOKEN,
+       useClass: MobilityHistoryRepositoryImpl,
+     },
+     {
+       provide: ROLE_ASSIGNMENT_REPOSITORY_TOKEN,
+       useClass: RoleAssignmentRepositoryImpl,
+     },
+     {
+       provide: ROLE_REPOSITORY_TOKEN,
+       useClass: RoleRepositoryImpl,
+     },
+     {
+       provide: SALARY_HISTORY_REPOSITORY_TOKEN,
+       useClass: SalaryHistoryRepositoryImpl,
+     },
+     {
+       provide: USER_REPOSITORY_TOKEN,
+       useClass: UserRepositoryImpl,
+     },
+     ApprovalRequestService,
+     ApprovalRequestTypeService,
+     ApprovalStatusService,
+     CityService,
+     EmployeeService,
+     EmployeeHierarchyService,
+     MobilityHistoryService,
+     RoleAssignmentService,
+     RoleService,
+     SalaryHistoryService,
+     UserService,
+     {
+       provide: HR_API_TOKEN,
+       useClass: HRApiImpl,
+     },
+   ],
+   exports: [HR_API_TOKEN],
 })
 export class HRModule {}
