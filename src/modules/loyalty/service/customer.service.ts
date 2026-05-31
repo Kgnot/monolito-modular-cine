@@ -13,15 +13,15 @@ export class CustomerService {
     private readonly customerRepo: CustomerRepository,
   ) {}
 
-  async create(dto: CreateCustomerDto): Promise<CustomerDto> {
-    this.logger.log(`Creating customer for userId: ${dto.userId}`);
-    const entity = new Customer();
-    entity.userId = dto.userId;
-    entity.cityId = dto.cityId;
-    entity.isActive = true;
-    const saved = await this.customerRepo.save(entity);
-    return CustomerServiceMapper.toDto(saved);
-  }
+  // async create(dto: CreateCustomerDto): Promise<CustomerDto> {
+  //   this.logger.log(`Creating customer for userId: ${dto.userId}`);
+  //   const entity = new Customer();
+  //   entity.userId = dto.userId;
+  //   entity.cityId = dto.cityId;
+  //   entity.isActive = true;
+  //   const saved = await this.customerRepo.save(entity);
+  //   return CustomerServiceMapper.toDto(saved);
+  // }
 
   async findById(id: string): Promise<CustomerDto> {
     const entity = await this.customerRepo.findById(id);

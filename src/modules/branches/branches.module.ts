@@ -29,7 +29,7 @@ import { AuditoriumEntity, AuditoriumStatusEntity, BranchEntity, MultiplexEntity
 import { GeoRepositoryFactoryImpl } from "./infrastructure/persistence/local/geo/GeoRepositoryFactoryImpl";
 import { TypeOrmUnitOfWork } from "./utils/unit-of-work";
 import { UpdateSeatTypeUseCase } from "./application/usecase/UpdateSeatTypeUseCase.usecase";
-import { BranchesImplApi } from "./api/branches-impl.api";
+import { BranchesImplApi } from '@modules/branches/api';
 import { BRANCHES_PORT } from "./api/branches.token";
 import { GetSeatsByIdsUseCase } from '@modules/branches/application/usecase/GetSeatsByIdsUseCase';
 

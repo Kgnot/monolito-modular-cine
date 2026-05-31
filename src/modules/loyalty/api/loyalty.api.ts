@@ -5,7 +5,7 @@ import { RedemptionDto, RedeemRewardDto } from '../service/dto/redemption.dto';
 
 export interface LoyaltyApi {
   // Customers
-  createCustomer(dto: CreateCustomerDto): Promise<CustomerDto>;
+  // createCustomer(dto: CreateCustomerDto): Promise<CustomerDto>;
   findCustomerById(id: string): Promise<CustomerDto>;
   findCustomerByUserId(userId: string): Promise<CustomerDto>;
 

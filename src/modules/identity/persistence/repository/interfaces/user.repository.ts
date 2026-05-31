@@ -4,7 +4,7 @@ export interface UserRepository {
   save(user: UserEntity): Promise<UserEntity>;
   findById(id: string): Promise<UserEntity | null>;
   findAll(): Promise<UserEntity[]>;
-  delete(id: string): Promise<void>;
+  deleteById(id: string): Promise<void>;
 }
 
 export const USER_REPOSITORY_TOKEN = Symbol('UserRepository');

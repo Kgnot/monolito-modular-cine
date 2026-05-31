@@ -1,5 +1,8 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { type IdentificationTypeRepository, IDENTIFICATION_TYPE_REPOSITORY_TOKEN } from '../persistence/repository/interfaces/identification-type.repository';
+import {
+  IDENTITY_REPOSITORY_FACTORY_SYMBOL,
+  type IdentityRepositoryFactory,
+} from '@modules/identity/persistence/repository/factory/identity-repository.factory';
 
 export interface IdentificationTypeDto {
   id: number;
@@ -9,15 +12,24 @@ export interface IdentificationTypeDto {
 
 @Injectable()
 export class IdentificationTypeService {
-  private readonly logger = new Logger(IdentificationTypeService.name);
+  private readonly logger = new Logger(
+    IdentificationTypeService.name,
+  );
 
   constructor(
-    @Inject(IDENTIFICATION_TYPE_REPOSITORY_TOKEN)
-    private readonly repo: IdentificationTypeRepository,
+    @Inject(IDENTITY_REPOSITORY_FACTORY_SYMBOL)
+    private readonly factory: IdentityRepositoryFactory,
   ) {}
 
   async findAll(): Promise<IdentificationTypeDto[]> {
-    const entities = await this.repo.findAll();
-    return entities.map((e) => ({ id: e.id, code: e.code, name: e.name }));
+    const entities = await this.factory
+      .identificationTypeRepository()
+      .findAll();
+
+    return entities.map((e) => ({
+      id: e.id,
+      code: e.code,
+      name: e.name,
+    }));
   }
 }

@@ -1,7 +1,7 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {Controller, Get, Param, Patch } from '@nestjs/common';
+import {ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CustomerService } from '../service/customer.service';
-import { CreateCustomerRequest } from './dto/customer.request';
+// import { CreateCustomerRequest } from './dto/customer.request';
 import { CustomerResponse } from './dto/customer.response';
 import { CustomerControllerMapper } from './mapper/customer.mapper';
 
@@ -10,13 +10,13 @@ import { CustomerControllerMapper } from './mapper/customer.mapper';
 export class CustomerController {
   constructor(private readonly customerService: CustomerService) {}
 
-  @Post()
-  @ApiOperation({ summary: 'Register a new loyalty customer' })
-  @ApiCreatedResponse({ type: CustomerResponse })
-  async create(@Body() body: CreateCustomerRequest): Promise<CustomerResponse> {
-    const dto = await this.customerService.create({ userId: body.userId, cityId: body.cityId });
-    return CustomerControllerMapper.toResponse(dto);
-  }
+  // @Post()
+  // @ApiOperation({ summary: 'Register a new loyalty customer' })
+  // @ApiCreatedResponse({ type: CustomerResponse })
+  // async create(@Body() body: CreateCustomerRequest): Promise<CustomerResponse> {
+  //   const dto = await this.customerService.create({ userId: body.userId, cityId: body.cityId });
+  //   return CustomerControllerMapper.toResponse(dto);
+  // }
 
   @Get()
   @ApiOperation({ summary: 'List all customers' })

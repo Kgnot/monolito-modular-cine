@@ -4,19 +4,30 @@ import { CustomerService } from '../service/customer.service';
 import { CustomerControllerMapper } from '@modules/identity/controller/mapper/customer.mapper';
 import { CreateCustomerRequest } from '@modules/identity/controller/dto/customer.request';
 import { CustomerResponse } from '@modules/identity/controller/dto/customer.response';
-
-
+import { CreateCustomerUseCase } from '@modules/identity/service/usecase/create-customer.use-case';
 
 @ApiTags('Identity - Customers')
 @Controller('identity/customers')
 export class CustomerController {
-  constructor(private readonly customerService: CustomerService) {}
+  constructor(
+    private readonly customerService: CustomerService,
+    private readonly createCustomerUseCase: CreateCustomerUseCase,
+  ) {}
 
   @Post()
-  @ApiOperation({ summary: 'Register a new loyalty customer' })
+  @ApiOperation({ summary: 'Register a new user and loyalty customer in one step' })
   @ApiCreatedResponse({ type: CustomerResponse })
   async create(@Body() body: CreateCustomerRequest): Promise<CustomerResponse> {
-    const dto = await this.customerService.create({ userId: body.userId, cityId: body.cityId });
+    const dto = await this.createCustomerUseCase.execute({
+      firstName: body.firstName,
+      lastName: body.lastName,
+      birthDate: body.birthDate,
+      email: body.email,
+      phone: body.phone,
+      identificationTypeId: body.identificationTypeId,
+      identificationNumber: body.identificationNumber,
+      cityId: body.cityId,
+    });
     return CustomerControllerMapper.toResponse(dto);
   }
 

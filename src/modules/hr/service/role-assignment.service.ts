@@ -82,7 +82,7 @@ export class RoleAssignmentService {
       cityId: entity.cityId,
       externalMultiplexId: entity.externalMultiplexId,
       startDate: entity.startDate,
-      endDate: entity.endDate,
+      endDate: entity.endDate ||  undefined,
       changeReason: entity.changeReason,
       approvedById: entity.approvedById,
     };

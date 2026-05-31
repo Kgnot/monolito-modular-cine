@@ -20,9 +20,9 @@ export class LoyaltyApiImpl implements LoyaltyApi {
     private readonly redeemRewardUseCase: RedeemRewardUseCase,
   ) {}
 
-  createCustomer(dto: CreateCustomerDto): Promise<CustomerDto> {
-    return this.customerService.create(dto);
-  }
+  // createCustomer(dto: CreateCustomerDto): Promise<CustomerDto> {
+  //   return this.customerService.create(dto);
+  // }
 
   findCustomerById(id: string): Promise<CustomerDto> {
     return this.customerService.findById(id);
