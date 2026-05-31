@@ -136,11 +136,16 @@ export const ticketPurchasedHtmlTemplate = (
                         <p style="margin:0 0 4px;color:#ffffff;font-size:14px;font-weight:600;">${data.movieTitle ?? 'N/D'}</p>
                         <p style="margin:0;color:#666666;font-size:12px;">${data.branchName ?? 'N/D'} · ${data.startAt ?? 'N/D'}</p>
                       </td>
-                      <td width="45%" style="text-align:center;vertical-align:middle;">
-                        <img src="${payload.data.qrCode}"
-                          alt="Codigo QR de entrada"
-                          width="120" height="120"
-                          style="display:block;margin:0 auto;border:2px solid #c9941a;border-radius:10px;" />
+                       <td width="45%" style="text-align:center;vertical-align:middle;">
+                        ${((payload.data.tickets ?? []) as any[]).map((ticket) => `
+                          <div style="display:inline-block;margin:6px;text-align:center;">
+                            <img src="${ticket.qrDataUrl ?? ''}"
+                              alt="Codigo QR de entrada"
+                              width="120" height="120"
+                              style="display:block;margin:0 auto;border:2px solid #c9941a;border-radius:10px;" />
+                            <div style="margin-top:6px;color:#aaaaaa;font-size:11px;">${ticket.ticketId ?? ''}</div>
+                          </div>
+                        `).join('')}
                         <p style="margin:8px 0 0;color:#444444;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;">Escanear en puerta</p>
                       </td>
                     </tr>

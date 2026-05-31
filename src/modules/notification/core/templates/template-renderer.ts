@@ -10,6 +10,7 @@ import { pointsEarnedHtmlTemplate } from '@modules/notification/core/templates/p
 import { ticketPurchasedSmsTemplate } from '@modules/notification/core/templates/ticket-purchased.sms.template';
 import { invoiceGeneratedSmsTemplate } from '@modules/notification/core/templates/invoice-generated.sms.template';
 import { pointsEarnedSmsTemplate } from '@modules/notification/core/templates/points-earned.sms.template';
+import QRCode from 'qrcode';
 
 export class NotificationTemplateRenderer {
   constructor(private readonly channel: NotificationChannel = 'email') {}
@@ -41,7 +42,7 @@ export class NotificationTemplateRenderer {
     },
   ];
 
-  render(event: DomainEvent): Promise<string> {
+  async render(event: DomainEvent): Promise<string> {
     const match = this.patterns.find((p) => p.pattern.test(event.eventType));
     if (!match) {
       return Promise.reject(
@@ -50,6 +51,31 @@ export class NotificationTemplateRenderer {
     }
 
     const payload = NotificationPayloadFactory.fromEvent(event);
+
+    // If ticket purchased and sending email, generate QR images per ticket
+    if (this.channel === 'email' && /^ticket\.purchased$|^evento\.crear\.ticket$/.test(event.eventType)) {
+      try {
+        const tickets = (payload as any).data?.tickets as Array<any> | undefined;
+        const saleId = (payload as any).data?.saleId as string | undefined;
+        if (Array.isArray(tickets) && tickets.length > 0) {
+          await Promise.all(
+            tickets.map(async (t) => {
+              const value = t.ticketId ?? `${saleId ?? ''}:${t.seatId ?? ''}`;
+              // generate data URL PNG
+              try {
+                t.qrDataUrl = await QRCode.toDataURL(String(value), { type: 'image/png', width: 300 });
+              } catch (err) {
+                // fallback: leave undefined
+                t.qrDataUrl = undefined;
+              }
+            }),
+          );
+        }
+      } catch (err) {
+        // ignore QR generation errors and continue rendering without QR
+      }
+    }
+
     const body = match.handler(payload);
     return Promise.resolve(body);
   }
