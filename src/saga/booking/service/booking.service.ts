@@ -38,4 +38,27 @@ export class BookingService {
     }
     return Result.ok(customerFound);
   }
+
+  async findCompletedByCustomerId(
+    customerId: string,
+    city: City,
+  ): Promise<Result<SagaOrderEntity[]>> {
+    const repository = this.repositoryFactory
+      .forCity(city)
+      .sagaOrderRepository();
+    if (!repository) {
+      return Result.error(
+        new NoRepositoryFoundCityException(`No se pudo obtener el repositorio para la ciudad ${city}`),
+      );
+    }
+    const customerFound = await repository.findCompletedByCustomerId(customerId);
+    if (!customerFound) {
+      return Result.error(
+        new ActiveBookingNotFoundException(customerId),
+      );
+    }
+    return Result.ok(customerFound);
+  }
+
+
 }

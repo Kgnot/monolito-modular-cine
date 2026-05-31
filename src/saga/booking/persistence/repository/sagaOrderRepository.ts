@@ -5,6 +5,7 @@ export interface SagaOrderRepository {
   save(entity: SagaOrderEntity): Promise<SagaOrderEntity>;
   findBySaleId(saleId: string): Promise<SagaOrderEntity | null>;
   findActiveByCustomerId(customerId: string): Promise<SagaOrderEntity[]>;
+  findCompletedByCustomerId(customerId: string): Promise<SagaOrderEntity[]>;
   findActiveBySaleId(saleId: string): Promise<SagaOrderEntity | null>;
   transition(
     sagaId: string,

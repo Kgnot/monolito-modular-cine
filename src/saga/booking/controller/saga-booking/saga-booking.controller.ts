@@ -96,4 +96,41 @@ export class SagaBookingController {
       city,
     });
   }
+
+  @Get('customer/:customerId')
+  @ApiOperation({
+    summary: 'Find active booking saga by customer',
+  })
+  @ApiParam({
+    name: 'customerId',
+    description: 'Customer identifier',
+  })
+  @ApiQuery({
+    name: 'city',
+    enum: City,
+    required: true,
+    description: 'City context',
+  })
+  @ApiOkResponse({
+    description: 'Active booking saga retrieved',
+  })
+  async findCompletedByCustomerId(
+    @Param('customerId') customerId: string,
+    @Query('city') city: City,
+  ) {
+    if (!city) {
+      throw new BadRequestException('Query parameter "city" is required');
+    }
+    const booking = await this.service.findCompletedByCustomerId(customerId, city);
+
+    if (booking.isError()) {
+      throw booking.getError();
+    }
+
+    return createApiResponse({
+      success: true,
+      data: booking,
+      city,
+    });
+  }
 }

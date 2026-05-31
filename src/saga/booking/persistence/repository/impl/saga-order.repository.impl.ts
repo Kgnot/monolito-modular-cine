@@ -55,6 +55,21 @@ export class SagaOrderRepositoryImpl implements SagaOrderRepository {
     }
   }
 
+  async findCompletedByCustomerId(customerId: string): Promise<SagaOrderEntity[]> {
+    try {
+      return await this.repo(SagaOrderEntity).find({
+        where: {
+          customerId,
+          state: 'COMPLETED' satisfies SagaOrderState,
+        },
+        order: { createdAt: 'DESC' },
+      });
+    } catch (error) {
+      this.logger.error('[SagaOrderRepository] findActiveByCustomerId failed', error);
+      return [];
+    }
+  }
+
   async transition(
     sagaId: string,
     newState: SagaOrderState,

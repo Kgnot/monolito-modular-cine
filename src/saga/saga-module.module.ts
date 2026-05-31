@@ -28,6 +28,7 @@ import { ReserveSeatsStep } from '@/saga/booking/saga/steps/reserve-seat.step';
 import { CreateSnackOrderStep } from '@/saga/booking/saga/steps/create-snack-order.step';
 import { CreateInvoiceStep } from '@/saga/booking/saga/steps/create-invoice.step';
 import { CreateTicketStep } from '@/saga/booking/saga/steps/create-ticket.step';
+import { CreateSeatTicketsStep } from '@/saga/booking/saga/steps/create-seat-tickets.step';
 import { PublishEventStep } from '@/saga/booking/saga/steps/publish-event.step';
 import { BookingService } from '@/saga/booking/service/booking.service';
 
@@ -71,6 +72,7 @@ import { BookingService } from '@/saga/booking/service/booking.service';
     CreateSnackOrderStep,
     CreateInvoiceStep,
     CreateTicketStep,
+    CreateSeatTicketsStep,
     PublishEventStep,
   ],
 })

@@ -8,6 +8,7 @@ import { ReserveSeatsStep } from '@/saga/booking/saga/steps/reserve-seat.step';
 import { CreateSnackOrderStep } from '@/saga/booking/saga/steps/create-snack-order.step';
 import { CreateInvoiceStep } from '@/saga/booking/saga/steps/create-invoice.step';
 import { CreateTicketStep } from '@/saga/booking/saga/steps/create-ticket.step';
+import { CreateSeatTicketsStep } from '@/saga/booking/saga/steps/create-seat-tickets.step';
 import { PublishEventStep } from '@/saga/booking/saga/steps/publish-event.step';
 import { BookingContext } from '@/saga/booking/saga/context/booking.context';
 import { BookingCommand } from '@/saga/booking/saga/booking.command';
@@ -18,6 +19,7 @@ import { SagaOrderRepository } from '../persistence/repository/sagaOrderReposito
 import { SagaOrderEntity } from '../persistence/entity/saga-order.entity';
 import { SagaOrderState } from '@/saga/booking/domain/saga.types';
 import { randomUUID } from 'crypto';
+import * as ports from '@/saga/ports';
 import {
   ActiveSagaAlreadyCompletedException,
   ActiveSagaNotFoundException,
@@ -37,7 +39,10 @@ export class BookingSaga {
     private readonly createSnackOrderStep: CreateSnackOrderStep,
     private readonly createInvoiceStep: CreateInvoiceStep,
     private readonly createTicketStep: CreateTicketStep,
+    private readonly createSeatTicketsStep: CreateSeatTicketsStep,
     private readonly publishEventStep: PublishEventStep,
+    @Inject(ports.SAGA_SCHEDULING_PORT)
+    private readonly scheduling: ports.SchedulingPort,
   ) {}
 
   // ─── Flujo 1: inicio del saga ────────────────────────────────────────────────
@@ -117,11 +122,35 @@ export class BookingSaga {
       saleId: sagaEntity.saleId,
     };
 
+    // Confirmar asientos al recibir el pago: marcar como SOLD y borrar la reservación
+    try {
+      if (ctx.seats?.length) {
+        this.logger.debug('[SAGA] Confirmando asientos tras pago');
+        await Promise.all(
+          ctx.seats.map((seat) =>
+            this.scheduling.confirmSeat(ctx.city, {
+              showId: ctx.show!.showId,
+              seatId: seat.seatId,
+              customerId: ctx.customerId,
+            }),
+          ),
+        );
+      }
+    } catch (e) {
+      this.logger.error('[SAGA] Error confirmando asientos tras pago', e);
+      await this._tryTransition(repo, ctx.sagaId, 'FAILED', {
+        failureReason: String((e as any)?.message ?? e),
+        failedAt: new Date().toISOString(),
+      });
+      throw e;
+    }
+
     await this._run(
       [
         this.createSnackOrderStep,
         this.createInvoiceStep,
-        this.createTicketStep,
+        // crear un ticket por cada asiento para permitir QR por ticket
+        this.createSeatTicketsStep,
         this.publishEventStep,
       ],
       ctx,
@@ -196,8 +225,8 @@ export class BookingSaga {
     if (name === this.createInvoiceStep.constructor.name) {
       return { newState: 'INVOICE_CREATED', patch: { invoice: (ctx as any).invoice } };
     }
-    if (name === this.createTicketStep.constructor.name) {
-      return { newState: 'TICKET_CREATED', patch: { ticket: (ctx as any).ticket } };
+    if (name === this.createSeatTicketsStep.constructor.name) {
+      return { newState: 'TICKET_CREATED', patch: { seats: ctx.seats } };
     }
     if (name === this.publishEventStep.constructor.name) {
       return { newState: 'COMPLETED', patch: {} };

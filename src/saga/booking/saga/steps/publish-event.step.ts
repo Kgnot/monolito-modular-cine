@@ -22,6 +22,8 @@ export class PublishEventStep extends SagaStep {
       const tickets = (ctx.seats ?? []).map((seat) => ({
         seatId: seat.seatId,
         price: seat.price,
+        ticketId: (seat as any).ticketId ?? undefined,
+        qrCode: (seat as any).qrCode ?? undefined,
       }));
 
       const snacks = (ctx.snacks ?? []).map((snack) => ({
@@ -44,9 +46,10 @@ export class PublishEventStep extends SagaStep {
             customerEmail: ctx.customer!.email,
             customerPhone: ctx.customer!.phone ?? '',
             saleId: ctx.saleId ?? '',
-            ticketId: ctx.ticket?.ticketId ?? '',
+            // root-level ticketId/qrCode: prefer ctx.ticket (legacy), otherwise use first seat
+            ticketId: ctx.ticket?.ticketId ?? (tickets[0]?.ticketId ?? ''),
             showSeatId: ctx.seats?.[0]?.seatId ?? '',
-            qrCode: ctx.ticket?.qrCode ?? '',
+            qrCode: ctx.ticket?.qrCode ?? (tickets[0]?.qrCode ?? ''),
             movieTitle: ctx.show?.title ?? '',
             branchName: ctx.show?.multiplex.name ?? '',
             startAt: ctx.show?.date ?? '',
