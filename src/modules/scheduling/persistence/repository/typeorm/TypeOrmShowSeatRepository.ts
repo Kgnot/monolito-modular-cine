@@ -58,32 +58,6 @@ export class TypeOrmShowSeatRepository
     });
   }
 
-  async findByCustomerId(customerId: string): Promise<Result<ShowSeat[]>> {
-    return this.tryCatch(async () => {
-      const repo = this.geoDataSource.getRepository(
-        ShowSeat,
-        this.city,
-        this.queryRunner,
-      );
-      return repo.find({ where: { customerId } });
-    });
-  }
-
-  async findActiveByCustomerId(customerId: string): Promise<Result<ShowSeat[]>> {
-    return this.tryCatch(async () => {
-      const repo = this.geoDataSource.getRepository(
-        ShowSeat,
-        this.city,
-        this.queryRunner,
-      );
-      const seats = await repo.find({ where: { customerId } });
-      const now = new Date();
-      return seats.filter(
-        (seat) => seat.reservedUntil !== null && seat.reservedUntil > now,
-      );
-    });
-  }
-
   async save(seat: ShowSeat): Promise<Result<void>> {
     return this.tryCatch(async () => {
       const repo = this.geoDataSource.getRepository(
@@ -116,28 +90,58 @@ export class TypeOrmShowSeatRepository
   async holdSeat(params: {
     showId: string;
     seatId: string;
-    customerId: string;
     heldStatusId: number;
-    reservedUntil: Date;
-  }): Promise<Result<{ affected: number }>> {
+  }): Promise<Result<{ affected: number; showSeatId: string }>> {
     return this.tryCatch(async () => {
-      const repo = this.geoDataSource.getRepository(
-        ShowSeat,
-        this.city,
-        this.queryRunner,
-      );
+      const repo = this.geoDataSource.getRepository(ShowSeat, this.city, this.queryRunner);
 
       const result = await repo
         .createQueryBuilder()
         .update(ShowSeat)
-        .set({
-          statusId: params.heldStatusId,
-          customerId: params.customerId,
-          reservedUntil: params.reservedUntil,
-        })
+        .set({ statusId: params.heldStatusId })
         .where('show_id = :showId', { showId: params.showId })
-        .andWhere('id = :id', { id: params.seatId })          // id en vez de seatId
+        .andWhere('id = :id', { id: params.seatId })
         .andWhere('status_id = :availableId', { availableId: SeatStatus.AVAILABLE })
+        .returning('id')
+        .execute();
+
+      const showSeatId = result.raw?.[0]?.id ?? params.seatId;
+      return { affected: result.affected ?? 0, showSeatId };
+    });
+  }
+
+  async releaseSeat(params: {
+    showId: string;
+    seatId: string;
+    availableStatusId: number;
+  }): Promise<Result<{ affected: number }>> {
+    return this.tryCatch(async () => {
+      const repo = this.geoDataSource.getRepository(ShowSeat, this.city, this.queryRunner);
+      const result = await repo
+        .createQueryBuilder()
+        .update(ShowSeat)
+        .set({ statusId: params.availableStatusId })
+        .where('show_id = :showId', { showId: params.showId })
+        .andWhere('id = :id', { id: params.seatId })
+        .execute();
+
+      return { affected: result.affected ?? 0 };
+    });
+  }
+  async confirmSeat(params: {
+    showId: string;
+    seatId: string;
+    soldStatusId: number;
+  }): Promise<Result<{ affected: number }>> {
+    return this.tryCatch(async () => {
+      const repo = this.geoDataSource.getRepository(ShowSeat, this.city, this.queryRunner);
+      const result = await repo
+        .createQueryBuilder()
+        .update(ShowSeat)
+        .set({ statusId: params.soldStatusId })
+        .where('show_id = :showId', { showId: params.showId })
+        .andWhere('id = :id', { id: params.seatId })
+        .andWhere('status_id = :heldId', { heldId: SeatStatus.HELD })
         .execute();
 
       return { affected: result.affected ?? 0 };

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { TypeOrmUnitOfWork } from '../../utils/unit-of-work';
 import { City } from '@database/region';
 
@@ -11,6 +11,9 @@ export interface ConfirmSeatCommand {
 
 @Injectable()
 export class ConfirmSeatUseCase {
+  private readonly logger = new Logger(ConfirmSeatUseCase.name);
+  private soldStatusId: number | null = null;
+
   constructor(private readonly work: TypeOrmUnitOfWork) {}
 
   async execute(cmd: ConfirmSeatCommand): Promise<void> {
@@ -21,25 +24,55 @@ export class ConfirmSeatUseCase {
     if (!customerId) throw new Error('customerId is required');
 
     await this.work.execute(city as City, async (factory) => {
-      const showResult = await factory.showRepository().findById(showId);
-      if (showResult.isError()) throw showResult.getError();
-      const show = showResult.getValue();
-      if (!show) throw new Error('Show not found');
+      // 1. Verificar que la reservación existe y pertenece al customer
+      const reservationResult = await factory
+        .seatReservationRepository()
+        .findByShowSeatId(seatId);
 
-      const seat = show.seats.find((s) => s.seatId === seatId);
-      if (!seat) throw new Error('Seat not found');
-      if (seat.customerId !== customerId) throw new Error('Seat does not belong to this customer');
+      if (reservationResult.isError()) throw reservationResult.getError();
+      const reservation = reservationResult.getValue();
 
-      const soldResult = await factory.showSeatStatusRepository().findByCode('SOLD');
-      if (soldResult.isError()) throw soldResult.getError();
-      const sold = soldResult.getValue();
-      if (!sold) throw new Error('SOLD seat status not found');
+      if (!reservation) throw new Error('No active reservation found for this seat');
+      if (reservation.customerId !== customerId) {
+        throw new Error('Seat does not belong to this customer');
+      }
 
-      seat.reservedUntil = null;
-      seat.statusId = sold.id;
+      const soldStatusId = await this.getSoldStatusId(city as City, factory);
 
-      const saveResult = await factory.showRepository().save(show);
-      if (saveResult.isError()) throw saveResult.getError();
+      // 2. UPDATE atómico — cambiar status a SOLD
+      const confirmResult = await factory.showSeatRepository().confirmSeat({
+        showId,
+        seatId,
+        soldStatusId,
+      });
+
+      if (confirmResult.isError()) throw confirmResult.getError();
+      const { affected } = confirmResult.getValue();
+
+      if (affected === 0) {
+        throw new Error('Seat not found or not in HELD status');
+      }
+
+      // 3. Borrar la reservación — ya no es necesaria
+      const deleteResult = await factory
+        .seatReservationRepository()
+        .deleteByShowSeatId(seatId);
+
+      if (deleteResult.isError()) throw deleteResult.getError();
+
+      this.logger.debug(`Seat confirmado — seatId: ${seatId}, customerId: ${customerId}`);
     });
+  }
+
+  private async getSoldStatusId(city: City, factory: any): Promise<number> {
+    if (this.soldStatusId !== null) return this.soldStatusId;
+
+    const result = await factory.showSeatStatusRepository().findByCode('SOLD');
+    if (result.isError()) throw result.getError();
+    const status = result.getValue();
+    if (!status) throw new Error('SOLD seat status not found');
+
+    this.soldStatusId = status.id;
+    return this.soldStatusId || -1;
   }
 }

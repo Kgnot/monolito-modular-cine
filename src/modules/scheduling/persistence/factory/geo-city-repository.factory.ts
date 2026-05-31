@@ -5,6 +5,7 @@ import { ShowRepository } from '../repository/i/ShowRepository';
 import { ShowSeatStatusRepository } from '../repository/i/ShowSeatStatusRepository';
 import { City } from '@database/region';
 import { ShowSeatRepository } from '../repository/i/ShowSeatRepository';
+import { SeatReservationRepository } from '@modules/scheduling/persistence/repository/i/SeatReservationRepository';
 
 export interface CityRepositoryFactory {
   formatRepository(): FormatRepository;
@@ -13,6 +14,7 @@ export interface CityRepositoryFactory {
   showRepository():ShowRepository;
   showSeatRepository():ShowSeatRepository;
   showSeatStatusRepository():ShowSeatStatusRepository;
+  seatReservationRepository():SeatReservationRepository;
 }
 
 export interface GeoRepositoryFactory {

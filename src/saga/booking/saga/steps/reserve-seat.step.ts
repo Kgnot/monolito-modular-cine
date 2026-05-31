@@ -26,6 +26,7 @@ export class ReserveSeatsStep extends SagaStep {
             showId: ctx.show!.showId,
             seatId: seat.seatId,
             customerId: ctx.customerId,
+            saleId: ctx.saleId ?? undefined,
             holdTtlSeconds: this.reservationTtlSeconds,
           }),
         ),
@@ -47,10 +48,14 @@ export class ReserveSeatsStep extends SagaStep {
     if (!ctx.seats?.length) return;
 
     this.logger.warn('[ReserveSeatsStep] Compensando — liberando asientos');
-    // await Promise.all(
-    //   ctx.seats.map((seat) =>
-    //     this.scheduling.releaseSeat(ctx.city, { showId: ctx.show!.showId, seatId: seat.seatId }), // TODO:
-    //   ),
-    // );
+    await Promise.all(
+      ctx.seats.map(
+        (seat) =>
+          this.scheduling.releaseSeat(ctx.city, {
+            showId: ctx.show!.showId,
+            seatId: seat.seatId,
+          }),
+      ),
+    );
   }
 }

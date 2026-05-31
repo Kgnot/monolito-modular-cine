@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { TypeOrmUnitOfWork } from '../../utils/unit-of-work';
 import { City } from '@database/region';
 
@@ -10,6 +10,9 @@ export interface ReleaseSeatCommand {
 
 @Injectable()
 export class ReleaseSeatUseCase {
+  private readonly logger = new Logger(ReleaseSeatUseCase.name);
+  private availableStatusId: number | null = null;
+
   constructor(private readonly work: TypeOrmUnitOfWork) {}
 
   async execute(cmd: ReleaseSeatCommand): Promise<void> {
@@ -19,32 +22,59 @@ export class ReleaseSeatUseCase {
     if (!seatId) throw new Error('seatId is required');
 
     await this.work.execute(city as City, async (factory) => {
-      const showResult = await factory.showRepository().findById(showId);
-      if (showResult.isError()) throw showResult.getError();
-      const show = showResult.getValue();
-      if (!show) throw new Error('Show not found');
+      const availableStatusId = await this.getAvailableStatusId(city as City, factory);
 
-      const seat = show.seats.find((s) => s.seatId === seatId);
-      if (!seat) throw new Error('Seat not found');
+      // 1. Verificar que existe la reservación y no está expirada
+      const reservationResult = await factory
+        .seatReservationRepository()
+        .findByShowSeatId(seatId);
 
-      const now = new Date();
-      if (seat.reservedUntil && seat.reservedUntil > now) {
-        throw new Error('Seat hold not expired');
+      if (reservationResult.isError()) throw reservationResult.getError();
+      const reservation = reservationResult.getValue();
+
+      if (reservation) {
+        const now = new Date();
+        if (reservation.reservedUntil > now) {
+          throw new Error('Seat hold not expired');
+        }
+        // Borrar la reservación
+        const deleteResult = await factory
+          .seatReservationRepository()
+          .deleteByShowSeatId(seatId);
+        if (deleteResult.isError()) throw deleteResult.getError();
       }
 
-      const availableResult = await factory
-        .showSeatStatusRepository()
-        .findByCode('AVAILABLE');
-      if (availableResult.isError()) throw availableResult.getError();
-      const available = availableResult.getValue();
-      if (!available) throw new Error('AVAILABLE seat status not found');
+      // 2. UPDATE atómico — volver a AVAILABLE
+      const releaseResult = await factory.showSeatRepository().releaseSeat({
+        showId,
+        seatId,
+        availableStatusId,
+      });
 
-      seat.statusId = available.id;
-      seat.customerId = null;
-      seat.reservedUntil = null;
+      if (releaseResult.isError()) throw releaseResult.getError();
+      const { affected } = releaseResult.getValue();
 
-      const saveResult = await factory.showRepository().save(show);
-      if (saveResult.isError()) throw saveResult.getError();
+      if (affected === 0) {
+        this.logger.warn(`Silla no encontrada o ya disponible — seatId: ${seatId}`);
+        throw new Error('Seat not found or already available');
+      }
+
+      this.logger.debug(`Seat liberado — seatId: ${seatId}`);
     });
+  }
+
+  private async getAvailableStatusId(
+    city: City,
+    factory: any,
+  ): Promise<number> {
+    if (this.availableStatusId !== null) return this.availableStatusId;
+
+    const result = await factory.showSeatStatusRepository().findByCode('AVAILABLE');
+    if (result.isError()) throw result.getError();
+    const status = result.getValue();
+    if (!status) throw new Error('AVAILABLE seat status not found');
+
+    this.availableStatusId = status.id;
+    return this.availableStatusId || -1;
   }
 }

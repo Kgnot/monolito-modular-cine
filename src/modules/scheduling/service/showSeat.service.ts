@@ -14,23 +14,11 @@ export class ShowSeatService {
     private readonly geoFactory: GeoRepositoryFactory,
   ) {}
 
-  async findAll(city: string, showId?: string, customerId?: string): Promise<ShowSeatResponseDto[]> {
+  async findAll(city: string, showId?: string): Promise<ShowSeatResponseDto[]> {
     const result = await this.geoFactory
       .forCity(city as City)
       .showSeatRepository()
       .findAll(showId);
-    if (result.isError()) return [];
-    const seats = customerId
-      ? result.getValue().filter((seat) => seat.customerId === customerId)
-      : result.getValue();
-    return seats.map(toShowSeatResponse);
-  }
-
-  async findActiveByCustomerId(city: string, customerId: string): Promise<ShowSeatResponseDto[]> {
-    const result = await this.geoFactory
-      .forCity(city as City)
-      .showSeatRepository()
-      .findActiveByCustomerId(customerId);
     if (result.isError()) return [];
     return result.getValue().map(toShowSeatResponse);
   }
@@ -58,8 +46,6 @@ export class ShowSeatService {
     seat.showId = dto.showId;
     seat.seatId = dto.seatId;
     seat.statusId = dto.statusId;
-    seat.reservedUntil = dto.reservedUntil ? new Date(dto.reservedUntil) : null;
-    seat.customerId = dto.customerId ?? null;
 
     const result = await this.geoFactory
       .forCity(city as City)
@@ -77,7 +63,6 @@ export class ShowSeatService {
 
   async update(id: string, dto: UpdateShowSeatDto, city: string): Promise<ShowSeatResponseDto> {
     const repo = this.geoFactory.forCity(city as City).showSeatRepository();
-
     const findResult = await repo.findById(id);
     if (findResult.isError() || !findResult.getValue()) {
       throw new NotFoundException(`ShowSeat with id ${id} not found`);
@@ -85,8 +70,6 @@ export class ShowSeatService {
 
     const seat = findResult.getValue();
     if (dto.statusId !== undefined) seat.statusId = dto.statusId;
-    if (dto.reservedUntil !== undefined) seat.reservedUntil = new Date(dto.reservedUntil);
-    if (dto.customerId !== undefined) seat.customerId = dto.customerId;
 
     const saveResult = await repo.save(seat);
     if (saveResult.isError()) throw saveResult.getError();
@@ -95,12 +78,10 @@ export class ShowSeatService {
 
   async delete(id: string, city: string): Promise<void> {
     const repo = this.geoFactory.forCity(city as City).showSeatRepository();
-
     const findResult = await repo.findById(id);
     if (findResult.isError() || !findResult.getValue()) {
       throw new NotFoundException(`ShowSeat with id ${id} not found`);
     }
-
     const deleteResult = await repo.delete(id);
     if (deleteResult.isError()) throw deleteResult.getError();
   }

@@ -3,10 +3,11 @@ import {
   ConfirmSeatRequestDto,
   HoldSeatRequestDto,
   HoldSeatResponseDto,
+  ReleaseSeatRequestDto,
   ScheduleShowRequestDto,
   ScheduleShowResponseDto,
   SchedulingPort,
-} from '../scheduling.port';
+} from '@/saga/ports';
 import { type SchedulingApi } from '@modules/scheduling/api';
 import { SCHEDULING_API } from '@modules/scheduling/persistence/repository/tokens';
 
@@ -14,6 +15,13 @@ import { SCHEDULING_API } from '@modules/scheduling/persistence/repository/token
 export class LocalSchedulingPortAdapter implements SchedulingPort {
   private logger = new Logger('LocalSchedulingPortAdapter');
   constructor(@Inject(SCHEDULING_API) private readonly api: SchedulingApi) {}
+
+  async releaseSeat(
+    city: string,
+    dto: ReleaseSeatRequestDto,
+  ): Promise<{ success: boolean }> {
+    return this.api.releaseSeat(city, dto);
+  }
 
   scheduleShow(
     city: string,

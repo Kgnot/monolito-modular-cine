@@ -8,6 +8,7 @@ export interface HoldSeatCommand {
   showId: string;
   seatId: string;
   customerId: string;
+  saleId?: string;
   ttlSeconds?: number;
 }
 
@@ -21,7 +22,7 @@ export class HoldSeatUseCase {
   async execute(
     cmd: HoldSeatCommand,
   ): Promise<{ seatId: string; reservedUntil: Date | null }> {
-    const { city, showId, seatId, customerId, ttlSeconds = 600 } = cmd;
+    const { city, showId, seatId, customerId, saleId, ttlSeconds = 600 } = cmd;
     this.logger.debug(`Iniciando hold — seatId: ${seatId}, showId: ${showId}, city: ${city}`);
 
     if (!showId) throw new Error('showId is required');
@@ -29,17 +30,16 @@ export class HoldSeatUseCase {
     if (!customerId) throw new Error('customerId is required');
 
     return this.work.execute(city as City, async (factory) => {
-      const heldStatusId = await this.getHeldStatusId(city as City, factory);
+      const heldStatusId = await this.getHeldStatusId(factory);
       const reservedUntil = new Date(Date.now() + ttlSeconds * 1000);
 
       this.logger.debug(`Ejecutando UPDATE atómico — heldStatusId: ${heldStatusId}`);
 
+      // 1. UPDATE atómico en show_seat — solo cambia el status
       const holdResult = await factory.showSeatRepository().holdSeat({
         showId,
         seatId,
-        customerId,
         heldStatusId,
-        reservedUntil,
       });
 
       if (holdResult.isError()) {
@@ -48,10 +48,21 @@ export class HoldSeatUseCase {
       }
 
       const { affected } = holdResult.getValue();
+      const showSeatId = seatId;
 
       if (affected === 0) {
         this.logger.warn(`Silla no disponible — seatId: ${seatId}, showId: ${showId}`);
         throw new Error('Seat is not available or does not exist');
+      }
+
+      // 2. Crear la reservación en seat_reservation
+      const reservationResult = await factory
+        .seatReservationRepository()
+        .create({ showSeatId, customerId, saleId, reservedUntil });
+
+      if (reservationResult.isError()) {
+        this.logger.error(`Error creando reservación: ${reservationResult.getError()?.message}`);
+        throw reservationResult.getError();
       }
 
       this.logger.debug(`Hold exitoso — seatId: ${seatId}, reservedUntil: ${reservedUntil.toISOString()}`);
@@ -60,7 +71,6 @@ export class HoldSeatUseCase {
   }
 
   private async getHeldStatusId(
-    city: City,
     factory: CityRepositoryFactory,
   ): Promise<number> {
     if (this.heldStatusId !== null) {

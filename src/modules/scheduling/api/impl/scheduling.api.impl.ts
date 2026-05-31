@@ -64,6 +64,7 @@ export class SchedulingApiImpl implements SchedulingApi {
       showId: dto.showId,
       seatId: dto.seatId,
       customerId: dto.customerId,
+      saleId: dto.saleId,
       ttlSeconds: dto.ttlSeconds,
     });
 
@@ -71,6 +72,7 @@ export class SchedulingApiImpl implements SchedulingApi {
       seatId: result.seatId,
       showId: dto.showId,
       customerId: dto.customerId,
+      saleId: dto.saleId ?? null,
       reservedUntil: result.reservedUntil
         ? result.reservedUntil.toISOString()
         : null,

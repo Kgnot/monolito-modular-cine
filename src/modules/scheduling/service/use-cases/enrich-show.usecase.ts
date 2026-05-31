@@ -5,15 +5,13 @@ import { Show } from '../../persistence/entity/show.entity';
 import { ShowResponseDto } from '../../controller/dto/show.dto';
 import { GEO_REPOSITORY_FACTORY_TOKEN } from '../../persistence/repository/tokens';
 import type { GeoRepositoryFactory } from '../../persistence/factory/geo-city-repository.factory';
-import {
-  AUDITORIUM_RPC_TOKEN,
-  type AuditoriumRpc,
-} from '../../rpc/auditorio.rpc';
+import { AUDITORIUM_RPC_TOKEN, type AuditoriumRpc } from '../../rpc/auditorio.rpc';
 import { SEATS_RPC_TOKEN, type SeatsRpc } from '../../rpc/branches.rpc';
 
 @Injectable()
 export class EnrichShowUseCase {
   private logger = new Logger('EnrichShowUseCase');
+
   constructor(
     @Inject(GEO_REPOSITORY_FACTORY_TOKEN)
     private readonly geoFactory: GeoRepositoryFactory,
@@ -26,7 +24,11 @@ export class EnrichShowUseCase {
   async execute(show: Show, city: string): Promise<ShowResponseDto> {
     this.logger.debug('Entramos a enriquecer por batches');
     const factory = this.geoFactory.forCity(city as City);
-    const seatIds = (show.seats ?? []).map((s) => s.seatId);
+    const showSeats = show.seats ?? [];
+    const seatIds = showSeats.map((s) => s.seatId);
+    const showSeatIds = showSeats.map((s) => s.id);
+
+    // Batch principal — todo en paralelo
     const [movieResult, formatResult, languageResult, auditorium, seatInfos] =
       await Promise.all([
         factory.movieRepository().findById(show.movieId),
@@ -35,6 +37,7 @@ export class EnrichShowUseCase {
         this.auditoriumRpc.getAuditoriumById(show.auditoriumId, city as City),
         this.seatsRpc.getSeatsByIds(seatIds, city as City),
       ]);
+
     if (movieResult.isError()) throw movieResult.getError();
     if (formatResult.isError()) throw formatResult.getError();
     if (languageResult.isError()) throw languageResult.getError();
@@ -43,10 +46,8 @@ export class EnrichShowUseCase {
     const format = formatResult.getValue();
     const language = languageResult.getValue();
 
-    const seatInfoMap = new Map(seatInfos.map((s) => [s.seatId, s]));
-
-    // batch de status — solo los únicos
-    const statusIds = [...new Set((show.seats ?? []).map((s) => s.statusId))];
+    // Batch de status — solo los únicos
+    const statusIds = [...new Set(showSeats.map((s) => s.statusId))];
     const statusResults = await Promise.all(
       statusIds.map((id) => factory.showSeatStatusRepository().findById(id)),
     );
@@ -56,36 +57,47 @@ export class EnrichShowUseCase {
         statusResults[i].isError()
           ? { id, code: 'UNKNOWN' }
           : {
-              id: statusResults[i].getValue().id,
-              code: statusResults[i].getValue().code,
-            },
+            id: statusResults[i].getValue().id,
+            code: statusResults[i].getValue().code,
+          },
       ]),
     );
 
-    const seats = (show.seats ?? []).map((seat) => {
+    // Batch de reservaciones — una por show_seat (solo las que tienen)
+    const reservationResults = await Promise.all(
+      showSeatIds.map((id) =>
+        factory.seatReservationRepository().findByShowSeatId(id),
+      ),
+    );
+    // Mapa showSeatId → reservación
+    const reservationMap = new Map(
+      showSeatIds.map((id, i) => {
+        const result = reservationResults[i];
+        const reservation = result.isError() ? null : result.getValue();
+        return [id, reservation];
+      }),
+    );
+
+    const seatInfoMap = new Map(seatInfos.map((s) => [s.seatId, s]));
+
+    const seats = showSeats.map((seat) => {
       const info = seatInfoMap.get(seat.seatId);
+      const reservation = reservationMap.get(seat.id) ?? null;
       return {
         id: seat.id,
         seatId: seat.seatId,
         row: info?.row ?? null,
         number: info?.number ?? null,
         seatType: info?.seatType ?? null,
-        status: statusMap.get(seat.statusId) ?? {
-          id: seat.statusId,
-          code: 'UNKNOWN',
-        },
-        reservedUntil: seat.reservedUntil?.toISOString() ?? null,
-        customerId: seat.customerId ?? null,
+        status: statusMap.get(seat.statusId) ?? { id: seat.statusId, code: 'UNKNOWN' },
+        reservedUntil: reservation?.reservedUntil?.toISOString() ?? null,
+        customerId: reservation?.customerId ?? null,
       };
     });
 
     return {
       id: show.id,
-      movie: {
-        id: movie.id,
-        title: movie.title || '',
-        imgUrl: movie.imgUrl ?? null,
-      },
+      movie: { id: movie.id, title: movie.title || '', imgUrl: movie.imgUrl ?? null },
       format: { id: format.id, code: format.code },
       language: { id: language.id, code: language.code },
       auditorium,

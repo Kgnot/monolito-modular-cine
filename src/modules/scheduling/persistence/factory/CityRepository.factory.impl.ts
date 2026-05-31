@@ -15,6 +15,10 @@ import { TypeOrmReadonlyMovieRepository } from '@modules/scheduling/persistence/
 import { TypeOrmShowRepository } from '@modules/scheduling/persistence/repository/typeorm/TypeOrmShowRepository';
 import { TypeOrmShowSeatStatusRepository } from '@modules/scheduling/persistence/repository/typeorm/TypeOrmShowSeatStatusRepository';
 import { TypeOrmShowSeatRepository } from '@modules/scheduling/persistence/repository/typeorm/TypeOrmShowSeatRepository';
+import { SeatReservationRepository } from '../repository/i/SeatReservationRepository';
+import {
+  TypeOrmSeatReservationRepository
+} from '@modules/scheduling/persistence/repository/typeorm/TypeOrmSeatReservationRepository';
 
 @Injectable()
 export class CityRepositoryFactoryImpl implements CityRepositoryFactory {
@@ -78,4 +82,12 @@ export class CityRepositoryFactoryImpl implements CityRepositoryFactory {
       this.queryRunner,
     );
   }
+
+  seatReservationRepository(): SeatReservationRepository {
+    return new TypeOrmSeatReservationRepository(
+      this.geoDataSource,
+      this.city,
+      this.queryRunner,
+    );  }
+
 }

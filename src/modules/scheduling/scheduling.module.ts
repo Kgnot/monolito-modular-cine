@@ -7,6 +7,7 @@ import {
   Show,
   ShowSeat,
   ShowSeatStatus,
+  SeatReservation,
 } from './persistence/entity';
 import { ScheduleShowUseCase } from './service/use-cases/scheduleShow.usecase';
 import { HoldSeatUseCase } from './service/use-cases/holdSeat.usecase';
@@ -56,6 +57,7 @@ import { CacheModule } from '@nestjs/cache-manager';
       Show,
       ShowSeat,
       ShowSeatStatus,
+      SeatReservation
     ]),
     BranchesModule,
     CacheModule.register({
