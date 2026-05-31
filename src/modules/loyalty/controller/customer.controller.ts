@@ -34,6 +34,18 @@ export class CustomerController {
     return CustomerControllerMapper.toResponse(dto);
   }
 
+  @Get('by-user/:userId')
+  @ApiOperation({ summary: 'Get customerId by userId' })
+  @ApiOkResponse({
+    schema: {
+      example: { customerId: '550e8400-e29b-41d4-a716-446655440000' },
+    },
+  })
+  async findIdByUser(@Param('userId') userId: string): Promise<{ customerId: string }> {
+    const dto = await this.customerService.findByUserId(userId);
+    return { customerId: dto.id };
+  }
+
   @Patch(':id/deactivate')
   @ApiOperation({ summary: 'Deactivate a customer' })
   @ApiOkResponse({ type: CustomerResponse })
