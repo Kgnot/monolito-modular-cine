@@ -30,10 +30,10 @@ export class Movie {
   rating: string;
 
   @Column({ type: 'text', nullable: true })
-  synopsis: string;
+  synopsis: string | null;
 
-  @Column({ name: 'release_date', type: 'date', nullable: false })
-  releaseDate: Date;
+  @Column({ name: 'release_date', type: 'date', nullable: true })
+  releaseDate: Date | null;
 
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
@@ -42,8 +42,8 @@ export class Movie {
   @JoinColumn({ name: 'genre_id' })
   genre: Genre;
 
-  @Column({ name: 'genre_id', type: 'uuid', nullable: false })
-  genreId: string;
+  @Column({ name: 'genre_id', type: 'int', nullable: false })
+  genreId: number;
 
   @ManyToMany(() => FilmDirector, { cascade: false })
   @JoinTable({

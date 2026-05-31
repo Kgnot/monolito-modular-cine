@@ -1,8 +1,8 @@
 import { Injectable, Optional } from '@nestjs/common';
-import { GeoDatasourceService } from '../../../../../database/geo-datasource.service';
+import { GeoDatasourceService } from '@database/geo-datasource.service';
 import { SnackCategory } from '../../entity/snackCategory.entity';
 import { SnackCategoryRepository } from '../interface/snackCategory.repository.interface';
-import { City } from '../../../../../database/region';
+import { City } from '@database/region';
 import type { QueryRunner } from 'typeorm';
 
 @Injectable()
@@ -22,7 +22,7 @@ export class TypeOrmSnackCategoryRepository implements SnackCategoryRepository {
     return this.getRepository().save(snackCategory);
   }
 
-  async findById(id: string): Promise<SnackCategory | null> {
+  async findById(id: number): Promise<SnackCategory | null> {
     return this.getRepository().findOne({ where: { id: Number(id) } });
   }
 
@@ -34,7 +34,7 @@ export class TypeOrmSnackCategoryRepository implements SnackCategoryRepository {
     return this.getRepository().find({ order: { name: 'ASC' } });
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(id: number): Promise<void> {
     await this.getRepository().delete(Number(id));
   }
 }

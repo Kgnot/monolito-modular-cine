@@ -1,13 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import type { CatalogApi } from './catalog.api';
-import { CreateGenreDto, CreateFilmDirectorDto, CreateMovieDto, UpdateMovieDto, CreateSnackCategoryDto, CreateSnackDto, UpdateSnackDto, CreateSeatTypeDto } from './dto';
-import { GenreResponseDto } from './dto/responses/genre.response';
-import { FilmDirectorResponseDto } from './dto/responses/filmDirector.response';
-import { MovieResponseDto } from './dto/responses/movie.response';
-import { SnackCategoryResponseDto } from './dto/responses/snackCategory.response';
-import { SnackResponseDto } from './dto/responses/snack.response';
-import { SeatTypeResponseDto } from './dto/responses/seatType.response';
+import {
+  GenreResponseDto,
+  FilmDirectorResponseDto,
+  MovieResponseDto,
+  SnackCategoryResponseDto,
+  SnackResponseDto,
+  SeatTypeResponseDto,
+} from './dto/catalog-response.dto';
 import { GenreService, FilmDirectorService, MovieService, CreateMovieUseCase, UpdateMovieUseCase, CreateSnackUseCase, UpdateSnackUseCase, SnackService, SeatTypeService, SnackCategoryService } from '../service';
+import { CreateGenreDto, CreateFilmDirectorDto, CreateMovieDto, UpdateMovieDto, CreateSnackCategoryDto, CreateSnackDto, UpdateSnackDto, CreateSeatTypeDto } from './dto/catalog-request.dto';
 
 @Injectable()
 export class CatalogApiImpl implements CatalogApi {
@@ -32,15 +34,15 @@ export class CatalogApiImpl implements CatalogApi {
     return this.genreService.listGenres();
   }
 
-  getGenre(id: string): Promise<GenreResponseDto> {
+  getGenre(id: number): Promise<GenreResponseDto> {
     return this.genreService.getGenre(id);
   }
 
-  updateGenre(id: string, dto: CreateGenreDto): Promise<GenreResponseDto> {
+  updateGenre(id: number, dto: CreateGenreDto): Promise<GenreResponseDto> {
     return this.genreService.updateGenre(id, dto);
   }
 
-  deleteGenre(id: string): Promise<void> {
+  deleteGenre(id: number): Promise<void> {
     return this.genreService.deleteGenre(id);
   }
 
@@ -84,7 +86,7 @@ export class CatalogApiImpl implements CatalogApi {
     return this.movieService.deleteMovie(id);
   }
 
-  getMoviesByGenre(genreId: string): Promise<MovieResponseDto[]> {
+  getMoviesByGenre(genreId: number): Promise<MovieResponseDto[]> {
     return this.movieService.getMoviesByGenre(genreId);
   }
 
@@ -100,15 +102,15 @@ export class CatalogApiImpl implements CatalogApi {
     return this.snackCategoryService.listCategories();
   }
 
-  getSnackCategory(id: string): Promise<SnackCategoryResponseDto> {
+  getSnackCategory(id: number): Promise<SnackCategoryResponseDto> {
     return this.snackCategoryService.getCategory(id);
   }
 
-  updateSnackCategory(id: string, dto: CreateSnackCategoryDto): Promise<SnackCategoryResponseDto> {
+  updateSnackCategory(id: number, dto: CreateSnackCategoryDto): Promise<SnackCategoryResponseDto> {
     return this.snackCategoryService.updateCategory(id, dto);
   }
 
-  deleteSnackCategory(id: string): Promise<void> {
+  deleteSnackCategory(id: number): Promise<void> {
     return this.snackCategoryService.deleteCategory(id);
   }
 
@@ -132,7 +134,7 @@ export class CatalogApiImpl implements CatalogApi {
     return this.snackService.deleteSnack(id);
   }
 
-  getSnacksByCategory(categoryId: string): Promise<SnackResponseDto[]> {
+  getSnacksByCategory(categoryId: number): Promise<SnackResponseDto[]> {
     return this.snackService.getSnacksByCategory(categoryId);
   }
 
@@ -144,15 +146,15 @@ export class CatalogApiImpl implements CatalogApi {
     return this.seatTypeService.listSeatTypes();
   }
 
-  getSeatType(id: string): Promise<SeatTypeResponseDto> {
+  getSeatType(id: number): Promise<SeatTypeResponseDto> {
     return this.seatTypeService.getSeatType(id);
   }
 
-  updateSeatType(id: string, dto: CreateSeatTypeDto): Promise<SeatTypeResponseDto> {
+  updateSeatType(id: number, dto: CreateSeatTypeDto): Promise<SeatTypeResponseDto> {
     return this.seatTypeService.updateSeatType(id, dto);
   }
 
-  deleteSeatType(id: string): Promise<void> {
+  deleteSeatType(id: number): Promise<void> {
     return this.seatTypeService.deleteSeatType(id);
   }
 }

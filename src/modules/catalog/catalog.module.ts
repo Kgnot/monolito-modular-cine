@@ -38,13 +38,18 @@ import {
 } from './controller';
 import { GenreService, FilmDirectorService, MovieService, SnackCategoryService, SnackService, SeatTypeService, CreateMovieUseCase, UpdateMovieUseCase, CreateSnackUseCase, UpdateSnackUseCase } from './service';
 import { CATALOG_API, CatalogApiImpl } from './api';
-import { CatalogControllerMap } from './mappers';
-import { DatabaseModule } from '../../database/database.module';
+import { DatabaseModule } from '@database/database.module';
 import { CatalogUnitOfWork } from './persistence/catalog-unit-of-work';
 import { CATALOG_UNIT_OF_WORK } from './persistence/unit-of-work.interface';
+import { SchedulingModule } from '@modules/scheduling/scheduling.module';
+import { BranchesModule } from '@modules/branches/branches.module';
+import { ConsessionsModule } from '@modules/consessions/consessions.module';
 
 @Module({
     imports: [
+        SchedulingModule,
+        BranchesModule,
+        ConsessionsModule,
         DatabaseModule.forFeature([
             Genre,
             FilmDirector,
@@ -109,8 +114,7 @@ import { CATALOG_UNIT_OF_WORK } from './persistence/unit-of-work.interface';
             provide: CATALOG_API,
             useClass: CatalogApiImpl,
         },
-        CatalogControllerMap,
-        // per-entity services
+
         GenreService,
         FilmDirectorService,
         MovieService,
@@ -122,30 +126,6 @@ import { CATALOG_UNIT_OF_WORK } from './persistence/unit-of-work.interface';
         CreateSnackUseCase,
         UpdateSnackUseCase,
     ],
-    exports: [
-        TypeOrmGenreRepository,
-        TypeOrmFilmDirectorRepository,
-        TypeOrmMovieRepository,
-        TypeOrmSnackCategoryRepository,
-        TypeOrmSnackRepository,
-        TypeOrmSnackPriceHistoryRepository,
-        TypeOrmSeatTypeRepository,
-        TypeOrmSeatTypePriceHistoryRepository,
-        CATALOG_UNIT_OF_WORK,
-        CATALOG_REPOSITORY_FACTORY,
-        CATALOG_API,
-        // CatalogService removed: use per-entity services and UseCases
-        // per-entity services
-        GenreService,
-        FilmDirectorService,
-        MovieService,
-        SnackCategoryService,
-        SnackService,
-        SeatTypeService,
-        CreateMovieUseCase,
-        UpdateMovieUseCase,
-        CreateSnackUseCase,
-        UpdateSnackUseCase,
-    ]
+    exports: [CATALOG_API]
 })
 export class CatalogModule { }

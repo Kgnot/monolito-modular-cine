@@ -1,55 +1,43 @@
 import { Injectable, Inject, NotFoundException } from '@nestjs/common';
-import { MOVIE_REPOSITORY, type MovieRepository } from '../persistence/repository/interface';
-import { MovieResponseDto } from '../api/dto/responses/movie.response';
+import {
+  MOVIE_REPOSITORY,
+  type MovieRepository,
+} from '../persistence/repository/interface';
 import { Movie } from '../persistence/entity';
+import { MovieServiceDto } from '@modules/catalog/service/dto/movie-service.dto';
+import { MovieServiceMapper } from '@modules/catalog/service/mapper/movie-service.mapper';
 
 @Injectable()
 export class MovieService {
-  constructor(@Inject(MOVIE_REPOSITORY) private readonly movieRepo: MovieRepository) {}
+  constructor(
+    @Inject(MOVIE_REPOSITORY) private readonly movieRepo: MovieRepository,
+  ) {}
 
-  private mapMovie(m: any): MovieResponseDto {
-    return {
-      id: m.id,
-      title: m.title,
-      synopsis: m.synopsis ?? null,
-      durationMin: m.durationMin,
-      rating: m.rating,
-      releaseDate: m.releaseDate,
-      isActive: !!m.isActive,
-      createdAt: m.createdAt ?? new Date(0),
-      updatedAt: m.updatedAt ?? new Date(0),
-      genre: {
-        id: m.genre?.id,
-        name: m.genre?.name,
-      },
-      directors: (m.directors ?? []).map((d: any) => ({ id: d.id, name: d.name })),
-    } as MovieResponseDto;
-  }
 
-  async saveMovie(entity: Movie): Promise<MovieResponseDto> {
+  async saveMovie(entity: Movie): Promise<MovieServiceDto> {
     const saved = await this.movieRepo.save(entity);
-    return this.mapMovie(saved);
+    return MovieServiceMapper.toDto(saved);
   }
 
-  async listMovies(): Promise<MovieResponseDto[]> {
+  async listMovies(): Promise<MovieServiceDto[]> {
     const list = await this.movieRepo.findAll();
-    return list.map(m => this.mapMovie(m));
+    return list.map((m) => MovieServiceMapper.toDto(m));
   }
 
-  async getMoviesByGenre(genreId: string): Promise<MovieResponseDto[]> {
+  async getMoviesByGenre(genreId: number): Promise<MovieServiceDto[]> {
     const list = await this.movieRepo.findByGenreId(genreId);
-    return list.map(m => this.mapMovie(m));
+    return list.map((m) => MovieServiceMapper.toDto(m));
   }
 
-  async getMoviesByDirector(directorId: string): Promise<MovieResponseDto[]> {
+  async getMoviesByDirector(directorId: string): Promise<MovieServiceDto[]> {
     const list = await this.movieRepo.findByDirectorId(directorId);
-    return list.map(m => this.mapMovie(m));
+    return list.map((m) => MovieServiceMapper.toDto(m));
   }
 
-  async getMovie(id: string): Promise<MovieResponseDto> {
+  async getMovie(id: string): Promise<MovieServiceDto> {
     const m = await this.movieRepo.findById(id);
     if (!m) throw new NotFoundException(`Movie ${id} not found`);
-    return this.mapMovie(m);
+    return MovieServiceMapper.toDto(m);
   }
 
   async deleteMovie(id: string): Promise<void> {

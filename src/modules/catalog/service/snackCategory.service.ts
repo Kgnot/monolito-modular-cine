@@ -1,8 +1,13 @@
 import { Injectable, Inject, BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { SNACK_CATEGORY_REPOSITORY, type SnackCategoryRepository } from '../persistence/repository/interface';
-import { CreateSnackCategoryDto } from '../api';
-import { SnackCategoryResponseDto } from '../api/dto/responses/snackCategory.response';
-import { SnackCategory } from '../persistence/entity';
+import { SnackCategory } from '@modules/catalog/persistence/entity';
+import { SnackCategoryServiceDto } from '@modules/catalog/service/dto/snack-category-service.dto';
+import { SnackCategoryServiceMapper } from '@modules/catalog/service/mapper/snack-category-service.mapper';
+
+
+export interface CreateSnackCategoryServiceDto {
+  name: string;
+}
 
 @Injectable()
 export class SnackCategoryService {
@@ -14,39 +19,39 @@ export class SnackCategoryService {
     return normalized;
   }
 
-  async createCategory(dto: CreateSnackCategoryDto): Promise<SnackCategoryResponseDto> {
+  async createCategory(dto: CreateSnackCategoryServiceDto): Promise<SnackCategoryServiceDto> {
     const name = this.requireText(dto.name, 'name');
     const existing = await this.repo.findByName(name);
     if (existing) throw new ConflictException(`Category '${name}' already exists`);
     const entity = new SnackCategory();
     entity.name = name;
     const saved = await this.repo.save(entity);
-    return { id: String(saved.id), name: saved.name, createdAt: saved.createdAt ?? new Date(0), updatedAt: saved.updatedAt ?? new Date(0) };
+    return SnackCategoryServiceMapper.toDto(saved);
   }
 
-  async listCategories(): Promise<SnackCategoryResponseDto[]> {
+  async listCategories(): Promise<SnackCategoryServiceDto[]> {
     const list = await this.repo.findAll();
-    return list.map(c => ({ id: String(c.id), name: c.name, createdAt: c.createdAt ?? new Date(0), updatedAt: c.updatedAt ?? new Date(0) }));
+    return list.map(SnackCategoryServiceMapper.toDto);
   }
 
-  async getCategory(id: string): Promise<SnackCategoryResponseDto> {
-    const c = await this.repo.findById(id as any);
-    if (!c) throw new NotFoundException(`Category ${id} not found`);
-    return { id: String(c.id), name: c.name, createdAt: c.createdAt ?? new Date(0), updatedAt: c.updatedAt ?? new Date(0) };
+  async getCategory(id: number): Promise<SnackCategoryServiceDto> {
+    const category = await this.repo.findById(id);
+    if (!category) throw new NotFoundException(`Category ${id} not found`);
+    return SnackCategoryServiceMapper.toDto(category);
   }
 
-  async updateCategory(id: string, dto: CreateSnackCategoryDto): Promise<SnackCategoryResponseDto> {
-    const existing = await this.repo.findById(id as any);
+  async updateCategory(id: number, dto: CreateSnackCategoryServiceDto): Promise<SnackCategoryServiceDto> {
+    const existing = await this.repo.findById(id);
     if (!existing) throw new NotFoundException(`Category ${id} not found`);
     const name = this.requireText(dto.name, 'name');
     const byName = await this.repo.findByName(name);
-    if (byName && String(byName.id) !== id) throw new ConflictException(`Category '${name}' already exists`);
+    if (byName && byName.id !== id) throw new ConflictException(`Category '${name}' already exists`);
     existing.name = name;
     const saved = await this.repo.save(existing);
-    return { id: String(saved.id), name: saved.name, createdAt: saved.createdAt ?? new Date(0), updatedAt: saved.updatedAt ?? new Date(0) };
+    return SnackCategoryServiceMapper.toDto(saved);
   }
 
-  async deleteCategory(id: string): Promise<void> {
+  async deleteCategory(id: number): Promise<void> {
     const existing = await this.repo.findById(id);
     if (!existing) throw new NotFoundException(`Category ${id} not found`);
     await this.repo.delete(id);

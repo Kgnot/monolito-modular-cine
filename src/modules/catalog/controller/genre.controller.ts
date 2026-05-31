@@ -1,62 +1,64 @@
-import { Controller, Post, Get, Put, Delete, Body, Param, Inject, HttpCode, UsePipes, ValidationPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
-import { CreateGenreDto, GenreResponseDto, CATALOG_API } from '../api';
-import type { CatalogApi } from '../api';
+import { Controller, Post, Get, Put, Delete, Body, Param, HttpCode, UsePipes, ValidationPipe, ParseIntPipe } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiParam, ApiBody, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse, ApiBadRequestResponse, ApiNotFoundResponse, ApiConflictResponse } from '@nestjs/swagger';
+import { GenreService } from '../service/genre.service';
+import { CreateGenreControllerDto, GenreControllerResponseDto } from './dto/genre.controller.dto';
+import { GenreMapper } from '@modules/catalog/controller/mappers/genre.mapper';
 
 @ApiTags('Géneros')
 @Controller('catalog/genres')
 @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
 export class GenreController {
-  constructor(@Inject(CATALOG_API) private readonly catalogApi: CatalogApi) {}
+  constructor(private readonly service: GenreService) {}
 
   @Post()
   @ApiOperation({ summary: 'Crear un nuevo género' })
-  @ApiResponse({ status: 201, description: 'Género creado exitosamente', type: GenreResponseDto })
-  @ApiResponse({ status: 400, description: 'Datos inválidos' })
-  async create(@Body() dto: CreateGenreDto): Promise<GenreResponseDto> {
-    return this.catalogApi.createGenre(dto);
+  @ApiBody({ type: CreateGenreControllerDto })
+  @ApiCreatedResponse({ type: GenreControllerResponseDto })
+  @ApiBadRequestResponse({ description: 'Datos inválidos' })
+  @ApiConflictResponse({ description: 'Ya existe un género con ese nombre' })
+  async create(@Body() dto: CreateGenreControllerDto): Promise<GenreControllerResponseDto> {
+    const result = await this.service.createGenre({ name: dto.name });
+    return GenreMapper.toControllerResponse(result);
   }
 
   @Get()
   @ApiOperation({ summary: 'Listar todos los géneros' })
-  @ApiResponse({ status: 200, description: 'Lista de géneros', type: [GenreResponseDto] })
-  async list(): Promise<GenreResponseDto[]> {
-    return this.catalogApi.listGenres();
+  @ApiOkResponse({ type: GenreControllerResponseDto, isArray: true })
+  async list(): Promise<GenreControllerResponseDto[]> {
+    const result = await this.service.listGenres();
+    return GenreMapper.toControllerResponseList(result);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Obtener género por ID' })
-  @ApiParam({ name: 'id', type: 'string', description: 'ID del género' })
-  @ApiResponse({ status: 200, description: 'Género encontrado', type: GenreResponseDto })
-  @ApiResponse({ status: 404, description: 'Género no encontrado' })
-  async getById(@Param('id') id: string): Promise<GenreResponseDto> {
-    return this.catalogApi.getGenre(id);
-  }
-
-  @Get(':id/show')
-  @ApiOperation({ summary: 'Mostrar detalle de género' })
-  @ApiParam({ name: 'id', type: 'string', description: 'ID del género' })
-  @ApiResponse({ status: 200, description: 'Detalle de género', type: GenreResponseDto })
-  async show(@Param('id') id: string): Promise<GenreResponseDto> {
-    return this.catalogApi.getGenre(id);
+  @ApiParam({ name: 'id', type: Number, description: 'ID numérico del género' })
+  @ApiOkResponse({ type: GenreControllerResponseDto })
+  @ApiNotFoundResponse({ description: 'Género no encontrado' })
+  async getById(@Param('id', ParseIntPipe) id: number): Promise<GenreControllerResponseDto> {
+    const result = await this.service.getGenre(id);
+    return GenreMapper.toControllerResponse(result);
   }
 
   @Put(':id')
   @ApiOperation({ summary: 'Actualizar un género' })
-  @ApiParam({ name: 'id', type: 'string', description: 'ID del género' })
-  @ApiResponse({ status: 200, description: 'Género actualizado', type: GenreResponseDto })
-  @ApiResponse({ status: 404, description: 'Género no encontrado' })
-  async update(@Param('id') id: string, @Body() dto: CreateGenreDto): Promise<GenreResponseDto> {
-    return this.catalogApi.updateGenre(id, dto);
+  @ApiParam({ name: 'id', type: Number, description: 'ID numérico del género' })
+  @ApiBody({ type: CreateGenreControllerDto })
+  @ApiOkResponse({ type: GenreControllerResponseDto })
+  @ApiBadRequestResponse({ description: 'Datos inválidos' })
+  @ApiConflictResponse({ description: 'Ya existe un género con ese nombre' })
+  @ApiNotFoundResponse({ description: 'Género no encontrado' })
+  async update(@Param('id', ParseIntPipe) id: number, @Body() dto: CreateGenreControllerDto): Promise<GenreControllerResponseDto> {
+    const result = await this.service.updateGenre(id, { name: dto.name });
+    return GenreMapper.toControllerResponse(result);
   }
 
   @Delete(':id')
   @HttpCode(204)
   @ApiOperation({ summary: 'Eliminar un género' })
-  @ApiParam({ name: 'id', type: 'string', description: 'ID del género' })
-  @ApiResponse({ status: 204, description: 'Género eliminado' })
-  @ApiResponse({ status: 404, description: 'Género no encontrado' })
-  async delete(@Param('id') id: string): Promise<void> {
-    return this.catalogApi.deleteGenre(id);
+  @ApiParam({ name: 'id', type: Number, description: 'ID numérico del género' })
+  @ApiNoContentResponse({ description: 'Género eliminado' })
+  @ApiNotFoundResponse({ description: 'Género no encontrado' })
+  async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.service.deleteGenre(id);
   }
 }

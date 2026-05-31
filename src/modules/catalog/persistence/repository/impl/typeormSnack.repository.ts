@@ -34,8 +34,8 @@ export class TypeOrmSnackRepository implements SnackRepository {
     return this.getRepository().find({ relations: { category: true }, order: { name: 'ASC' } });
   }
 
-  async findByCategoryId(categoryId: string): Promise<Snack[]> {
-    return this.getRepository().find({ where: { categoryId: Number(categoryId) }, relations: { category: true }, order: { name: 'ASC' } });
+  async findByCategoryId(categoryId: number): Promise<Snack[]> {
+    return this.getRepository().find({ where: { categoryId: categoryId }, relations: { category: true }, order: { name: 'ASC' } });
   }
 
   async delete(id: string): Promise<void> {

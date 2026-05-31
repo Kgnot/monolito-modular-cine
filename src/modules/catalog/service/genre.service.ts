@@ -1,8 +1,10 @@
 import { Injectable, Inject, BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { GENRE_REPOSITORY, type GenreRepository } from '../persistence/repository/interface';
-import { CreateGenreDto } from '../api';
-import { GenreResponseDto } from '../api/dto/responses/genre.response';
 import { Genre } from '../persistence/entity';
+import { GenreServiceDto } from './dto/genre-service.dto';
+import { GenreServiceMapper } from '@modules/catalog/service/mapper/genre-service.mapper';
+import { CreateGenreDto } from '@modules/catalog/api/dto/catalog-request.dto';
+
 @Injectable()
 export class GenreService {
   constructor(@Inject(GENRE_REPOSITORY) private readonly genreRepository: GenreRepository) {}
@@ -15,8 +17,9 @@ export class GenreService {
     return normalized;
   }
 
-  async createGenre(dto: CreateGenreDto): Promise<GenreResponseDto> {
+  async createGenre(dto: CreateGenreDto): Promise<GenreServiceDto> {
     const name = this.requireText(dto.name, 'genre name');
+
     const existingByName = await this.genreRepository.findByName(name);
     if (existingByName) {
       throw new ConflictException(`Genre '${name}' already exists`);
@@ -25,36 +28,22 @@ export class GenreService {
     const entity = new Genre();
     entity.name = name;
     const saved = await this.genreRepository.save(entity);
-    return {
-      id: saved.id,
-      name: saved.name,
-      createdAt: saved.createdAt ?? new Date(0),
-      updatedAt: saved.updatedAt ?? new Date(0),
-    };
+
+    return GenreServiceMapper.toServiceDto(saved);
   }
 
-  async listGenres(): Promise<GenreResponseDto[]> {
+  async listGenres(): Promise<GenreServiceDto[]> {
     const list = await this.genreRepository.findAll();
-    return list.map(g => ({
-      id: g.id,
-      name: g.name,
-      createdAt: g.createdAt ?? new Date(0),
-      updatedAt: g.updatedAt ?? new Date(0),
-    }));
+    return GenreServiceMapper.toServiceDtoList(list);
   }
 
-  async getGenre(id: string): Promise<GenreResponseDto> {
+  async getGenre(id: number): Promise<GenreServiceDto> {
     const genre = await this.genreRepository.findById(id);
     if (!genre) throw new NotFoundException(`Genre with id ${id} not found`);
-    return {
-      id: genre.id,
-      name: genre.name,
-      createdAt: genre.createdAt ?? new Date(0),
-      updatedAt: genre.updatedAt ?? new Date(0),
-    };
+    return GenreServiceMapper.toServiceDto(genre);
   }
 
-  async updateGenre(id: string, dto: CreateGenreDto): Promise<GenreResponseDto> {
+  async updateGenre(id: number, dto: CreateGenreDto): Promise<GenreServiceDto> {
     const existing = await this.genreRepository.findById(id);
     if (!existing) throw new NotFoundException(`Genre with id ${id} not found`);
 
@@ -66,15 +55,11 @@ export class GenreService {
 
     existing.name = name;
     const saved = await this.genreRepository.save(existing);
-    return {
-      id: saved.id,
-      name: saved.name,
-      createdAt: saved.createdAt ?? new Date(0),
-      updatedAt: saved.updatedAt ?? new Date(0),
-    };
+
+    return GenreServiceMapper.toServiceDto(saved);
   }
 
-  async deleteGenre(id: string): Promise<void> {
+  async deleteGenre(id: number): Promise<void> {
     const existing = await this.genreRepository.findById(id);
     if (!existing) throw new NotFoundException(`Genre with id ${id} not found`);
     await this.genreRepository.delete(id);

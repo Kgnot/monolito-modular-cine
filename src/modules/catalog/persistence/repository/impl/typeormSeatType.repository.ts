@@ -22,7 +22,7 @@ export class TypeOrmSeatTypeRepository implements SeatTypeRepository {
     return this.getRepository().save(seatType);
   }
 
-  async findById(id: string): Promise<SeatType | null> {
+  async findById(id: number): Promise<SeatType | null> {
     return this.getRepository().findOne({ where: { id: Number(id) } });
   }
 
@@ -34,7 +34,7 @@ export class TypeOrmSeatTypeRepository implements SeatTypeRepository {
     return this.getRepository().find({ order: { name: 'ASC' } });
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(id: number): Promise<void> {
     await this.getRepository().delete(Number(id));
   }
 }

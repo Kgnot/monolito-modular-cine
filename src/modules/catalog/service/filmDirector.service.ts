@@ -1,8 +1,8 @@
 import { Injectable, Inject, BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { FILM_DIRECTOR_REPOSITORY, type FilmDirectorRepository } from '../persistence/repository/interface';
-import { CreateFilmDirectorDto } from '../api';
-import { FilmDirectorResponseDto } from '../api/dto/responses/filmDirector.response';
 import { FilmDirector } from '../persistence/entity';
+import { CreateFilmDirectorDto } from '@modules/catalog/api/dto/catalog-request.dto';
+import { FilmDirectorResponseDto } from '@modules/catalog/api/dto/catalog-response.dto';
 @Injectable()
 export class FilmDirectorService {
   constructor(@Inject(FILM_DIRECTOR_REPOSITORY) private readonly repo: FilmDirectorRepository) {}

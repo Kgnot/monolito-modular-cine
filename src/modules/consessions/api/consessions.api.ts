@@ -13,13 +13,23 @@ export type PlaceSnackOrderResult = {
   total: string;
 };
 
+export interface SnackDto {
+  id: string;
+  name: string;
+  basePrice: string;
+  category: string;
+  imgUrl?: string | null;
+}
+
 export interface ConcessionsPort {
   cancelOrder(orderId: string, city: City): Promise<void>;
-
   createOrder(
     city: City,
     multiplexId: string,
     statusId: number,
     items: PlaceSnackOrderItem[],
   ): Promise<Result<PlaceSnackOrderResult>>;
+  createSnack(city: City, snack: SnackDto): Promise<void>;
+  updateSnack(city: City, snack: SnackDto): Promise<void>;
+  deleteSnack(city: City, snackId: string): Promise<void>;
 }

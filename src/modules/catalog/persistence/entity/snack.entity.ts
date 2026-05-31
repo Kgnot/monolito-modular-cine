@@ -21,7 +21,7 @@ export class Snack {
   name: string;
 
   @Column({ type: 'text', nullable: true })
-  description: string;
+  description: string | null;
 
   @Column({ name: 'base_price', type: 'numeric', precision: 10, scale: 2, nullable: false })
   basePrice: string;

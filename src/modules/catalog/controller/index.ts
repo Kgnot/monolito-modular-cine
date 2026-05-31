@@ -1,6 +1,7 @@
-export { GenreController } from './genre.controller';
-export { FilmDirectorController } from './filmDirector.controller';
-export { MovieController } from './movie.controller';
-export { SnackCategoryController } from './snackCategory.controller';
-export { SnackController } from './snack.controller';
-export { SeatTypeController } from './seatType.controller';
+// ─── Controllers ─────────────────────────────────────────────────────────────
+export * from './filmDirector.controller';
+export * from './genre.controller';
+export * from './movie.controller';
+export * from './seatType.controller';
+export * from './snack.controller';
+export * from './snackCategory.controller';

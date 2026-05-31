@@ -1,66 +1,89 @@
-import { Controller, Post, Get, Put, Delete, Body, Param, Inject, HttpCode, UsePipes, ValidationPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
-import { CreateSnackDto, UpdateSnackDto, SnackResponseDto, CatalogApi, CATALOG_API } from '../api';
-import type { CatalogApi as ICatalogApi } from '../api';
+import { Controller, Post, Get, Put, Delete, Body, Param, HttpCode, UsePipes, ValidationPipe, ParseUUIDPipe, ParseIntPipe } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiParam, ApiBody, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse, ApiBadRequestResponse, ApiNotFoundResponse, ApiConflictResponse } from '@nestjs/swagger';
+import { SnackService } from '../service/snack.service';
+import { CreateSnackUseCase } from '@modules/catalog/service';
+import { UpdateSnackUseCase } from '@modules/catalog/service';
+import {
+  CreateSnackControllerDto,
+  SnackControllerResponseDto,
+  UpdateSnackControllerDto,
+} from '@modules/catalog/controller/snack.controller.dto';
 
 @ApiTags('Snacks')
 @Controller('catalog/snacks')
 @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
 export class SnackController {
-  constructor(@Inject(CATALOG_API) private readonly catalogApi: ICatalogApi) {}
+  constructor(
+    private readonly snackService: SnackService,
+    private readonly createSnackUseCase: CreateSnackUseCase,
+    private readonly updateSnackUseCase: UpdateSnackUseCase,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Crear un nuevo snack' })
-  @ApiResponse({ status: 201, description: 'Snack creado exitosamente', type: SnackResponseDto })
-  async create(@Body() dto: CreateSnackDto): Promise<SnackResponseDto> {
-    return this.catalogApi.createSnack(dto);
+  @ApiBody({ type: CreateSnackControllerDto })
+  @ApiCreatedResponse({ type: SnackControllerResponseDto })
+  @ApiBadRequestResponse({ description: 'Datos inválidos' })
+  @ApiNotFoundResponse({ description: 'Categoría no encontrada' })
+  @ApiConflictResponse({ description: 'Ya existe un snack con ese nombre' })
+  async create(@Body() dto: CreateSnackControllerDto): Promise<SnackControllerResponseDto> {
+    return this.createSnackUseCase.execute({
+      name: dto.name,
+      description: dto.description,
+      basePrice: dto.basePrice,
+      categoryId: dto.categoryId,
+      isActive: dto.isActive,
+    });
   }
 
   @Get()
   @ApiOperation({ summary: 'Listar todos los snacks' })
-  @ApiResponse({ status: 200, description: 'Lista de snacks', type: [SnackResponseDto] })
-  async list(): Promise<SnackResponseDto[]> {
-    return this.catalogApi.listSnacks();
+  @ApiOkResponse({ type: SnackControllerResponseDto, isArray: true })
+  async list(): Promise<SnackControllerResponseDto[]> {
+    return this.snackService.listSnacks();
+  }
+
+  @Get('category/:categoryId')
+  @ApiOperation({ summary: 'Listar snacks por categoría' })
+  @ApiParam({ name: 'categoryId', type: Number })
+  @ApiOkResponse({ type: SnackControllerResponseDto, isArray: true })
+  async getByCategory(@Param('categoryId', ParseIntPipe) categoryId: number): Promise<SnackControllerResponseDto[]> {
+    return this.snackService.getSnacksByCategory(categoryId);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Obtener snack por ID' })
-  @ApiParam({ name: 'id', type: 'string', description: 'ID del snack' })
-  @ApiResponse({ status: 200, description: 'Snack encontrado', type: SnackResponseDto })
-  async getById(@Param('id') id: string): Promise<SnackResponseDto> {
-    return this.catalogApi.getSnack(id);
-  }
-
-  @Get(':id/show')
-  @ApiOperation({ summary: 'Mostrar detalle de snack' })
-  @ApiParam({ name: 'id', type: 'string', description: 'ID del snack' })
-  @ApiResponse({ status: 200, description: 'Detalle de snack', type: SnackResponseDto })
-  async show(@Param('id') id: string): Promise<SnackResponseDto> {
-    return this.catalogApi.getSnack(id);
+  @ApiParam({ name: 'id', type: 'string', description: 'UUID del snack' })
+  @ApiOkResponse({ type: SnackControllerResponseDto })
+  @ApiNotFoundResponse({ description: 'Snack no encontrado' })
+  async getById(@Param('id', ParseUUIDPipe) id: string): Promise<SnackControllerResponseDto> {
+    return this.snackService.getSnack(id);
   }
 
   @Put(':id')
   @ApiOperation({ summary: 'Actualizar un snack' })
-  @ApiParam({ name: 'id', type: 'string', description: 'ID del snack' })
-  @ApiResponse({ status: 200, description: 'Snack actualizado', type: SnackResponseDto })
-  async update(@Param('id') id: string, @Body() dto: UpdateSnackDto): Promise<SnackResponseDto> {
-    return this.catalogApi.updateSnack(id, dto);
+  @ApiParam({ name: 'id', type: 'string', description: 'UUID del snack' })
+  @ApiBody({ type: UpdateSnackControllerDto })
+  @ApiOkResponse({ type: SnackControllerResponseDto })
+  @ApiBadRequestResponse({ description: 'Datos inválidos' })
+  @ApiNotFoundResponse({ description: 'Snack o categoría no encontrado' })
+  async update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateSnackControllerDto): Promise<SnackControllerResponseDto> {
+    return this.updateSnackUseCase.execute(id, {
+      name: dto.name,
+      description: dto.description,
+      basePrice: dto.basePrice,
+      categoryId: dto.categoryId,
+      isActive: dto.isActive,
+    });
   }
 
   @Delete(':id')
   @HttpCode(204)
   @ApiOperation({ summary: 'Eliminar un snack' })
-  @ApiParam({ name: 'id', type: 'string', description: 'ID del snack' })
-  @ApiResponse({ status: 204, description: 'Snack eliminado' })
-  async delete(@Param('id') id: string): Promise<void> {
-    return this.catalogApi.deleteSnack(id);
-  }
-
-  @Get('category/:categoryId')
-  @ApiOperation({ summary: 'Listar snacks por categoría' })
-  @ApiParam({ name: 'categoryId', type: 'string', description: 'ID de la categoría' })
-  @ApiResponse({ status: 200, description: 'Lista de snacks de la categoría', type: [SnackResponseDto] })
-  async getByCategory(@Param('categoryId') categoryId: string): Promise<SnackResponseDto[]> {
-    return this.catalogApi.getSnacksByCategory(categoryId);
+  @ApiParam({ name: 'id', type: 'string', description: 'UUID del snack' })
+  @ApiNoContentResponse({ description: 'Snack eliminado' })
+  @ApiNotFoundResponse({ description: 'Snack no encontrado' })
+  async delete(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.snackService.deleteSnack(id);
   }
 }

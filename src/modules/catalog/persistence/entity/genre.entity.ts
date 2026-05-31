@@ -10,8 +10,8 @@ import {
 @Entity('genre')
 @Index('idx_genre_name', ['name'], { unique: true })
 export class Genre {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @PrimaryGeneratedColumn()
+  id: number;
 
   @Column({
     type: 'varchar',
