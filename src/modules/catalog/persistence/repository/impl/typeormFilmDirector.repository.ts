@@ -1,8 +1,8 @@
 import { Injectable, Optional } from '@nestjs/common';
-import { GeoDatasourceService } from '../../../../../database/geo-datasource.service';
+import { GeoDatasourceService } from '@database/geo-datasource.service';
 import { FilmDirector } from '../../entity/filmDirector.entity';
 import { FilmDirectorRepository } from '../interface/filmDirector.repository.interface';
-import { City } from '../../../../../database/region';
+import { City } from '@database/region';
 import type { QueryRunner } from 'typeorm';
 
 @Injectable()

@@ -44,6 +44,10 @@ import { CATALOG_UNIT_OF_WORK } from './persistence/unit-of-work.interface';
 import { SchedulingModule } from '@modules/scheduling/scheduling.module';
 import { BranchesModule } from '@modules/branches/branches.module';
 import { ConsessionsModule } from '@modules/consessions/consessions.module';
+import {
+  MovieTrailerController,
+  MovieTrailerEntity,
+} from '@modules/catalog/controller/extra/movie-trailer.controller';
 
 @Module({
     imports: [
@@ -59,6 +63,8 @@ import { ConsessionsModule } from '@modules/consessions/consessions.module';
             SnackPriceHistory,
             SeatType,
             SeatTypePriceHistory,
+          //
+            MovieTrailerEntity
         ]),
     ],
     controllers: [
@@ -68,6 +74,7 @@ import { ConsessionsModule } from '@modules/consessions/consessions.module';
         SnackCategoryController,
         SnackController,
         SeatTypeController,
+        MovieTrailerController
     ],
     providers: [
         TypeOrmGenreRepository,
