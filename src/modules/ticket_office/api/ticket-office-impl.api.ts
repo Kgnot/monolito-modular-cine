@@ -27,12 +27,12 @@ export class TicketOfficeImplApi implements TicketOfficePort {
     return this.ticketService.create(request);
   }
 
-  async findTicketById(id: string): Promise<TicketResponse> {
-    return this.ticketService.findById(id);
+  async findTicketById(id: string, city: City): Promise<TicketResponse> {
+    return this.ticketService.findById(id, city);
   }
 
-  async findAllTickets(): Promise<TicketResponse[]> {
-    return this.ticketService.findAll();
+  async findAllTickets(city: City): Promise<TicketResponse[]> {
+    return this.ticketService.findAll(city);
   }
 
   async cancelTicket(id: string, city: City): Promise<void> {

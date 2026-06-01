@@ -61,19 +61,17 @@ export class TicketService {
     return TicketResponseDto.fromEntity(ticket);
   }
 
-  async findAll(): Promise<TicketResponseDto[]> {
+  async findAll(city:City): Promise<TicketResponseDto[]> {
     this.logger.debug('Listing tickets');
-    // Para listar, usar CENTRAL como ciudad por defecto
-    const cityFactory = this.geoRepositoryFactory.forCity('central' as any);
+    const cityFactory = this.geoRepositoryFactory.forCity(city);
     const ticketRepository = cityFactory.itemRepository();
     const tickets = await ticketRepository.findAll();
     return tickets.map((ticket) => TicketResponseDto.fromEntity(ticket));
   }
 
-  async findById(id: string): Promise<TicketResponseDto> {
+  async findById(id: string, city:City): Promise<TicketResponseDto> {
     this.logger.debug({ ticketId: id }, 'Fetching ticket');
-    // Para buscar, usar CENTRAL como ciudad por defecto
-    const cityFactory = this.geoRepositoryFactory.forCity('central' as any);
+    const cityFactory = this.geoRepositoryFactory.forCity(city);
     const ticketRepository = cityFactory.itemRepository();
     const ticket = await ticketRepository.findById(id);
     if (!ticket) {

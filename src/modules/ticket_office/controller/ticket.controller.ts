@@ -36,19 +36,9 @@ export class TicketController {
   @Post()
   @ApiOperation({ summary: 'Create a new ticket' })
   @ApiBody({ type: CreateTicketRequestDto })
-  @ApiResponse({
-    status: 201,
-    description: 'Ticket created successfully',
-    type: TicketResponseDto,
-  })
-  @ApiResponse({
-    status: 400,
-    description: 'Invalid request body',
-  })
-  @ApiResponse({
-    status: 500,
-    description: 'Internal server error',
-  })
+  @ApiResponse({ status: 201, description: 'Ticket created successfully', type: TicketResponseDto })
+  @ApiResponse({ status: 400, description: 'Invalid request body' })
+  @ApiResponse({ status: 500, description: 'Internal server error' })
   async create(@Body() request: CreateTicketRequestDto) {
     const ticket = await this.ticketService.create(request);
     return new ApiResponseBuilder<TicketResponseDto>().setData(ticket).build();
@@ -56,45 +46,23 @@ export class TicketController {
 
   @Get()
   @ApiOperation({ summary: 'List all tickets' })
-  @ApiResponse({
-    status: 200,
-    description: 'List of all tickets',
-    type: [TicketResponseDto],
-  })
-  @ApiResponse({
-    status: 500,
-    description: 'Internal server error',
-  })
-  async findAll() {
-    const tickets = await this.ticketService.findAll();
-    return new ApiResponseBuilder<TicketResponseDto[]>()
-      .setData(tickets)
-      .build();
+  @ApiQuery({ name: 'city', enum: NON_CENTRAL_CITIES, description: 'City context' })
+  @ApiResponse({ status: 200, description: 'List of all tickets', type: [TicketResponseDto] })
+  @ApiResponse({ status: 500, description: 'Internal server error' })
+  async findAll(@Query('city', NonCentralCityPipe) city: City) {
+    const tickets = await this.ticketService.findAll(city);
+    return new ApiResponseBuilder<TicketResponseDto[]>().setData(tickets).build();
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get ticket by ID' })
-  @ApiParam({
-    name: 'id',
-    description: 'Ticket ID',
-    type: String,
-    format: 'uuid',
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'Ticket found',
-    type: TicketResponseDto,
-  })
-  @ApiResponse({
-    status: 404,
-    description: 'Ticket not found',
-  })
-  @ApiResponse({
-    status: 500,
-    description: 'Internal server error',
-  })
-  async findById(@Param('id') id: string) {
-    const ticket = await this.ticketService.findById(id);
+  @ApiParam({ name: 'id', description: 'Ticket ID', type: String, format: 'uuid' })
+  @ApiQuery({ name: 'city', enum: NON_CENTRAL_CITIES, description: 'City context' })
+  @ApiResponse({ status: 200, description: 'Ticket found', type: TicketResponseDto })
+  @ApiResponse({ status: 404, description: 'Ticket not found' })
+  @ApiResponse({ status: 500, description: 'Internal server error' })
+  async findById(@Param('id') id: string, @Query('city', NonCentralCityPipe) city: City) {
+    const ticket = await this.ticketService.findById(id, city);
     return new ApiResponseBuilder<TicketResponseDto>().setData(ticket).build();
   }
 
