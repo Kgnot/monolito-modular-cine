@@ -4,7 +4,7 @@ import type { EventBus } from "../../../shared/domain/EventBus";
 import { DomainEvent } from "../../../shared/domain/domain.event";
 import { Result } from "../../../shared/utils/Result";
 import { FeedbackControllerMap } from "../api";
-import { CreateBranchFeedbackRequestDto, CreateMovieFeedbackRequestDto, UpdateBranchFeedbackRequestDto, UpdateMovieFeedbackRequestDto, BranchFeedbackResponseDto, MovieFeedbackResponseDto } from "../api/dto";
+import { CreateMultiplexFeedbackRequestDto, CreateMovieFeedbackRequestDto, UpdateBranchFeedbackRequestDto, UpdateMovieFeedbackRequestDto, BranchFeedbackResponseDto, MovieFeedbackResponseDto } from "../api/dto";
 import { FeedbackCreatedEvent, FeedbackReviewSubmittedEvent } from "./feedback.events";
 import {
     FeedbackNotFoundException,
@@ -56,6 +56,13 @@ export class FeedbackService {
 
         return result.getValue();
     }
+
+    async getBranchFeedbackByBranchId(branchId: string, city: City): Promise<BranchFeedbackResponseDto[]> {
+        const repository = this.repositoryFactory.branch(city);
+        const entities = await repository.findByMultiplexId(branchId, city);
+        return entities.map((e) => this.mapper.branchFeedbackEntityToResponseDto(e));
+    }
+
 
     private async publish(events: DomainEvent[]): Promise<void> {
         await this.eventBus.publish(events);
@@ -191,7 +198,7 @@ export class FeedbackService {
         });
     }
 
-    async submitBranchFeedback(city: City, dto: CreateBranchFeedbackRequestDto): Promise<BranchFeedbackResponseDto> {
+    async submitBranchFeedback(city: City, dto: CreateMultiplexFeedbackRequestDto): Promise<BranchFeedbackResponseDto> {
         const comment = this.unwrap(this.policy.validateComment(dto.comment));
         this.unwrap(this.policy.validateVisitDate(new Date(dto.visitDate)));
         this.unwrap(this.policy.validateBranchRatings(dto.ratingAuditorium, dto.ratingSeats, dto.ratingSnacks, dto.ratingService));
@@ -208,12 +215,12 @@ export class FeedbackService {
         }
 
         if (this.branchPort) {
-            const branchExists = await this.branchPort.existsById(dto.branchId, city);
+            const branchExists = await this.branchPort.existsById(dto.multiplexId, city);
             if (branchExists.isError()) {
                 throw branchExists.getError();
             }
             if (!branchExists.getValue()) {
-                throw new FeedbackExternalBranchNotFoundException(dto.branchId);
+                throw new FeedbackExternalBranchNotFoundException(dto.multiplexId);
             }
         }
 
@@ -222,9 +229,9 @@ export class FeedbackService {
             const visitDate = new Date(dto.visitDate);
 
             // Validar idempotencia: ya existe feedback para este customer + branch + fecha
-            const existing = await repository.findByCustomerBranchAndDate(dto.customerId, dto.branchId, visitDate, city, manager);
+            const existing = await repository.findByCustomerMultiplexAndDate(dto.customerId, dto.multiplexId, visitDate, city, manager);
             if (existing) {
-                throw new FeedbackBranchDuplicateException(dto.customerId, dto.branchId, visitDate.toISOString());
+                throw new FeedbackBranchDuplicateException(dto.customerId, dto.multiplexId, visitDate.toISOString());
             }
 
             const entity = this.mapper.createBranchFeedbackRequestToEntity(dto);
@@ -235,7 +242,7 @@ export class FeedbackService {
                 new FeedbackCreatedEvent("branch", {
                     id: saved.id,
                     customerId: saved.customerId,
-                    branchId: saved.branchId,
+                    branchId: saved.multiplexId,
                     visitDate: saved.visitDate,
                     createdAt: saved.createdAt,
                 }),

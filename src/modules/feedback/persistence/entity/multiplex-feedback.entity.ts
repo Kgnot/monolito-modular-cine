@@ -5,7 +5,7 @@ import {
     PrimaryGeneratedColumn,
 } from "typeorm";
 
-@Entity({ schema: "feedback", name: "branch_feedback" })
+@Entity({ schema: "feedback", name: "multiplex_feedback" })
 export class BranchFeedback {
     @PrimaryGeneratedColumn("uuid")
     id: string;
@@ -13,8 +13,8 @@ export class BranchFeedback {
     @Column({ name: "customer_id", type: "uuid", nullable: false })
     customerId: string;
 
-    @Column({ name: "branch_id", type: "uuid", nullable: false })
-    branchId: string;
+    @Column({ name: "multiplex_id", type: "uuid", nullable: false })
+    multiplexId: string;
 
     @Column({ name: "visit_date", type: "date", nullable: false })
     visitDate: Date;

@@ -1,13 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { City } from "../../../database/region";
-import { BranchFeedbackResponseDto, CreateBranchFeedbackRequestDto } from "../api/dto";
+import { BranchFeedbackResponseDto, CreateMultiplexFeedbackRequestDto } from "../api/dto";
 import { FeedbackService } from "./feedback.service";
 
 @Injectable()
 export class SubmitBranchFeedbackUseCase {
     constructor(private readonly feedbackService: FeedbackService) {}
 
-    execute(city: City, dto: CreateBranchFeedbackRequestDto): Promise<BranchFeedbackResponseDto> {
+    execute(city: City, dto: CreateMultiplexFeedbackRequestDto): Promise<BranchFeedbackResponseDto> {
         return this.feedbackService.submitBranchFeedback(city, dto);
     }
 }

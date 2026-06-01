@@ -6,7 +6,7 @@ import {
 } from "../persistence/entity";
 import {
     BranchFeedbackResponseDto,
-    CreateBranchFeedbackRequestDto,
+    CreateMultiplexFeedbackRequestDto,
     CreateMovieFeedbackRequestDto,
     MovieFeedbackResponseDto,
 } from "./dto";
@@ -44,10 +44,10 @@ export class FeedbackControllerMap {
         };
     }
 
-    createBranchFeedbackRequestToEntity(dto: CreateBranchFeedbackRequestDto): BranchFeedback {
+    createBranchFeedbackRequestToEntity(dto: CreateMultiplexFeedbackRequestDto): BranchFeedback {
         const feedback = new BranchFeedback();
         feedback.customerId = dto.customerId;
-        feedback.branchId = dto.branchId;
+        feedback.multiplexId = dto.multiplexId;
         feedback.visitDate = new Date(dto.visitDate);
         feedback.ratingAuditorium = dto.ratingAuditorium ?? null;
         feedback.ratingSeats = dto.ratingSeats ?? null;
@@ -61,7 +61,7 @@ export class FeedbackControllerMap {
         return {
             id: entity.id,
             customerId: entity.customerId,
-            branchId: entity.branchId,
+            branchId: entity.multiplexId,
             visitDate: entity.visitDate,
             ratingAuditorium: entity.ratingAuditorium ?? null,
             ratingSeats: entity.ratingSeats ?? null,

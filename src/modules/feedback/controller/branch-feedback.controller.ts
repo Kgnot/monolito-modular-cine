@@ -3,27 +3,45 @@ import { ApiBody, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } fro
 import { City } from "@database/region";
 import { NON_CENTRAL_CITIES, NonCentralCityPipe } from "@shared/infrastructure/http/pipes";
 import { createApiResponse } from "@shared/infrastructure/http/api.helper";
-import { BranchFeedbackResponseDto, CreateBranchFeedbackRequestDto, UpdateBranchFeedbackRequestDto } from "../api/dto";
-import { FeedbackExceptionFilter, DeleteBranchFeedbackUseCase, GetBranchFeedbackUseCase, SubmitBranchFeedbackUseCase, UpdateBranchFeedbackUseCase } from "../service";
+import { BranchFeedbackResponseDto, CreateMultiplexFeedbackRequestDto, UpdateBranchFeedbackRequestDto } from "../api/dto";
+import {
+    FeedbackExceptionFilter,
+    DeleteBranchFeedbackUseCase,
+    GetBranchFeedbackUseCase,
+    GetBranchFeedbackByBranchIdUseCase,
+    SubmitBranchFeedbackUseCase,
+    UpdateBranchFeedbackUseCase,
+} from "../service";
 
 @ApiTags("Feedback - Branch")
 @Controller("feedback/branch")
 @UseFilters(FeedbackExceptionFilter)
 export class BranchFeedbackController {
     constructor(
-        private readonly submitBranchFeedbackUseCase: SubmitBranchFeedbackUseCase,
-        private readonly getBranchFeedbackUseCase: GetBranchFeedbackUseCase,
-        private readonly updateBranchFeedbackUseCase: UpdateBranchFeedbackUseCase,
-        private readonly deleteBranchFeedbackUseCase: DeleteBranchFeedbackUseCase,
+      private readonly submitBranchFeedbackUseCase: SubmitBranchFeedbackUseCase,
+      private readonly getBranchFeedbackUseCase: GetBranchFeedbackUseCase,
+      private readonly getBranchFeedbackByMultiplexIdUseCase: GetBranchFeedbackByBranchIdUseCase,
+      private readonly updateMultiplexFeedbackUseCase: UpdateBranchFeedbackUseCase,
+      private readonly deleteMultiplexFeedbackUseCase: DeleteBranchFeedbackUseCase,
     ) {}
 
     @Post()
     @ApiOperation({ summary: "Submit branch feedback" })
     @ApiQuery({ name: "city", required: true, enum: NON_CENTRAL_CITIES })
-    @ApiBody({ type: CreateBranchFeedbackRequestDto })
+    @ApiBody({ type: CreateMultiplexFeedbackRequestDto })
     @ApiOkResponse({ description: "Branch feedback submitted", type: BranchFeedbackResponseDto })
-    async submit(@Query("city", NonCentralCityPipe) city: City, @Body() body: CreateBranchFeedbackRequestDto) {
+    async submit(@Query("city", NonCentralCityPipe) city: City, @Body() body: CreateMultiplexFeedbackRequestDto) {
         const feedback = await this.submitBranchFeedbackUseCase.execute(city, body);
+        return createApiResponse(feedback);
+    }
+
+    @Get("by-branch/:multiplexId")
+    @ApiOperation({ summary: "Get all feedback for a branch" })
+    @ApiParam({ name: "branchId", format: "uuid", description: "Branch ID" })
+    @ApiQuery({ name: "city", required: true, enum: NON_CENTRAL_CITIES })
+    @ApiOkResponse({ description: "Feedback list for branch", type: [BranchFeedbackResponseDto] })
+    async getByMultiplexId(@Param("multiplexId") multiplexId: string, @Query("city", NonCentralCityPipe) city: City) {
+        const feedback = await this.getBranchFeedbackByMultiplexIdUseCase.execute(city, multiplexId);
         return createApiResponse(feedback);
     }
 
@@ -44,7 +62,7 @@ export class BranchFeedbackController {
     @ApiBody({ type: UpdateBranchFeedbackRequestDto })
     @ApiOkResponse({ description: "Branch feedback updated", type: BranchFeedbackResponseDto })
     async update(@Param("id") id: string, @Query("city", NonCentralCityPipe) city: City, @Body() body: UpdateBranchFeedbackRequestDto) {
-        const feedback = await this.updateBranchFeedbackUseCase.execute(city, id, body);
+        const feedback = await this.updateMultiplexFeedbackUseCase.execute(city, id, body);
         return createApiResponse(feedback);
     }
 
@@ -54,7 +72,7 @@ export class BranchFeedbackController {
     @ApiQuery({ name: "city", required: true, enum: NON_CENTRAL_CITIES })
     @ApiOkResponse({ description: "Branch feedback deleted" })
     async delete(@Param("id") id: string, @Query("city", NonCentralCityPipe) city: City) {
-        const result = await this.deleteBranchFeedbackUseCase.execute(city, id);
+        const result = await this.deleteMultiplexFeedbackUseCase.execute(city, id);
         return createApiResponse(result);
     }
 }

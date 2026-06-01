@@ -12,3 +12,4 @@ export * from "./update-movie-feedback.usecase";
 export * from "./update-branch-feedback.usecase";
 export * from "./delete-movie-feedback.usecase";
 export * from "./delete-branch-feedback.usecase";
+export * from "./GetBranchFeedbackByBranchIdUseCase";

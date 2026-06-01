@@ -1,2 +1,2 @@
 export * from "./movieFeedback.repository.interface";
-export * from "./branchFeedback.repository.interface";
+export * from "./multiplexFeedback.repository.interface";

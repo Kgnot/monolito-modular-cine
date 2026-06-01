@@ -1,14 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { IsDateString, IsOptional, IsString, IsUUID, Max, MaxLength, Min, IsInt } from "class-validator";
 
-export class CreateBranchFeedbackRequestDto {
+export class CreateMultiplexFeedbackRequestDto {
     @ApiProperty({ format: "uuid" })
     @IsUUID()
     customerId: string;
 
     @ApiProperty({ format: "uuid" })
     @IsUUID()
-    branchId: string;
+    multiplexId: string;
 
     @ApiProperty({ format: "date-time" })
     @IsDateString()

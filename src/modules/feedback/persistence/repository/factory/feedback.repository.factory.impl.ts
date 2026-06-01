@@ -29,8 +29,8 @@ export class FeedbackRepositoryFactoryImpl implements FeedbackRepositoryFactory 
         return {
             findById: (id, targetCity = city, targetManager = manager) => this.branchFeedbackRepository.findById(id, targetCity, targetManager),
             findByCustomerId: (customerId, targetCity = city, targetManager = manager) => this.branchFeedbackRepository.findByCustomerId(customerId, targetCity, targetManager),
-            findByCustomerBranchAndDate: (customerId, branchId, visitDate, targetCity = city, targetManager = manager) => this.branchFeedbackRepository.findByCustomerBranchAndDate(customerId, branchId, visitDate, targetCity, targetManager),
-            findByBranchId: (branchId, targetCity = city, targetManager = manager) => this.branchFeedbackRepository.findByBranchId(branchId, targetCity, targetManager),
+            findByCustomerMultiplexAndDate: (customerId, branchId, visitDate, targetCity = city, targetManager = manager) => this.branchFeedbackRepository.findByCustomerMultiplexAndDate(customerId, branchId, visitDate, targetCity, targetManager),
+            findByMultiplexId: (branchId, targetCity = city, targetManager = manager) => this.branchFeedbackRepository.findByMultiplexId(branchId, targetCity, targetManager),
             save: (entity, targetCity = city, targetManager = manager) => this.branchFeedbackRepository.save(entity, targetCity, targetManager),
             deleteById: (id, targetCity = city, targetManager = manager) => this.branchFeedbackRepository.deleteById(id, targetCity, targetManager),
         };

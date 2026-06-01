@@ -1,2 +1,2 @@
 export * from "./movieFeedback.entity";
-export * from "./branchFeedback.entity";
+export * from "./multiplex-feedback.entity";

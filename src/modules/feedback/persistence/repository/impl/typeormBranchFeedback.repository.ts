@@ -21,12 +21,12 @@ export class BranchFeedbackRepositoryImpl implements BranchFeedbackRepository {
         return this.repository(city, manager).find({ where: { customerId }, order: { createdAt: "DESC" } });
     }
 
-    findByCustomerBranchAndDate(customerId: string, branchId: string, visitDate: Date, city: City = City.BOGOTA, manager?: EntityManager): Promise<BranchFeedback | null> {
-        return this.repository(city, manager).findOne({ where: { customerId, branchId, visitDate } });
+    findByCustomerMultiplexAndDate(customerId: string, branchId: string, visitDate: Date, city: City = City.BOGOTA, manager?: EntityManager): Promise<BranchFeedback | null> {
+        return this.repository(city, manager).findOne({ where: { customerId, multiplexId: branchId, visitDate } });
     }
 
-    findByBranchId(branchId: string, city: City = City.BOGOTA, manager?: EntityManager): Promise<BranchFeedback[]> {
-        return this.repository(city, manager).find({ where: { branchId }, order: { createdAt: "DESC" } });
+    findByMultiplexId(branchId: string, city: City = City.BOGOTA, manager?: EntityManager): Promise<BranchFeedback[]> {
+        return this.repository(city, manager).find({ where: { multiplexId: branchId }, order: { createdAt: "DESC" } });
     }
 
     save(entity: BranchFeedback, city: City = City.BOGOTA, manager?: EntityManager): Promise<BranchFeedback> {
