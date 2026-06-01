@@ -15,6 +15,7 @@ import { PersistenceExceptionFilter } from "../http/filter/PersistenceException.
 import { InfrastructureExceptionFilter } from "../http/filter/infrastructure.filter";
 import { City } from "@database/region";
 import { ApiBody, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from "@nestjs/swagger";
+import { NON_CENTRAL_CITIES, NonCentralCityPipe } from "@shared/infrastructure/http/pipes";
 import { BranchResponse } from "./dto/response/Branch.response";
 
 @Controller("branches")
@@ -57,9 +58,9 @@ export class BranchController {
 
     @Get()
     @ApiOperation({ summary: "List branches by city" })
-    @ApiQuery({ name: "city", enum: City, required: true })
+    @ApiQuery({ name: "city", enum: NON_CENTRAL_CITIES, required: true })
     @ApiOkResponse({ description: "Branches list", type: BranchResponse, isArray: true })
-    async listBranches(@Query("city") city: City) {
+    async listBranches(@Query("city", NonCentralCityPipe) city: City) {
         this.logger.debug(`Listing branches for city ${city}`);
         const result = await this.getBranchesByCityUseCase.execute(city as any);
         if (result.isError()) throw result.getError();

@@ -2,6 +2,10 @@ import { City } from '@database/region';
 import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { createApiResponse } from '@shared/infrastructure/http/api.helper';
+import {
+  NON_CENTRAL_CITIES,
+  NonCentralCityPipe,
+} from '@shared/infrastructure/http/pipes';
 import { BillingControllerBase } from './billing-controller.base';
 import { PaymentStatusRequest, PaymentStatusResponse } from './dto';
 import { PaymentStatusServiceImpl } from '../services/generic/impl';
@@ -15,9 +19,9 @@ export class PaymentStatusController extends BillingControllerBase {
 
   @Get()
   @ApiOperation({ summary: 'List payment statuses' })
-  @ApiQuery({ name: 'city', enum: City, description: 'City context' })
+  @ApiQuery({ name: 'city', enum: NON_CENTRAL_CITIES, description: 'City context' })
   @ApiOkResponse({ type: PaymentStatusResponse, isArray: true })
-  async findAll(@Query('city') city: City) {
+  async findAll(@Query('city', NonCentralCityPipe) city: City) {
     const result = this.unwrap(await this.paymentStatusService.findAll(city));
     return createApiResponse(this.toResponses(PaymentStatusResponse, result).map(r => ({ ...r, city })));
   }
@@ -25,9 +29,9 @@ export class PaymentStatusController extends BillingControllerBase {
   @Get(':id')
   @ApiOperation({ summary: 'Get payment status by id' })
   @ApiParam({ name: 'id', type: Number })
-  @ApiQuery({ name: 'city', enum: City, description: 'City context' })
+  @ApiQuery({ name: 'city', enum: NON_CENTRAL_CITIES, description: 'City context' })
   @ApiOkResponse({ type: PaymentStatusResponse })
-  async findById(@Param('id') id: string, @Query('city') city: City) {
+  async findById(@Param('id') id: string, @Query('city', NonCentralCityPipe) city: City) {
     const result = this.unwrap(await this.paymentStatusService.findById(city, Number(id)));
     return createApiResponse({ ...this.toResponse(PaymentStatusResponse, result), city });
   }
@@ -35,9 +39,9 @@ export class PaymentStatusController extends BillingControllerBase {
   @Get('code/:code')
   @ApiOperation({ summary: 'Get payment status by code' })
   @ApiParam({ name: 'code' })
-  @ApiQuery({ name: 'city', enum: City, description: 'City context' })
+  @ApiQuery({ name: 'city', enum: NON_CENTRAL_CITIES, description: 'City context' })
   @ApiOkResponse({ type: PaymentStatusResponse })
-  async findByCode(@Param('code') code: string, @Query('city') city: City) {
+  async findByCode(@Param('code') code: string, @Query('city', NonCentralCityPipe) city: City) {
     const result = this.unwrap(await this.paymentStatusService.findByCode(city, code));
     return createApiResponse({ ...this.toResponse(PaymentStatusResponse, result), city });
   }
@@ -56,10 +60,10 @@ export class PaymentStatusController extends BillingControllerBase {
   // TODO do an internal api to use it.
   @Delete(':id')
   @ApiOperation({ summary: 'Delete payment status by id' })
-  @ApiQuery({ name: 'city', enum: City, description: 'City context' })
+  @ApiQuery({ name: 'city', enum: NON_CENTRAL_CITIES, description: 'City context' })
   @ApiParam({ name: 'id', type: Number })
   @ApiOkResponse({ description: 'Payment status deleted' })
-  async deleteById(@Query('city') city: City, @Param('id') id: string) {
+  async deleteById(@Query('city', NonCentralCityPipe) city: City, @Param('id') id: string) {
     this.unwrap(await this.paymentStatusService.deleteById(city, Number(id)));
     return createApiResponse(true);
   }

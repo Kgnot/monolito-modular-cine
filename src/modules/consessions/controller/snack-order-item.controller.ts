@@ -8,8 +8,10 @@ import {
     Post,
     Query,
 } from '@nestjs/common';
+import { City } from '@database/region';
+import { NonCentralCityPipe } from '@shared/infrastructure/http/pipes';
 import { SnackOrderItemService } from '../service/generic/snack-order-item.service';
-import { parseCity, unwrapResult } from './controller.helper';
+import { unwrapResult } from './controller.helper';
 import type {
     SnackOrderItemFindQueryDto,
     SnackOrderItemRequestDto,
@@ -26,13 +28,12 @@ export class SnackOrderItemController {
     // only to update a snack order with an item
     @Post()
     async save(
-        @Query('city') cityRaw: string,
+        @Query('city', NonCentralCityPipe) city: City,
         @Body() body: SnackOrderItemRequestDto,
     ): Promise<SnackOrderItemResponseDto> {
         if (!body.orderId) {
             throw new Error('orderId is required');
         }
-        const city = parseCity(cityRaw);
         return toSnackOrderItemResponseDto(
             unwrapResult(await this.snackOrderItemService.save(city, body)),
         );
@@ -41,11 +42,10 @@ export class SnackOrderItemController {
     // only to update a snack order
     @Delete(':orderId/:id')
     async deleteById(
-        @Query('city') cityRaw: string,
+        @Query('city', NonCentralCityPipe) city: City,
         @Param('orderId') orderId: string,
         @Param('id', ParseIntPipe) id: number,
     ) {
-        const city = parseCity(cityRaw);
         unwrapResult(
             await this.snackOrderItemService.deleteById(city, id, orderId),
         );
@@ -54,12 +54,11 @@ export class SnackOrderItemController {
 
     @Get()
     async find(
-        @Query('city') cityRaw: string,
+        @Query('city', NonCentralCityPipe) city: City,
         @Query('orderId') orderId?: string,
         @Query('snackId') snackId?: string,
         @Query('multiplexId') multiplexId?: string,
     ): Promise<SnackOrderItemResponseDto[]> {
-        const city = parseCity(cityRaw);
         const query: SnackOrderItemFindQueryDto = { orderId, snackId, multiplexId };
         if (orderId) {
             return unwrapResult(

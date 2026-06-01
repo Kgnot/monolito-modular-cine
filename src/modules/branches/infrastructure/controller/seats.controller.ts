@@ -12,6 +12,7 @@ import { InfrastructureExceptionFilter } from "../http/filter/infrastructure.fil
 import { City } from "@database/region";
 import { UpdateSeatTypeUseCase } from "../../application/usecase/UpdateSeatTypeUseCase.usecase";
 import { ApiBody, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from "@nestjs/swagger";
+import { NON_CENTRAL_CITIES, NonCentralCityPipe } from "@shared/infrastructure/http/pipes";
 
 @Controller("seats")
 @ApiTags("Seats")
@@ -39,11 +40,11 @@ export class SeatsController {
     @Get("")
     @ApiOperation({ summary: "List seats by auditorium" })
     @ApiQuery({ name: "auditoriumId", required: true, type: String })
-    @ApiQuery({ name: "city", enum: City, required: true })
+    @ApiQuery({ name: "city", enum: NON_CENTRAL_CITIES, required: true })
     @ApiQuery({ name: "page", required: false, type: Number, example: 1 })
     @ApiQuery({ name: "pageSize", required: false, type: Number, example: 20 })
     @ApiOkResponse({ description: "Seats list" })
-    async list(@Query("auditoriumId") auditoriumId: string, @Query("city") city: City, @Query("page") page = '1', @Query("pageSize") pageSize = '20') {
+    async list(@Query("auditoriumId") auditoriumId: string, @Query("city", NonCentralCityPipe) city: City, @Query("page") page = '1', @Query("pageSize") pageSize = '20') {
         const p = parseInt(page as any, 10) || 1;
         const ps = parseInt(pageSize as any, 10) || 20;
         this.logger.debug(`Listing seats for auditorium ${auditoriumId} page ${p}`);
@@ -60,9 +61,9 @@ export class SeatsController {
     @ApiParam({ name: "auditoriumId", type: String })
     @ApiParam({ name: "column", type: Number })
     @ApiParam({ name: "row", type: String })
-    @ApiQuery({ name: "city", enum: City, required: true })
+    @ApiQuery({ name: "city", enum: NON_CENTRAL_CITIES, required: true })
     @ApiOkResponse({ description: "Seat deleted" })
-    async delete(@Param("auditoriumId") auditoriumId: string, @Param("column") column: string, @Param("row") row: string, @Query("city") city: City) {
+    async delete(@Param("auditoriumId") auditoriumId: string, @Param("column") column: string, @Param("row") row: string, @Query("city", NonCentralCityPipe) city: City) {
         const col = parseInt(column, 10);
         this.logger.debug(`Delete seat ${col}${row} from auditorium ${auditoriumId}`);
         const result = await this.deleteSeatUseCase.execute({ auditoriumId, column: col, row, city } as any);

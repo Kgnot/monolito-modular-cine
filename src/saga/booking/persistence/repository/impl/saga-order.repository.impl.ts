@@ -51,7 +51,7 @@ export class SagaOrderRepositoryImpl implements SagaOrderRepository {
       });
     } catch (error) {
       this.logger.error('[SagaOrderRepository] findActiveByCustomerId failed', error);
-      return [];
+      throw error;
     }
   }
 
@@ -65,8 +65,8 @@ export class SagaOrderRepositoryImpl implements SagaOrderRepository {
         order: { createdAt: 'DESC' },
       });
     } catch (error) {
-      this.logger.error('[SagaOrderRepository] findActiveByCustomerId failed', error);
-      return [];
+      this.logger.error('[SagaOrderRepository] findCompletedByCustomerId failed', error);
+      throw error;
     }
   }
 

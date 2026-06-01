@@ -22,6 +22,10 @@ import {
   ApiParam,
   ApiQuery,
 } from '@nestjs/swagger';
+import {
+  NON_CENTRAL_CITIES,
+  NonCentralCityPipe,
+} from '@shared/infrastructure/http/pipes';
 
 @ApiTags('Tickets')
 @Controller('tickets')
@@ -97,11 +101,11 @@ export class TicketController {
   @Delete(':id')
   @ApiOperation({ summary: 'Cancel ticket by ID' })
   @ApiParam({ name: 'id', description: 'Ticket ID', type: String, format: 'uuid' })
-  @ApiQuery({ name: 'city', enum: City, description: 'City context' })
+  @ApiQuery({ name: 'city', enum: NON_CENTRAL_CITIES, description: 'City context' })
   @ApiResponse({ status: 200, description: 'Ticket cancelled successfully' })
   @ApiResponse({ status: 404, description: 'Ticket not found' })
   @ApiResponse({ status: 500, description: 'Internal server error' })
-  async cancelTicket(@Param('id') id: string, @Query('city') city: City) {
+  async cancelTicket(@Param('id') id: string, @Query('city', NonCentralCityPipe) city: City) {
     await this.ticketService.deleteById(city, id);
     return new ApiResponseBuilder<boolean>().setData(true).build();
   }

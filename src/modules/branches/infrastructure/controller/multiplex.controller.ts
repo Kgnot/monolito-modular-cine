@@ -19,6 +19,7 @@ import { toMultiplexResponse } from "./dto/mapper/multiplex.mapper";
 import { MissingQueryParameterInfraException } from "../error/InfrastructurePersistence.error";
 import { ApiBody, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from "@nestjs/swagger";
 import { MultiplexResponse } from "./dto/response/Multiplex.response";
+import { NON_CENTRAL_CITIES, NonCentralCityPipe } from "@shared/infrastructure/http/pipes";
 @Controller("multiplex")
 @ApiTags("Multiplex")
 @UseFilters(
@@ -42,9 +43,9 @@ export class MultiplexController {
   @Delete(':multiplexId')
   @ApiOperation({ summary: "Delete multiplex" })
   @ApiParam({ name: "multiplexId", type: String })
-  @ApiQuery({ name: "city", enum: City, required: true })
+  @ApiQuery({ name: "city", enum: NON_CENTRAL_CITIES, required: true })
   @ApiOkResponse({ description: "Multiplex deleted" })
-  async deleteMultiplex(@Param('multiplexId') multiplexId: string, @Query('city') city: City) {
+  async deleteMultiplex(@Param('multiplexId') multiplexId: string, @Query('city', NonCentralCityPipe) city: City) {
     this.logger.debug(`Deleting multiplex ${multiplexId}`);
     const result = await this.deleteMultiplexUseCase.execute({ multiplexId, city });
     if (result.isError()) throw result.getError();
@@ -69,11 +70,11 @@ export class MultiplexController {
   @Get("")
   @ApiOperation({ summary: "List multiplexes by branch or city" })
   @ApiQuery({ name: "branchId", required: false, type: String })
-  @ApiQuery({ name: "city", enum: City, required: false })
+  @ApiQuery({ name: "city", enum: NON_CENTRAL_CITIES, required: false })
   @ApiQuery({ name: "page", required: false, type: Number, example: 1 })
   @ApiQuery({ name: "pageSize", required: false, type: Number, example: 20 })
   @ApiOkResponse({ description: "Multiplex list", type: MultiplexResponse, isArray: true })
-  async list(@Query('branchId') branchId: string, @Query('city') city: City, @Query('page') page = '1', @Query('pageSize') pageSize = '20') {
+  async list(@Query('branchId') branchId: string, @Query('city', NonCentralCityPipe) city: City, @Query('page') page = '1', @Query('pageSize') pageSize = '20') {
     const p = parseInt(page as any, 10) || 1;
     const ps = parseInt(pageSize as any, 10) || 20;
     this.logger.debug(`Listing multiplexes for branch ${branchId ?? city} page ${p}`);

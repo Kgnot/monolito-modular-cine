@@ -20,6 +20,7 @@ import { MissingQueryParameterInfraException } from "../error/InfrastructurePers
 import { toAuditoriumResponse } from "./dto/mapper/auditorium.mapper";
 import { ApiBody, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from "@nestjs/swagger";
 import { AuditoriumResponse } from "./dto/response/Auditoriums.response";
+import { NON_CENTRAL_CITIES, NonCentralCityPipe } from "@shared/infrastructure/http/pipes";
 
 @Controller("auditoriums")
 @ApiTags("Auditoriums")
@@ -62,11 +63,11 @@ export class AuditoriumController {
     @ApiOperation({ summary: "List auditoriums by multiplex or branch" })
     @ApiQuery({ name: "multiplexId", required: false, type: String })
     @ApiQuery({ name: "branchId", required: false, type: String })
-    @ApiQuery({ name: "city", enum: City, required: true })
+    @ApiQuery({ name: "city", enum: NON_CENTRAL_CITIES, required: true })
     @ApiQuery({ name: "page", required: false, type: Number, example: 1 })
     @ApiQuery({ name: "pageSize", required: false, type: Number, example: 20 })
     @ApiOkResponse({ description: "Auditoriums list", type: AuditoriumResponse, isArray: true })
-    async list(@Query("multiplexId") multiplexId: string, @Query("branchId") branchId: string, @Query("city") city: City, @Query("page") page = '1', @Query("pageSize") pageSize = '20') {
+    async list(@Query("multiplexId") multiplexId: string, @Query("branchId") branchId: string, @Query("city", NonCentralCityPipe) city: City, @Query("page") page = '1', @Query("pageSize") pageSize = '20') {
         const p = parseInt(page as any, 10) || 1;
         const ps = parseInt(pageSize as any, 10) || 20;
         this.logger.debug(`Listing auditoriums for multiplex ${multiplexId ?? branchId} page ${p}`);
@@ -89,9 +90,9 @@ export class AuditoriumController {
     @Delete(":auditoriumId")
     @ApiOperation({ summary: "Delete auditorium" })
     @ApiParam({ name: "auditoriumId", type: String })
-    @ApiQuery({ name: "city", enum: City, required: true })
+    @ApiQuery({ name: "city", enum: NON_CENTRAL_CITIES, required: true })
     @ApiOkResponse({ description: "Auditorium deleted" })
-    async deleteAuditorium(@Param("auditoriumId") auditoriumId: string, @Query("city") city: City) {
+    async deleteAuditorium(@Param("auditoriumId") auditoriumId: string, @Query("city", NonCentralCityPipe) city: City) {
         this.logger.debug(`Delete auditorium ${auditoriumId}`);
         const result = await this.deleteAuditoriumUseCase.execute({ auditoriumId, city });
         if (result.isError()) throw result.getError();

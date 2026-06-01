@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseFilters } from "@nestjs/common";
-import { createApiResponse } from "../../../shared/infrastructure/http/api.helper";
-import { FeedbackControllerMap } from "../api";
+import { City } from "@database/region";
+import { NonCentralCityPipe } from "@shared/infrastructure/http/pipes";
+import { createApiResponse } from "@shared/infrastructure/http/api.helper";
 import { CreateBranchFeedbackRequestDto, UpdateBranchFeedbackRequestDto } from "../api/dto";
 import { FeedbackExceptionFilter, DeleteBranchFeedbackUseCase, GetBranchFeedbackUseCase, SubmitBranchFeedbackUseCase, UpdateBranchFeedbackUseCase } from "../service";
 
@@ -8,7 +9,6 @@ import { FeedbackExceptionFilter, DeleteBranchFeedbackUseCase, GetBranchFeedback
 @UseFilters(FeedbackExceptionFilter)
 export class BranchFeedbackController {
     constructor(
-        private readonly mapper: FeedbackControllerMap,
         private readonly submitBranchFeedbackUseCase: SubmitBranchFeedbackUseCase,
         private readonly getBranchFeedbackUseCase: GetBranchFeedbackUseCase,
         private readonly updateBranchFeedbackUseCase: UpdateBranchFeedbackUseCase,
@@ -16,30 +16,26 @@ export class BranchFeedbackController {
     ) {}
 
     @Post()
-    async submit(@Query("city") city: string | undefined, @Body() body: CreateBranchFeedbackRequestDto) {
-        const resolvedCity = this.mapper.resolveCity(city);
-        const feedback = await this.submitBranchFeedbackUseCase.execute(resolvedCity, body);
+    async submit(@Query("city", NonCentralCityPipe) city: City, @Body() body: CreateBranchFeedbackRequestDto) {
+        const feedback = await this.submitBranchFeedbackUseCase.execute(city, body);
         return createApiResponse(feedback);
     }
 
     @Get(":id")
-    async getById(@Param("id") id: string, @Query("city") city: string | undefined) {
-        const resolvedCity = this.mapper.resolveCity(city);
-        const feedback = await this.getBranchFeedbackUseCase.execute(resolvedCity, id);
+    async getById(@Param("id") id: string, @Query("city", NonCentralCityPipe) city: City) {
+        const feedback = await this.getBranchFeedbackUseCase.execute(city, id);
         return createApiResponse(feedback);
     }
 
     @Patch(":id")
-    async update(@Param("id") id: string, @Query("city") city: string | undefined, @Body() body: UpdateBranchFeedbackRequestDto) {
-        const resolvedCity = this.mapper.resolveCity(city);
-        const feedback = await this.updateBranchFeedbackUseCase.execute(resolvedCity, id, body);
+    async update(@Param("id") id: string, @Query("city", NonCentralCityPipe) city: City, @Body() body: UpdateBranchFeedbackRequestDto) {
+        const feedback = await this.updateBranchFeedbackUseCase.execute(city, id, body);
         return createApiResponse(feedback);
     }
 
     @Delete(":id")
-    async delete(@Param("id") id: string, @Query("city") city: string | undefined) {
-        const resolvedCity = this.mapper.resolveCity(city);
-        const result = await this.deleteBranchFeedbackUseCase.execute(resolvedCity, id);
+    async delete(@Param("id") id: string, @Query("city", NonCentralCityPipe) city: City) {
+        const result = await this.deleteBranchFeedbackUseCase.execute(city, id);
         return createApiResponse(result);
     }
 }

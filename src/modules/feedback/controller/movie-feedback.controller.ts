@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseFilters } from "@nestjs/common";
-import { createApiResponse } from "../../../shared/infrastructure/http/api.helper";
-import { FeedbackControllerMap } from "../api";
+import { City } from "@database/region";
+import { NonCentralCityPipe } from "@shared/infrastructure/http/pipes";
+import { createApiResponse } from "@shared/infrastructure/http/api.helper";
 import { CreateMovieFeedbackRequestDto, UpdateMovieFeedbackRequestDto } from "../api/dto";
 import { FeedbackExceptionFilter, DeleteMovieFeedbackUseCase, GetMovieFeedbackUseCase, SubmitMovieFeedbackUseCase, UpdateMovieFeedbackUseCase } from "../service";
 
@@ -8,7 +9,6 @@ import { FeedbackExceptionFilter, DeleteMovieFeedbackUseCase, GetMovieFeedbackUs
 @UseFilters(FeedbackExceptionFilter)
 export class MovieFeedbackController {
     constructor(
-        private readonly mapper: FeedbackControllerMap,
         private readonly submitMovieFeedbackUseCase: SubmitMovieFeedbackUseCase,
         private readonly getMovieFeedbackUseCase: GetMovieFeedbackUseCase,
         private readonly updateMovieFeedbackUseCase: UpdateMovieFeedbackUseCase,
@@ -16,30 +16,26 @@ export class MovieFeedbackController {
     ) {}
 
     @Post()
-    async submit(@Query("city") city: string | undefined, @Body() body: CreateMovieFeedbackRequestDto) {
-        const resolvedCity = this.mapper.resolveCity(city);
-        const feedback = await this.submitMovieFeedbackUseCase.execute(resolvedCity, body);
+    async submit(@Query("city", NonCentralCityPipe) city: City, @Body() body: CreateMovieFeedbackRequestDto) {
+        const feedback = await this.submitMovieFeedbackUseCase.execute(city, body);
         return createApiResponse(feedback);
     }
 
     @Get(":id")
-    async getById(@Param("id") id: string, @Query("city") city: string | undefined) {
-        const resolvedCity = this.mapper.resolveCity(city);
-        const feedback = await this.getMovieFeedbackUseCase.execute(resolvedCity, id);
+    async getById(@Param("id") id: string, @Query("city", NonCentralCityPipe) city: City) {
+        const feedback = await this.getMovieFeedbackUseCase.execute(city, id);
         return createApiResponse(feedback);
     }
 
     @Patch(":id")
-    async update(@Param("id") id: string, @Query("city") city: string | undefined, @Body() body: UpdateMovieFeedbackRequestDto) {
-        const resolvedCity = this.mapper.resolveCity(city);
-        const feedback = await this.updateMovieFeedbackUseCase.execute(resolvedCity, id, body);
+    async update(@Param("id") id: string, @Query("city", NonCentralCityPipe) city: City, @Body() body: UpdateMovieFeedbackRequestDto) {
+        const feedback = await this.updateMovieFeedbackUseCase.execute(city, id, body);
         return createApiResponse(feedback);
     }
 
     @Delete(":id")
-    async delete(@Param("id") id: string, @Query("city") city: string | undefined) {
-        const resolvedCity = this.mapper.resolveCity(city);
-        const result = await this.deleteMovieFeedbackUseCase.execute(resolvedCity, id);
+    async delete(@Param("id") id: string, @Query("city", NonCentralCityPipe) city: City) {
+        const result = await this.deleteMovieFeedbackUseCase.execute(city, id);
         return createApiResponse(result);
     }
 }

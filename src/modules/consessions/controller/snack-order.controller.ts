@@ -7,8 +7,10 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { City } from '@database/region';
+import { NonCentralCityPipe } from '@shared/infrastructure/http/pipes';
 import { SnackOrderService } from '../service/generic/snack-order.service';
-import { parseCity, unwrapResult } from './controller.helper';
+import { unwrapResult } from './controller.helper';
 import { CancelSnackOrderUseCase } from '../service/usecase/cancel-snack-order.usecase';
 import { PlaceSnackOrderUseCase } from '../service/usecase/place-snack-order.usecase';
 import type {
@@ -38,10 +40,9 @@ export class SnackOrderController {
 
   @Post()
   async createOrder(
-    @Query('city') cityRaw: string,
+    @Query('city', NonCentralCityPipe) city: City,
     @Body() body: PlaceSnackOrderRequestDto,
   ): Promise<PlaceSnackOrderResponseDto> {
-    const city = parseCity(cityRaw);
     return toPlaceSnackOrderResponseDto(
       unwrapResult(
         await this.placeSnackOrderUseCase.execute(
@@ -53,10 +54,9 @@ export class SnackOrderController {
 
   @Patch('cancel')
   async cancelOrder(
-    @Query('city') cityRaw: string,
+    @Query('city', NonCentralCityPipe) city: City,
     @Body() body: CancelSnackOrderBodyDto,
   ): Promise<CancelSnackOrderResponseDto> {
-    const city = parseCity(cityRaw);
     const request: CancelSnackOrderRequestDto = { city, id: body.id };
     const result = unwrapResult(
       await this.cancelSnackOrderUseCase.execute(
@@ -68,10 +68,9 @@ export class SnackOrderController {
 
   @Get(':id')
   async findById(
-    @Query('city') cityRaw: string,
+    @Query('city', NonCentralCityPipe) city: City,
     @Param('id') id: string,
   ): Promise<SnackOrderResponseDto> {
-    const city = parseCity(cityRaw);
     return toSnackOrderResponseDto(
       unwrapResult(await this.snackOrderService.findById(city, id)),
     );
@@ -79,11 +78,10 @@ export class SnackOrderController {
 
   @Get()
   async findAllOrByStatus(
-    @Query('city') cityRaw: string,
+    @Query('city', NonCentralCityPipe) city: City,
     @Query('statusId') statusId?: string,
     @Query('multiplexId') multiplexId?: string,
   ): Promise<SnackOrderResponseDto[]> {
-    const city = parseCity(cityRaw);
     const query: SnackOrderFindQueryDto = { statusId, multiplexId };
 
     if (statusId !== undefined) {

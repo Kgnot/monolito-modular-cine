@@ -7,8 +7,10 @@ import {
     Post,
     Query,
 } from '@nestjs/common';
+import { City } from '@database/region';
+import { NonCentralCityPipe } from '@shared/infrastructure/http/pipes';
 import { InventoryMovementService } from '../service/generic/inventory-movement.service';
-import { parseCity, unwrapResult } from './controller.helper';
+import { unwrapResult } from './controller.helper';
 import type {
     InventoryMovementFindQueryDto,
     InventoryMovementRequestDto,
@@ -26,30 +28,27 @@ export class InventoryMovementController {
     // tipically stock adjustments, adding new stock, and that's all.
     @Post()
     async save(
-        @Query('city') cityRaw: string,
+        @Query('city', NonCentralCityPipe) city: City,
         @Body() body: InventoryMovementRequestDto,
     ): Promise<InventoryMovementResponseDto> {
-        const city = parseCity(cityRaw);
         return toInventoryMovementResponseDto(
             unwrapResult(await this.inventoryMovementService.save(city, body)),
         );
     }
     // Only multiplex's director can do it
     @Delete(':id')
-    async deleteById(@Query('city') cityRaw: string, @Param('id') id: string) {
-        const city = parseCity(cityRaw);
+    async deleteById(@Query('city', NonCentralCityPipe) city: City, @Param('id') id: string) {
         unwrapResult(await this.inventoryMovementService.deleteById(city, id));
         return { deleted: true, id };
     }
 
     @Get()
     async find(
-        @Query('city') cityRaw: string,
+        @Query('city', NonCentralCityPipe) city: City,
         @Query('inventoryId') inventoryId?: string,
         @Query('typeId') typeId?: string,
         @Query('multiplexId') multiplexId?: string,
     ): Promise<InventoryMovementResponseDto[]> {
-        const city = parseCity(cityRaw);
         const query: InventoryMovementFindQueryDto = { inventoryId, typeId, multiplexId };
         if (inventoryId) {
             return unwrapResult(

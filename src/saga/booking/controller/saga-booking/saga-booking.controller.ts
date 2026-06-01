@@ -9,7 +9,6 @@ import {
   Query,
   UseFilters,
 } from '@nestjs/common';
-import { BadRequestException } from '@nestjs/common';
 import {
   ApiBody,
   ApiCreatedResponse,
@@ -25,12 +24,17 @@ import { City } from '@database/region';
 import { BookingSaga } from '@/saga/booking/saga/booking.saga';
 import { BookingService } from '@/saga/booking/service/booking.service';
 import { BookingExceptionFilter } from '@/saga/booking/controller/http/booking-exception.filter';
+import {
+  NON_CENTRAL_CITIES,
+  NonCentralCityPipe,
+} from '@shared/infrastructure/http/pipes';
 
 @ApiTags('Booking')
 @Controller('booking')
 @UseFilters(BookingExceptionFilter)
 export class SagaBookingController {
   private logger = new Logger('SagaBookingController');
+
   constructor(
     @Inject() private readonly saga: BookingSaga,
     private readonly service: BookingService,
@@ -40,13 +44,13 @@ export class SagaBookingController {
   @ApiOperation({ summary: 'Create a booking saga' })
   @ApiQuery({
     name: 'city',
-    enum: City,
+    enum: NON_CENTRAL_CITIES,
     required: true,
     description: 'City context',
   })
   @ApiBody({ type: BookingRequest })
   @ApiCreatedResponse({ description: 'Booking saga started' })
-  async create(@Body() body: BookingRequest, @Query('city') city: City) {
+  async create(@Body() body: BookingRequest, @Query('city', NonCentralCityPipe) city: City) {
     this.logger.debug('Recibimos la peticion');
     await this.saga.execute({
       city,
@@ -70,7 +74,7 @@ export class SagaBookingController {
   })
   @ApiQuery({
     name: 'city',
-    enum: City,
+    enum: NON_CENTRAL_CITIES,
     required: true,
     description: 'City context',
   })
@@ -79,11 +83,8 @@ export class SagaBookingController {
   })
   async findActiveByCustomerId(
     @Param('customerId') customerId: string,
-    @Query('city') city: City,
+    @Query('city', NonCentralCityPipe) city: City,
   ) {
-    if (!city) {
-      throw new BadRequestException('Query parameter "city" is required');
-    }
     const booking = await this.service.findActiveByCustomerId(customerId, city);
 
     if (booking.isError()) {
@@ -107,7 +108,7 @@ export class SagaBookingController {
   })
   @ApiQuery({
     name: 'city',
-    enum: City,
+    enum: NON_CENTRAL_CITIES,
     required: true,
     description: 'City context',
   })
@@ -116,11 +117,8 @@ export class SagaBookingController {
   })
   async findCompletedByCustomerId(
     @Param('customerId') customerId: string,
-    @Query('city') city: City,
+    @Query('city', NonCentralCityPipe) city: City,
   ) {
-    if (!city) {
-      throw new BadRequestException('Query parameter "city" is required');
-    }
     const booking = await this.service.findCompletedByCustomerId(customerId, city);
 
     if (booking.isError()) {

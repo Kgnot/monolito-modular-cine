@@ -2,6 +2,10 @@ import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/commo
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { createApiResponse } from '@shared/infrastructure/http/api.helper';
 import { City } from '@database/region';
+import {
+  NON_CENTRAL_CITIES,
+  NonCentralCityPipe,
+} from '@shared/infrastructure/http/pipes';
 import { BillingControllerBase } from './billing-controller.base';
 import { SaleRequest } from './dto';
 import { SaleResponse } from './dto';
@@ -16,9 +20,9 @@ export class SaleController extends BillingControllerBase {
 
   @Get()
   @ApiOperation({ summary: 'List sales' })
-  @ApiQuery({ name: 'city', enum: City, description: 'City context' })
+  @ApiQuery({ name: 'city', enum: NON_CENTRAL_CITIES, description: 'City context' })
   @ApiOkResponse({ type: SaleResponse, isArray: true })
-  async findAll(@Query('city') city: City) {
+  async findAll(@Query('city', NonCentralCityPipe) city: City) {
     const result = this.unwrap(await this.saleService.findAll(city));
     return createApiResponse(this.toResponses(SaleResponse, result).map(r => ({ ...r, city })));
   }
@@ -26,9 +30,9 @@ export class SaleController extends BillingControllerBase {
   @Get(':id')
   @ApiOperation({ summary: 'Get sale by id' })
   @ApiParam({ name: 'id', format: 'uuid' })
-  @ApiQuery({ name: 'city', enum: City, description: 'City context' })
+  @ApiQuery({ name: 'city', enum: NON_CENTRAL_CITIES, description: 'City context' })
   @ApiOkResponse({ type: SaleResponse })
-  async findById(@Param('id') id: string, @Query('city') city: City) {
+  async findById(@Param('id') id: string, @Query('city', NonCentralCityPipe) city: City) {
     const result = this.unwrap(await this.saleService.findById(city, id));
     return createApiResponse({ ...this.toResponse(SaleResponse, result), city });
   }
@@ -36,9 +40,9 @@ export class SaleController extends BillingControllerBase {
   @Get('customer/:customerId')
   @ApiOperation({ summary: 'List sales by customer' })
   @ApiParam({ name: 'customerId', format: 'uuid' })
-  @ApiQuery({ name: 'city', enum: City, description: 'City context' })
+  @ApiQuery({ name: 'city', enum: NON_CENTRAL_CITIES, description: 'City context' })
   @ApiOkResponse({ type: SaleResponse, isArray: true })
-  async findByCustomerId(@Param('customerId') customerId: string, @Query('city') city: City) {
+  async findByCustomerId(@Param('customerId') customerId: string, @Query('city', NonCentralCityPipe) city: City) {
     const result = this.unwrap(await this.saleService.findByCustomerId(city, customerId));
     return createApiResponse(this.toResponses(SaleResponse, result).map(r => ({ ...r, city })));
   }
@@ -54,9 +58,9 @@ export class SaleController extends BillingControllerBase {
   @Delete(':id')
   @ApiOperation({ summary: 'Delete sale by id' })
   @ApiParam({ name: 'id', format: 'uuid' })
-  @ApiQuery({ name: 'city', enum: City, description: 'City context' })
+  @ApiQuery({ name: 'city', enum: NON_CENTRAL_CITIES, description: 'City context' })
   @ApiOkResponse({ description: 'Sale deleted' })
-  async deleteById(@Param('id') id: string, @Query('city') city: City) {
+  async deleteById(@Param('id') id: string, @Query('city', NonCentralCityPipe) city: City) {
     this.unwrap(await this.saleService.deleteById(city, id));
     return createApiResponse(true);
   }

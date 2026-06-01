@@ -31,7 +31,7 @@ export class BookingService {
       );
     }
     const customerFound = await repository.findActiveByCustomerId(customerId);
-    if (!customerFound) {
+    if (customerFound.length === 0) {
       return Result.error(
         new ActiveBookingNotFoundException(customerId),
       );
@@ -52,7 +52,7 @@ export class BookingService {
       );
     }
     const customerFound = await repository.findCompletedByCustomerId(customerId);
-    if (!customerFound) {
+    if (customerFound.length === 0) {
       return Result.error(
         new ActiveBookingNotFoundException(customerId),
       );
