@@ -5,13 +5,13 @@ import {
 } from '@nestjs/common';
 import {
   Entity, PrimaryGeneratedColumn, Column,
-  ManyToOne, JoinColumn, Repository
+  PrimaryColumn,
 } from 'typeorm';
-import { InjectRepository } from '@nestjs/typeorm';
 import { GeoDatasourceService } from '@database/geo-datasource.service';
 import { City } from '@database/region';
+import { FilmDirector, Movie } from '@modules/catalog/persistence/entity';
 
-// ─── Entity ─────────────────────────────────────────────────────────────────
+// ─── Entities ────────────────────────────────────────────────────────────────
 
 @Entity({ name: 'movie_trailer', schema: 'public' })
 export class MovieTrailerEntity {
@@ -25,11 +25,13 @@ export class MovieTrailerEntity {
   url: string;
 }
 
-// ─── DTOs ────────────────────────────────────────────────────────────────────
-
-class CreateTrailerDto {
+@Entity({ name: 'movie_director', schema: 'public' })
+export class MovieDirector {
+  @PrimaryColumn({ name: 'movie_id', type: 'uuid' })
   movieId: string;
-  url: string;
+
+  @PrimaryColumn({ name: 'film_director_id', type: 'uuid' })
+  filmDirectorId: string;
 }
 
 // ─── Controller ──────────────────────────────────────────────────────────────
@@ -45,7 +47,38 @@ export class MovieTrailerController {
   // GET /trailers
   @Get()
   findAll() {
-    return this.repo.find();
+    return this.repo
+      .createQueryBuilder('t')
+      .leftJoin(Movie, 'm', 'm.id = t.movieId')
+      .leftJoin(MovieDirector, 'md', 'md.movieId = m.id')
+      .leftJoin(FilmDirector, 'fd', 'fd.id = md.filmDirectorId')
+      .select([
+        't.id       AS "id"',
+        't.movieId  AS "movieId"',
+        't.url      AS "url"',
+        'm.title    AS "title"',
+        'fd.name    AS "director"',
+      ])
+      .getRawMany();
+  }
+
+  // GET /trailers/movie/:movieId
+  @Get('movie/:movieId')
+  findByMovie(@Param('movieId') movieId: string) {
+    return this.repo
+      .createQueryBuilder('t')
+      .leftJoin(Movie, 'm', 'm.id = t.movieId')
+      .leftJoin(MovieDirector, 'md', 'md.movieId = m.id')
+      .leftJoin(FilmDirector, 'fd', 'fd.id = md.filmDirectorId')
+      .select([
+        't.id       AS "id"',
+        't.movieId  AS "movieId"',
+        't.url      AS "url"',
+        'm.title    AS "title"',
+        'fd.name    AS "director"',
+      ])
+      .where('t.movieId = :movieId', { movieId })
+      .getRawMany();
   }
 
   // GET /trailers/:id
@@ -54,12 +87,6 @@ export class MovieTrailerController {
     const trailer = await this.repo.findOne({ where: { id } });
     if (!trailer) throw new NotFoundException(`Trailer ${id} not found`);
     return trailer;
-  }
-
-  // GET /trailers/movie/:movieId
-  @Get('movie/:movieId')
-  findByMovie(@Param('movieId') movieId: string) {
-    return this.repo.find({ where: { movieId } });
   }
 
   // POST /trailers

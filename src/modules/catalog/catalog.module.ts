@@ -45,6 +45,7 @@ import { SchedulingModule } from '@modules/scheduling/scheduling.module';
 import { BranchesModule } from '@modules/branches/branches.module';
 import { ConsessionsModule } from '@modules/consessions/consessions.module';
 import {
+  MovieDirector,
   MovieTrailerController,
   MovieTrailerEntity,
 } from '@modules/catalog/controller/extra/movie-trailer.controller';
@@ -64,7 +65,8 @@ import {
             SeatType,
             SeatTypePriceHistory,
           //
-            MovieTrailerEntity
+            MovieTrailerEntity,
+            MovieDirector,
         ]),
     ],
     controllers: [
