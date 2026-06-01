@@ -31,7 +31,7 @@ export class EmployeeServiceDto {
   id?: string;
   userId: string;
   employeeCode: string;
-  contractStartDate: Date;
+  contractStartDate: string;
   currentSalary: number;
   cityId: number;
   externalMultiplexId?: string;

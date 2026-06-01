@@ -25,7 +25,7 @@ export class Employee {
    employeeCode: string;
 
   @Column({ name: 'contract_start_date', type: 'date' })
-  contractStartDate: Date;
+  contractStartDate: string;
 
   @Column({ name: 'current_salary', type: 'decimal', precision: 12, scale: 2 })
   currentSalary: number;
