@@ -18,23 +18,24 @@ import {
     FeedbackRepositoryFactoryImpl,
     MovieFeedbackRepositoryImpl,
 } from "./persistence/repository";
-import { FeedbackDatasource } from "./persistence/datasource";
+import { FeedbackDatasource } from './persistence/datasource';
 import {
-    FeedbackCreatedSubscriber,
-    FeedbackExceptionFilter,
-    FeedbackReviewSubmittedSubscriber,
-    FeedbackSubscriberBootstrap,
-    FeedbackPolicyService,
-    FeedbackService,
-    GetBranchFeedbackUseCase,
-    GetMovieFeedbackUseCase,
-    UpdateBranchFeedbackUseCase,
-    UpdateMovieFeedbackUseCase,
-    DeleteBranchFeedbackUseCase,
-    DeleteMovieFeedbackUseCase,
-    SubmitBranchFeedbackUseCase,
-    SubmitMovieFeedbackUseCase,
-} from "./service";
+  FeedbackCreatedSubscriber,
+  FeedbackExceptionFilter,
+  FeedbackReviewSubmittedSubscriber,
+  FeedbackSubscriberBootstrap,
+  FeedbackPolicyService,
+  FeedbackService,
+  GetBranchFeedbackUseCase,
+  GetMovieFeedbackUseCase,
+  UpdateBranchFeedbackUseCase,
+  UpdateMovieFeedbackUseCase,
+  DeleteBranchFeedbackUseCase,
+  DeleteMovieFeedbackUseCase,
+  SubmitBranchFeedbackUseCase,
+  SubmitMovieFeedbackUseCase,
+  GetBranchFeedbackByBranchIdUseCase,
+} from './service';
 import { FeedbackUnitOfWorkImpl } from "./unit-of-work";
 
 @Module({
@@ -78,15 +79,20 @@ import { FeedbackUnitOfWorkImpl } from "./unit-of-work";
         DeleteMovieFeedbackUseCase,
         DeleteBranchFeedbackUseCase,
         FeedbackExceptionFilter,
-    ],
-    exports: [
-        FeedbackDatasource,
-        MOVIE_FEEDBACK_REPOSITORY,
-        BRANCH_FEEDBACK_REPOSITORY,
-        FEEDBACK_REPOSITORY_FACTORY,
+        SubmitBranchFeedbackUseCase,
         FeedbackService,
         FeedbackPolicyService,
         FeedbackUnitOfWorkImpl,
+        GetBranchFeedbackUseCase,
+        UpdateBranchFeedbackUseCase,
+        DeleteBranchFeedbackUseCase,
+        GetBranchFeedbackByBranchIdUseCase,
+
+    ],
+    exports: [
+        MOVIE_FEEDBACK_REPOSITORY,
+        BRANCH_FEEDBACK_REPOSITORY,
+        FEEDBACK_REPOSITORY_FACTORY,
     ]
 })
 export class FeedbackModule { }

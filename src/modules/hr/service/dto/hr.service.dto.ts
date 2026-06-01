@@ -53,7 +53,7 @@ export class MobilityHistoryServiceDto {
   toCityId: number;
   fromExternalMultiplexId?: string;
   toExternalMultiplexId?: string;
-  transferDate: Date;
+  transferDate: string;
   reason?: string;
   approvedById?: string;
 }
@@ -64,8 +64,8 @@ export class RoleAssignmentServiceDto {
   roleId: number;
   cityId: number;
   externalMultiplexId?: string;
-  startDate: Date;
-  endDate?: Date;
+  startDate: string;
+  endDate?: string;
   changeReason?: string;
   approvedById?: string;
 }
@@ -79,8 +79,8 @@ export class SalaryHistoryServiceDto {
   id?: string;
   employeeId: string;
   salary: number;
-  startDate: Date;
-  endDate?: Date;
+  startDate: string;
+  endDate?: string;
   reason?: string;
 }
 
@@ -89,8 +89,8 @@ export class UserServiceDto {
   email: string;
   firstName: string;
   lastName: string;
-  birthDate?: Date;
-  createdAt?: Date;
-  updatedAt?: Date;
+  birthDate?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 

@@ -35,7 +35,7 @@ export class MobilityHistoryService {
     return results.map((item) => this.toDto(item));
   }
 
-  async findByTransferDateRange(from: Date, to: Date): Promise<MobilityHistoryServiceDto[]> {
+  async findByTransferDateRange(from: string, to: string): Promise<MobilityHistoryServiceDto[]> {
     const results = await this.repository.findByTransferDateRange(from, to);
     return results.map((item) => this.toDto(item));
   }

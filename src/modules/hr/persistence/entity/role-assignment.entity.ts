@@ -34,14 +34,14 @@ export class RoleAssignment {
   externalMultiplexId: string;
 
   @Column({ name: 'start_date', type: 'date' })
-  startDate: Date;
+  startDate: string;
 
   @Column({
     name: 'end_date',
     type: 'date',
     nullable: true,
   })
-  endDate: Date | null;
+  endDate: string | null;
 
   @Column({ name: 'change_reason', type: 'text', nullable: true })
   changeReason: string;

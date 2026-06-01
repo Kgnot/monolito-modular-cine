@@ -36,7 +36,7 @@ export class MobilityHistory {
   toExternalMultiplexId: string;
 
   @Column({ name: 'transfer_date', type: 'date' })
-  transferDate: Date;
+  transferDate: string;
 
   @Column({ type: 'text', nullable: true })
   reason: string;

@@ -35,7 +35,7 @@ export class MobilityHistoryRepositoryImpl implements MobilityHistoryRepository 
     return repository.find({ where: { employeeId } });
   }
 
-  async findByTransferDateRange(from: Date, to: Date): Promise<MobilityHistory[]> {
+  async findByTransferDateRange(from: string, to: string): Promise<MobilityHistory[]> {
     const repository = this.geoDataSource.getRepository(MobilityHistory, City.CENTRAL);
     return repository.find({ where: { transferDate: Between(from, to) } });
   }

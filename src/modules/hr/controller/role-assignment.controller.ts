@@ -90,8 +90,8 @@ export class RoleAssignmentController {
       roleId: dto.roleId,
       cityId: dto.cityId,
       externalMultiplexId: dto.externalMultiplexId,
-      startDate: new Date(dto.startDate),
-      endDate: dto.endDate ? new Date(dto.endDate) : undefined,
+      startDate: dto.startDate,
+      endDate: dto.endDate ? dto.endDate : undefined,
       changeReason: dto.changeReason,
       approvedById: dto.approvedById,
     };
@@ -104,8 +104,8 @@ export class RoleAssignmentController {
       roleId: dto.roleId,
       cityId: dto.cityId,
       externalMultiplexId: dto.externalMultiplexId,
-      startDate: dto.startDate?.toISOString(),
-      endDate: dto.endDate?.toISOString(),
+      startDate: dto.startDate,
+      endDate: dto.endDate,
       changeReason: dto.changeReason,
       approvedById: dto.approvedById,
     };

@@ -10,7 +10,7 @@ export function toServiceDto(dto: UserRequestDto): UserServiceDto {
     email: dto.email,
     firstName: dto.firstName,
     lastName: dto.lastName,
-    birthDate: dto.birthDate ? new Date(dto.birthDate) : undefined,
+    birthDate: dto.birthDate ?dto.birthDate: undefined,
   };
 }
 

@@ -72,8 +72,8 @@ export class SalaryHistoryController {
       id: dto.id,
       employeeId: dto.employeeId,
       salary: dto.salary,
-      startDate: new Date(dto.startDate),
-      endDate: dto.endDate ? new Date(dto.endDate) : undefined,
+      startDate: dto.startDate,
+      endDate: dto.endDate ? dto.endDate : undefined,
       reason: dto.reason,
     };
   }
@@ -83,8 +83,8 @@ export class SalaryHistoryController {
       id: dto.id,
       employeeId: dto.employeeId,
       salary: dto.salary,
-      startDate: dto.startDate?.toISOString(),
-      endDate: dto.endDate?.toISOString(),
+      startDate: dto.startDate,
+      endDate: dto.endDate,
       reason: dto.reason,
     };
   }

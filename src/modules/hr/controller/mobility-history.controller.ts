@@ -61,7 +61,7 @@ export class MobilityHistoryController {
     @Query('from') from: string,
     @Query('to') to: string,
   ): Promise<ApiResponse<MobilityHistoryResponseDto[]>> {
-    const results = await this.service.findByTransferDateRange(new Date(from), new Date(to));
+    const results = await this.service.findByTransferDateRange(from, to);
     return createApiResponse(results.map((item) => this.toResponseDto(item)));
   }
 
@@ -83,7 +83,7 @@ export class MobilityHistoryController {
       toCityId: dto.toCityId,
       fromExternalMultiplexId: dto.fromExternalMultiplexId,
       toExternalMultiplexId: dto.toExternalMultiplexId,
-      transferDate: new Date(dto.transferDate),
+      transferDate: dto.transferDate,
       reason: dto.reason,
       approvedById: dto.approvedById,
     };
@@ -97,7 +97,7 @@ export class MobilityHistoryController {
       toCityId: dto.toCityId,
       fromExternalMultiplexId: dto.fromExternalMultiplexId,
       toExternalMultiplexId: dto.toExternalMultiplexId,
-      transferDate: dto.transferDate?.toISOString(),
+      transferDate: dto.transferDate,
       reason: dto.reason,
       approvedById: dto.approvedById,
     };

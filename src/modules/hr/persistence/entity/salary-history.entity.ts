@@ -17,10 +17,10 @@ export class SalaryHistory {
   salary: number;
 
   @Column({ name: 'start_date', type: 'date' })
-  startDate: Date;
+  startDate: string;
 
   @Column({ name: 'end_date', type: 'date', nullable: true })
-  endDate: Date;
+  endDate: string;
 
   @Column({ type: 'text', nullable: true })
   reason: string;

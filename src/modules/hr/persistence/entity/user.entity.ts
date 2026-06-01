@@ -21,11 +21,11 @@ export class User {
   lastName!: string;
 
   @Column({ name: 'birth_date', type: 'date', nullable: true })
-  birthDate!: Date;
+  birthDate!: string;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt!: Date;
+  @CreateDateColumn({ name: 'created_at', type: 'date' })
+  createdAt!: string;
 
-  @UpdateDateColumn({ name: 'updated_at', nullable: true })
-  updatedAt!: Date;
+  @UpdateDateColumn({ name: 'updated_at', nullable: true ,  type: 'date' })
+  updatedAt!: string;
 }

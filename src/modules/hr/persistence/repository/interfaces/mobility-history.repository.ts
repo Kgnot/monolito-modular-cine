@@ -6,7 +6,7 @@ export interface MobilityHistoryRepository {
   findById(id: string): Promise<MobilityHistory | null>;
   findAll(): Promise<MobilityHistory[]>;
   findByEmployeeId(employeeId: string): Promise<MobilityHistory[]>;
-  findByTransferDateRange(from: Date, to: Date): Promise<MobilityHistory[]>;
+  findByTransferDateRange(from: string, to: string): Promise<MobilityHistory[]>;
   findByApprovedById(approvedById: string): Promise<MobilityHistory[]>;
 }
 
